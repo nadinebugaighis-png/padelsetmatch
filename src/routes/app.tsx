@@ -44,21 +44,11 @@ export const Route = createFileRoute("/app")({
         const status = error && typeof error === "object" && "status" in error
           ? (error as { status?: number }).status
           : undefined;
-        if (status === 401 || status === 403) {
-          // Usually the access token just expired while the phone was locked.
-          // Refresh quietly and never wipe the saved login here; only an
-          // explicit Sign out deletes credentials.
-          try {
-            const { data: r, error: rErr } = await withTimeout(supabase.auth.refreshSession(), 6000);
-            if (r.session?.user) return { user: r.session.user };
-            const rStatus = rErr && typeof rErr === "object" && "status" in rErr ? (rErr as { status?: number }).status : undefined;
-            if (rStatus === 400 || rStatus === 401) {
-              throw redirect({ to: "/auth", search: { redirect: undefined, join: undefined } });
-            }
-          } catch (e) {
-            if (isRedirect(e)) throw e;
-          }
-        }
+        // Never force an extra token refresh here: if a refresh already
+        // happened on the server but its reply was lost, a second refresh
+        // reuses the old token and the server revokes the whole login.
+        // The auth client refreshes on its own; only explicit Sign out ends a session.
+        void status;
         // Network hiccup: trust the stored session and let the app load.
         return { user: sessionData.session.user };
       }

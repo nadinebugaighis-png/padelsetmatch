@@ -1,6 +1,6 @@
 import { askForPushAfterMatch } from "@/lib/ask-push";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { levelRangeWithRating } from "@/lib/level-label";
+import { levelRangeWithRating, levelRating, playerLevel } from "@/lib/level-label";
 import { genderRuleLabel, matchCardAction, matchDuration, playtomicJoinLink } from "@/lib/match-rules";
 import { openExternal } from "@/lib/native";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -106,7 +106,7 @@ type EventLite = {
   duration_minutes?: number | null;
   capacity?: number;
   host?: { first_name?: string } | null;
-  participants?: Array<{ profile_id?: string; profiles?: { first_name?: string; photo_url?: string | null; is_coach?: boolean | null } | null } | null>;
+  participants?: Array<{ profile_id?: string; profiles?: { first_name?: string; photo_url?: string | null; gender?: string | null; level?: string | null; level_rating?: number | null; is_coach?: boolean | null } | null } | null>;
   guests?: Array<{ id: string; display_name: string; level?: string | null }>;
 };
 
@@ -904,6 +904,14 @@ function SlotAvatar({
   const photo = slot?.participant?.profiles?.photo_url;
   const isCoach = !!slot?.participant?.profiles?.is_coach;
   const seed = slot?.participant?.profile_id ?? slot?.guest?.id ?? name;
+  // One number under the name, so players can judge the game before opening it.
+  // Legacy profiles without a chosen number keep their band span, never an
+  // invented exact rating.
+  const levelText = slot?.participant
+    ? playerLevel(slot.participant.profiles?.level, slot.participant.profiles?.level_rating, tr)
+    : slot?.guest
+      ? levelRating(slot.guest.level)
+      : "";
   const caption = "mt-1.5 block w-full truncate text-center text-[12px] leading-tight";
 
   if (slot?.friend) {
@@ -958,6 +966,11 @@ function SlotAvatar({
         )}
       </div>
       <span className={`${caption} text-[var(--ink)]`}>{name ?? "?"}</span>
+      {levelText && (
+        <span className="mt-0.5 block w-full text-center text-[10px] tabular-nums leading-none text-[var(--ink)]/70">
+          {levelText}
+        </span>
+      )}
       {isCoach && (
         <span className="text-[9px] uppercase tracking-[0.16em] font-semibold text-[var(--plum)] leading-none mt-0.5">
           {tr("Coach", "Profesor", "Coach")}

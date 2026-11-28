@@ -365,7 +365,7 @@ export const listOpenEvents = createServerFn({ method: "POST" })
     const myKeywords = feedKeywords(data.visit ? [data.visit] : profile?.locations);
 
     const sinceIso = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
-    const baseSelect = "*, host:profiles!match_events_host_profile_id_fkey(first_name), participants:match_event_participants(profile_id, profiles(id, first_name, photo_url, gender, level, is_coach))";
+    const baseSelect = "*, host:profiles!match_events_host_profile_id_fkey(first_name), participants:match_event_participants(profile_id, profiles(id, first_name, photo_url, gender, level, level_rating, is_coach))";
 
     // Always include events the user is involved in (host, participant, or invited),
     // regardless of city filter, otherwise a match joined via share link outside

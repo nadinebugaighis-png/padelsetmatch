@@ -36,6 +36,7 @@ import { activeFilterCount, passesFilters, restoreFilters, NO_FILTERS, MATCH_FIL
 import { Button } from "@/components/ui/button";
 import { CreateMatchChooser } from "@/components/CreateMatchChooser";
 import { clubVenueFor } from "@/lib/club-venues";
+import { useCompetitionUnread } from "@/lib/use-competition-unread";
 import { defaultMatchDays, groupByDay, toggleMatchDay, MATCH_DAYS_STORAGE_KEY, restoreMatchDays, serializeMatchDays } from "@/lib/match-date-selection";
 
 export const Route = createFileRoute("/app/events/")({
@@ -115,6 +116,7 @@ function EventsPage() {
   const tr = useTr();
   const { lang, label } = useI18n();
   const qc = useQueryClient();
+  const { unread: competitionsUnread } = useCompetitionUnread();
 
   const list = useServerFn(listOpenEvents);
   const join = useServerFn(joinMatchEvent);
@@ -409,7 +411,10 @@ function EventsPage() {
             ))}
             <Button role="tab" aria-selected={false} variant="ghost" onClick={() => navigate({ to: "/app/competitions" })}
               className="h-10 rounded-none px-0 text-[14px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
-              {tr("Competitions", "Competiciones", "Compétitions")}
+              <span className="relative pr-2.5">
+                {tr("Competitions", "Competiciones", "Compétitions")}
+                {competitionsUnread && <span role="status" aria-label={tr("New competitions", "Nuevas competiciones", "Nouvelles compétitions")} className="absolute right-0 -top-0.5 size-1.5 rounded-full bg-[var(--gold)]" />}
+              </span>
             </Button>
           </div>
           {mode === "find" && (

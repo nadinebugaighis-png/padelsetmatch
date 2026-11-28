@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getPosterUrls } from "@/lib/competitions.functions";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useTr, useI18n } from "@/lib/i18n";
 import { canRegisterInApp, competitionPhase, formatLabel } from "@/lib/competitions";
+import { useCompetitionUnread } from "@/lib/use-competition-unread";
 
 export const Route = createFileRoute("/app/competitions/")({
   head: () => ({ meta: [
@@ -31,6 +33,7 @@ function CompetitionsPage() {
   const { lang } = useI18n();
   const navigate = useNavigate();
   const posterUrls = useServerFn(getPosterUrls);
+  const { markViewed } = useCompetitionUnread();
   const { data = [], isLoading } = useQuery({
     queryKey: ["competitions"],
     queryFn: async () => {
@@ -57,6 +60,12 @@ function CompetitionsPage() {
   const past = data.filter((c) => competitionPhase(c.starts_at, c.ends_at) === "past").reverse().slice(0, 8);
   const locale = lang === "es" ? "es" : lang === "fr" ? "fr" : "en-GB";
   const nothing = tr("Nothing scheduled yet", "Aún no hay nada programado", "Rien de prévu pour l'instant");
+  useEffect(() => {
+    if (isLoading || data.length === 0) return;
+    // Wait for the loaded list to render, never clear merely on a tab click.
+    const frame = requestAnimationFrame(() => markViewed(data));
+    return () => cancelAnimationFrame(frame);
+  }, [data, isLoading, markViewed]);
 
   return (
     <div className="programme-page min-h-[calc(100vh-4rem)]">

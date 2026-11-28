@@ -32,6 +32,7 @@ import {
 } from "@/lib/match-events.functions";
 import { toast } from "sonner";
 import { genderRuleAllows, genderRuleLabel, matchDuration, matchEndsAt, matchShareText, playtomicJoinLink } from "@/lib/match-rules";
+import { levelRating, playerLevel } from "@/lib/level-label";
 import { openExternal } from "@/lib/native";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { canAddToCalendar } from "@/lib/match-calendar";
@@ -700,6 +701,12 @@ function EventDetail() {
                 <span className="text-xs text-[var(--ink)]">
                   {p.profiles?.first_name}{isMe ? tr(" (you)", " (tú)", " (toi)") : ""}
                 </span>
+                {(() => {
+                  const lvl = playerLevel(p.profiles?.level, p.profiles?.level_rating, tr);
+                  return lvl ? (
+                    <span className="text-[10px] tabular-nums text-[var(--ink)]/72">{lvl}</span>
+                  ) : null;
+                })()}
                 {p.profiles?.is_coach && (
                   <span className="text-[9px] uppercase tracking-widest text-[var(--plum)]">{tr("coach", "profesor", "coach")}</span>
                 )}
@@ -716,6 +723,9 @@ function EventDetail() {
                 {(g.display_name ?? "?").slice(0, 1).toUpperCase()}
               </div>
               <span className="text-xs text-[var(--ink)]">{g.display_name}</span>
+              {levelRating(g.level) ? (
+                <span className="text-[10px] tabular-nums text-[var(--ink)]/72">{levelRating(g.level)}</span>
+              ) : null}
               <span className="text-[9px] uppercase tracking-widest text-[var(--ink)]/72">{tr("guest", "invitado", "invité")}</span>
               {g.phone ? (
                 <a

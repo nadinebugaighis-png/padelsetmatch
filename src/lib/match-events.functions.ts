@@ -3,8 +3,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { PADEL_LEVELS } from "./types";
-import { DEFAULT_GENDER_RULE, GENDER_RULES, houseGameUnclaimed, matchCapacity, playtomicListingExpired, NEW_CLASS_STUDENTS, type GenderRule } from "./match-rules";
+import { DEFAULT_GENDER_RULE, GENDER_RULES, genderRuleAllows, houseGameUnclaimed, matchCapacity, playtomicListingExpired, NEW_CLASS_STUDENTS, type GenderRule } from "./match-rules";
 import { feedKeywords } from "./feed-areas";
+import { canInviteToMatch, inviteNameMatches, playerFitsMatchCommunity } from "./match-invites";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_maps";
 
@@ -500,7 +501,7 @@ export const getMatchEvent = createServerFn({ method: "POST" })
 
     const { data: invitesRaw } = await supabase
       .from("match_event_invites")
-      .select("id, invitee_profile_id, token, status, created_at, responded_at, invitee:profiles!match_event_invites_invitee_profile_id_fkey(id, first_name, photo_url, level)")
+      .select("id, inviter_profile_id, invitee_profile_id, token, status, created_at, responded_at, invitee:profiles!match_event_invites_invitee_profile_id_fkey(id, first_name, photo_url, level)")
       .eq("match_event_id", data.id);
     const invites = invitesRaw ?? [];
     const myInvite = profile ? invites.find((i: any) => i.invitee_profile_id === profile.id) ?? null : null;
@@ -1007,11 +1008,26 @@ export const saveLiteProfile = createServerFn({ method: "POST" })
 
 
 
-async function assertHost(supabase: any, userId: string, eventId: string): Promise<string> {
+async function assertCanInvite(supabase: any, userId: string, eventId: string): Promise<string> {
   const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", userId).maybeSingle();
   if (!profile) throw new Error("No profile");
-  const { data: ev } = await supabase.from("match_events").select("host_profile_id").eq("id", eventId).maybeSingle();
-  if (!ev || ev.host_profile_id !== profile.id) throw new Error("Only the host can do that");
+  const { data: ev } = await supabase
+    .from("match_events")
+    .select("host_profile_id, status, joins_on_playtomic")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (!ev) throw new Error("Match not found");
+  if (ev.host_profile_id !== profile.id) {
+    const { data: participation } = await supabase
+      .from("match_event_participants")
+      .select("id")
+      .eq("match_event_id", eventId)
+      .eq("profile_id", profile.id)
+      .maybeSingle();
+    if (!canInviteToMatch(ev, profile.id, !!participation)) throw new Error("Only the host or a joined player can invite others");
+  } else if (!canInviteToMatch(ev, profile.id, false)) {
+    throw new Error("This match is not open for invitations");
+  }
   return profile.id;
 }
 
@@ -1023,12 +1039,12 @@ export const inviteToMatchEvent = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const hostId = await assertHost(supabase, userId, data.eventId);
+    const inviterId = await assertCanInvite(supabase, userId, data.eventId);
     const rows = data.profileIds
-      .filter((pid) => pid !== hostId)
+      .filter((pid) => pid !== inviterId)
       .map((pid) => ({
         match_event_id: data.eventId,
-        inviter_profile_id: hostId,
+        inviter_profile_id: inviterId,
         invitee_profile_id: pid,
         status: "pending" as const,
       }));
@@ -1047,13 +1063,13 @@ export const createMatchInviteLink = createServerFn({ method: "POST" })
   .inputValidator((d: { eventId: string }) => z.object({ eventId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const hostId = await assertHost(supabase, userId, data.eventId);
+    const inviterId = await assertCanInvite(supabase, userId, data.eventId);
     const token = crypto.randomUUID().replace(/-/g, "") + Math.random().toString(36).slice(2, 8);
     const { data: row, error } = await supabase
       .from("match_event_invites")
       .insert({
         match_event_id: data.eventId,
-        inviter_profile_id: hostId,
+        inviter_profile_id: inviterId,
         invitee_profile_id: null,
         token,
         status: "pending",
@@ -1173,59 +1189,107 @@ export const claimMatchInviteByToken = createServerFn({ method: "POST" })
     return { ok: true, eventId: invite.match_event_id, inviteId: invite.id };
   });
 
-// Revoke an invite (host)
+// Revoke an invite: the host or the player who sent it.
 export const revokeMatchInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { inviteId: string }) => z.object({ inviteId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
+    const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", userId).maybeSingle();
+    if (!profile) throw new Error("No profile");
+    const { data: invite } = await supabase
+      .from("match_event_invites")
+      .select("id, inviter_profile_id, event:match_events!match_event_invites_match_event_id_fkey(host_profile_id)")
+      .eq("id", data.inviteId)
+      .maybeSingle();
+    const hostId = (invite as any)?.event?.host_profile_id;
+    if (!invite || (invite.inviter_profile_id !== profile.id && hostId !== profile.id)) {
+      throw new Error("Only the host or the player who sent this invite can cancel it");
+    }
     const { error } = await supabase.from("match_event_invites").delete().eq("id", data.inviteId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
 
-// Suggest people to invite: my matches + friends
+// Suggest eligible community members first, then existing teammates and friends.
 export const listInvitableConnections = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { eventId: string }) => z.object({ eventId: z.string().uuid() }).parse(d))
+  .inputValidator((d: { eventId: string; search?: string }) =>
+    z.object({ eventId: z.string().uuid(), search: z.string().max(80).optional() }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", userId).maybeSingle();
     if (!profile) return { people: [] as any[] };
+    const { data: event } = await supabase
+      .from("match_events")
+      .select("host_profile_id, status, joins_on_playtomic, city, club_name, club_address, gender_rule")
+      .eq("id", data.eventId)
+      .maybeSingle();
+    if (!event) return { people: [] as any[] };
+    const { data: ownParticipation } = await supabase
+      .from("match_event_participants")
+      .select("id")
+      .eq("match_event_id", data.eventId)
+      .eq("profile_id", profile.id)
+      .maybeSingle();
+    if (!canInviteToMatch(event, profile.id, !!ownParticipation)) return { people: [] as any[] };
 
-    const [{ data: matches }, { data: friends }, { data: alreadyInvited }, { data: participants }] = await Promise.all([
+    const search = data.search?.trim() ?? "";
+    let communityQuery = supabase
+      .from("profiles")
+      .select("id, first_name, photo_url, level, level_rating, gender, locations")
+      .is("suspended_at", null)
+      .neq("id", profile.id)
+      .order("first_name", { ascending: true });
+    if (search) communityQuery = communityQuery.ilike("first_name", `%${search.replace(/[\\%_,]/g, "\\$&")}%`);
+    communityQuery = communityQuery.limit(search ? 100 : 250);
+
+    const [{ data: matches }, { data: friends }, { data: community }, { data: alreadyInvited }, { data: participants }, { data: myBlocks }] = await Promise.all([
       supabase
         .from("matches")
-        .select("profile_a, profile_b, a:profiles!matches_profile_a_fkey(id, first_name, photo_url, level, gender), b:profiles!matches_profile_b_fkey(id, first_name, photo_url, level, gender)")
-        .or(`profile_a.eq.${profile.id},profile_b.eq.${profile.id}`),
+        .select("profile_a, profile_b, a:profiles!matches_profile_a_fkey(id, first_name, photo_url, level, level_rating, gender), b:profiles!matches_profile_b_fkey(id, first_name, photo_url, level, level_rating, gender)")
+        .or(`profile_a.eq.${profile.id},profile_b.eq.${profile.id}`)
+        .limit(100),
       supabase
         .from("friendships")
-        .select("requester_profile_id, addressee_profile_id, status, requester:profiles!friendships_requester_profile_id_fkey(id, first_name, photo_url, level, gender), addressee:profiles!friendships_addressee_profile_id_fkey(id, first_name, photo_url, level, gender)")
+        .select("requester_profile_id, addressee_profile_id, status, requester:profiles!friendships_requester_profile_id_fkey(id, first_name, photo_url, level, level_rating, gender), addressee:profiles!friendships_addressee_profile_id_fkey(id, first_name, photo_url, level, level_rating, gender)")
         .eq("status", "accepted")
-        .or(`requester_profile_id.eq.${profile.id},addressee_profile_id.eq.${profile.id}`),
-      supabase.from("match_event_invites").select("invitee_profile_id").eq("match_event_id", data.eventId),
-      supabase.from("match_event_participants").select("profile_id").eq("match_event_id", data.eventId),
+        .or(`requester_profile_id.eq.${profile.id},addressee_profile_id.eq.${profile.id}`)
+        .limit(100),
+      communityQuery,
+      supabase.from("match_event_invites").select("invitee_profile_id").eq("match_event_id", data.eventId).limit(200),
+      supabase.from("match_event_participants").select("profile_id").eq("match_event_id", data.eventId).limit(20),
+      supabase.from("blocks").select("blocked_profile_id").eq("blocker_profile_id", profile.id).limit(500),
     ]);
 
+    const blockedIds = new Set((myBlocks ?? []).map((r: any) => r.blocked_profile_id));
     const seen = new Set<string>();
-    const people: Array<{ id: string; first_name: string | null; photo_url: string | null; level: string | null; gender: string | null }> = [];
-    const push = (p: any) => {
-      if (!p || !p.id || p.id === profile.id) return;
-      if (seen.has(p.id)) return;
+    const people: Array<{ id: string; first_name: string | null; photo_url: string | null; level: string | null; level_rating: number | null; gender: string | null; connection: boolean }> = [];
+    const push = (p: any, connection: boolean) => {
+      if (!p?.id || p.id === profile.id || seen.has(p.id) || blockedIds.has(p.id)) return;
+      if (!genderRuleAllows(event.gender_rule, p.gender) || !inviteNameMatches(p.first_name, search)) return;
       seen.add(p.id);
-      people.push({ id: p.id, first_name: p.first_name ?? null, photo_url: p.photo_url ?? null, level: p.level ?? null, gender: p.gender ?? null });
+      people.push({
+        id: p.id,
+        first_name: p.first_name ?? null,
+        photo_url: p.photo_url ?? null,
+        level: p.level ?? null,
+        level_rating: p.level_rating == null ? null : Number(p.level_rating),
+        gender: p.gender ?? null,
+        connection,
+      });
     };
-    (matches ?? []).forEach((m: any) => {
-      push(m.profile_a === profile.id ? m.b : m.a);
-    });
-    (friends ?? []).forEach((f: any) => {
-      push(f.requester_profile_id === profile.id ? f.addressee : f.requester);
-    });
+
+    (community ?? []).filter((p: any) => playerFitsMatchCommunity(event, p)).forEach((p: any) => push(p, false));
+    (matches ?? []).forEach((m: any) => push(m.profile_a === profile.id ? m.b : m.a, true));
+    (friends ?? []).forEach((f: any) => push(f.requester_profile_id === profile.id ? f.addressee : f.requester, true));
+    people.sort((a, b) => Number(a.connection) - Number(b.connection) || (a.first_name ?? "").localeCompare(b.first_name ?? ""));
 
     const invitedIds = new Set((alreadyInvited ?? []).map((r: any) => r.invitee_profile_id).filter(Boolean));
     const participantIds = new Set((participants ?? []).map((r: any) => r.profile_id));
     return {
-      people: people.map((p) => ({
+      people: people.map(({ connection: _connection, ...p }) => ({
         ...p,
         invited: invitedIds.has(p.id),
         joined: participantIds.has(p.id),

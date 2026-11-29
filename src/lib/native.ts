@@ -95,6 +95,23 @@ export async function openExternal(url: string): Promise<void> {
   if (typeof window !== "undefined") window.open(url, "_blank", "noopener");
 }
 
+/** Mobile opens WhatsApp itself; desktop uses WhatsApp Web. */
+export function whatsAppShareUrl(text: string, preferApp: boolean): string {
+  const encoded = encodeURIComponent(text);
+  return preferApp ? `whatsapp://send?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+}
+
+/** Share a match without stopping at WhatsApp's intermediate web page on phones. */
+export async function openWhatsAppShare(text: string): Promise<void> {
+  if (typeof window === "undefined") return;
+  const mobileBrowser = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isNative() || mobileBrowser) {
+    window.location.href = whatsAppShareUrl(text, true);
+    return;
+  }
+  await openExternal(whatsAppShareUrl(text, false));
+}
+
 /** Read native push permission without triggering the system prompt. */
 export async function getNativePushPermission() {
   if (!isNative()) return "unknown" as const;

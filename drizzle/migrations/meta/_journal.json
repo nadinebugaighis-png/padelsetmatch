@@ -372,6 +372,13 @@
       "when": 1795552816357,
       "tag": "0052_whole_city_open_game_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795964913409,
+      "tag": "0053_let_match_players_invite",
+      "breakpoints": true
     }
   ]
 }

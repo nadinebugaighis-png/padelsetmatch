@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nativeShare } from "./native";
+import { nativeShare, whatsAppShareUrl } from "./native";
 
 const opts = { title: "PadelSetMatch", text: "Join", url: "https://padelsetmatch.com/download" };
 
@@ -8,6 +8,18 @@ function setNavigator(nav: Record<string, unknown>) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe("WhatsApp sharing", () => {
+  it("opens the WhatsApp app directly on phones", () => {
+    expect(whatsAppShareUrl("Join my match\nhttps://padelsetmatch.com/m/123", true)).toBe(
+      "whatsapp://send?text=Join%20my%20match%0Ahttps%3A%2F%2Fpadelsetmatch.com%2Fm%2F123",
+    );
+  });
+
+  it("uses WhatsApp Web on desktop", () => {
+    expect(whatsAppShareUrl("Join my match", false)).toBe("https://wa.me/?text=Join%20my%20match");
+  });
+});
 
 describe("nativeShare", () => {
   it("falls back to copying the link when the browser blocks sharing", async () => {

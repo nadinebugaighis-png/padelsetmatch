@@ -33,7 +33,7 @@ import {
 import { toast } from "sonner";
 import { genderRuleAllows, genderRuleLabel, matchDuration, matchEndsAt, matchShareText, playtomicJoinLink } from "@/lib/match-rules";
 import { levelRating, playerLevel } from "@/lib/level-label";
-import { openExternal } from "@/lib/native";
+import { isNative, nativeShare as shareNatively, openExternal, openWhatsAppShare } from "@/lib/native";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { canAddToCalendar } from "@/lib/match-calendar";
 import { Calendar, MapPin, Users, Send, ExternalLink, ArrowLeft, Share2, Pencil, Trash2, X, Check, UserPlus, Plus, Clock, MessageCircle, LogOut } from "lucide-react";
@@ -232,12 +232,10 @@ function EventDetail() {
     }
   };
 
-  const nativeShare = async () => {
-    try {
-      await navigator.share({ title: "PadelSetMatch", text: shareText, url: shortShareUrl || shareUrl });
-    } catch (err: any) {
-      if (String(err?.name ?? "") !== "AbortError") await copyShareLink();
-    }
+  const onNativeShare = async () => {
+    const outcome = await shareNatively({ title: "PadelSetMatch", text: shareText, url: displayShareUrl });
+    if (outcome === "copied") toast.success(tr("Share link copied", "Enlace copiado", "Lien copié"));
+    if (outcome === "unavailable") toast.error(tr("Could not share. Copy the link instead.", "No se pudo compartir. Copia el enlace.", "Impossible de partager. Copie le lien."));
   };
 
   const genderLabel = genderRuleLabel(event.gender_rule, tr);
@@ -458,10 +456,10 @@ function EventDetail() {
                 {tr("Copy link", "Copiar enlace", "Copier le lien")}
               </button>
             </div>
-            {typeof navigator !== "undefined" && "share" in navigator && (
+            {(isNative() || (typeof navigator !== "undefined" && "share" in navigator)) && (
               <button
                 type="button"
-                onClick={nativeShare}
+                onClick={onNativeShare}
                 className="mt-2 w-full rounded-full border border-[var(--ink)]/22 px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[var(--ink)]/88"
               >
                 {tr("Share with phone", "Compartir desde el móvil", "Partager avec le téléphone")}
@@ -873,23 +871,23 @@ function EventDetail() {
               : (event.is_class ? tr("Leave class", "Salir de la clase", "Quitter le cours") : tr("Leave match", "Salir del partido", "Quitter le match"))}
           </button>
         )}
-        {me?.iAmHost && event.status !== "cancelled" && (
-          <div className={`grid gap-2 ${ptLink ? "grid-cols-1" : "grid-cols-2"}`}>
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+        {me?.iAmParticipant && event.status !== "cancelled" && (
+          <div className={`grid gap-2 ${!ptLink && event.status === "open" && event.needs > 0 ? "grid-cols-2" : "grid-cols-1"}`}>
+            <button
+              type="button"
+              onClick={() => void openWhatsAppShare(`${shareText}\n${shareUrl}`)}
               className="h-11 rounded-xl bg-[var(--ink)] text-[var(--paper)] text-[13px] font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
             >
               <Share2 className="w-4 h-4" /> {tr("Share on WhatsApp", "Compartir en WhatsApp", "Partager sur WhatsApp")}
-            </a>
-            {ptLink ? null : (
-            <button
-              onClick={() => setInviteOpen(true)}
-              className="h-11 rounded-xl border border-[var(--ink)]/22 bg-white text-[var(--ink)] text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--ink)]/5"
-            >
-              <UserPlus className="w-4 h-4" /> {tr("Invite players", "Invitar jugadores", "Inviter")}
             </button>
+            {!ptLink && event.status === "open" && event.needs > 0 && (
+              <button
+                type="button"
+                onClick={() => setInviteOpen(true)}
+                className="h-11 rounded-xl border border-[var(--ink)]/22 bg-white text-[var(--ink)] text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--ink)]/5"
+              >
+                <UserPlus className="w-4 h-4" /> {tr("Invite players", "Invitar jugadores", "Inviter")}
+              </button>
             )}
           </div>
         )}
@@ -912,6 +910,8 @@ function EventDetail() {
           shorten={shorten}
           revokeInvite={revokeInvite}
           invites={event.invites ?? []}
+          viewerId={me?.id ?? ""}
+          viewerIsHost={!!me?.iAmHost}
           tr={tr}
         />
       )}
@@ -1066,30 +1066,33 @@ function EventDetail() {
   );
 }
 
-function shareOriginInvite() {
-  if (typeof window === "undefined") return "https://padelmatchapp.lovable.app";
-  const { hostname, origin } = window.location;
-  if (hostname === "localhost" || hostname.includes("preview--") || hostname.includes("id-preview--")) {
-    return "https://padelmatchapp.lovable.app";
-  }
-  return origin;
-}
-
 type InvitePanelProps = {
   eventId: string;
   onClose: () => void;
-  listConns: (a: { data: { eventId: string } }) => Promise<{ people: Array<{ id: string; first_name: string | null; photo_url: string | null; level: string | null; gender: string | null; invited: boolean; joined: boolean }> }>;
+  listConns: (a: { data: { eventId: string; search?: string } }) => Promise<{ people: Array<{ id: string; first_name: string | null; photo_url: string | null; level: string | null; level_rating: number | null; gender: string | null; invited: boolean; joined: boolean }> }>;
   invitePeople: (a: { data: { eventId: string; profileIds: string[] } }) => Promise<{ invited: number }>;
   createLink: (a: { data: { eventId: string } }) => Promise<{ token: string; id: string }>;
   shorten: (a: { data: { targetUrl: string } }) => Promise<{ code: string; shortUrl: string }>;
   revokeInvite: (a: { data: { inviteId: string } }) => Promise<{ ok: boolean }>;
-  invites: Array<{ id: string; invitee_profile_id: string | null; token: string | null; status: string; invitee?: { first_name?: string | null } | null }>;
+  invites: Array<{ id: string; inviter_profile_id: string; invitee_profile_id: string | null; token: string | null; status: string; invitee?: { first_name?: string | null } | null }>;
+  viewerId: string;
+  viewerIsHost: boolean;
   tr: (en: string, es: string, fr?: string) => string;
 };
 
-function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, shorten, revokeInvite, invites, tr }: InvitePanelProps) {
+function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, shorten, revokeInvite, invites, viewerId, viewerIsHost, tr }: InvitePanelProps) {
   const qc = useQueryClient();
-  const connsQ = useQuery({ queryKey: ["invitable", eventId], queryFn: () => listConns({ data: { eventId } }) });
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 180);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+  const connsQ = useQuery({
+    queryKey: ["invitable", eventId, debouncedSearch],
+    queryFn: () => listConns({ data: { eventId, search: debouncedSearch } }),
+    placeholderData: (previous) => previous,
+  });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [linkUrl, setLinkUrl] = useState<string | null>(null);
   const [shortLinkUrl, setShortLinkUrl] = useState<string | null>(null);
@@ -1123,11 +1126,11 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
     setBusy(true);
     try {
       const r = await createLink({ data: { eventId } });
-      const longUrl = `${shareOriginInvite()}/m/${eventId}?i=${r.token}`;
+      const longUrl = `${shareOrigin()}/m/${eventId}?i=${r.token}`;
       setLinkUrl(longUrl);
       try {
         const s = await shorten({ data: { targetUrl: longUrl } });
-        setShortLinkUrl(`${shareOriginInvite()}${s.shortUrl}`);
+        setShortLinkUrl(`${shareOrigin()}${s.shortUrl}`);
       } catch {
         setShortLinkUrl(longUrl);
       }
@@ -1140,8 +1143,8 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
   };
 
   const displayLink = shortLinkUrl || linkUrl;
-  const whatsappUrl = displayLink
-    ? `https://wa.me/?text=${encodeURIComponent(tr(`You're invited to my padel match, tap to join: ${displayLink}`, `Estás invitado a mi partido de pádel, toca para unirte: ${displayLink}`))}`
+  const whatsappText = displayLink
+    ? tr(`You're invited to my padel match, tap to join: ${displayLink}`, `Estás invitado a mi partido de pádel, toca para unirte: ${displayLink}`)
     : null;
 
   const copyLink = async () => {
@@ -1195,11 +1198,11 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
-          {/* From connections */}
+          {/* Community players and existing connections */}
           <section>
             <div className="flex items-baseline justify-between mb-3">
               <h3 className="text-[11px] uppercase tracking-[0.2em] text-[var(--ink)]/82">
-                {tr("Your connections", "Tus conexiones", "Tes connexions")}
+                {tr("Players you can invite", "Jugadores a los que invitar", "Joueurs à inviter")}
               </h3>
               {selected.size > 0 && (
                 <span className="text-[11px] uppercase tracking-widest text-[var(--ink)]/82">
@@ -1208,17 +1211,33 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
               )}
             </div>
 
+            <label className="sr-only" htmlFor="invite-player-search">{tr("Search players by name", "Buscar jugadores por nombre", "Rechercher un joueur")}</label>
+            <input
+              id="invite-player-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={tr("Search by name", "Buscar por nombre", "Rechercher par nom")}
+              autoComplete="off"
+              className="mb-3 w-full rounded-full border border-[var(--ink)]/22 bg-white px-4 py-3 text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink)]/55 focus:border-[var(--ink)]/45"
+            />
+            <p className="mb-3 text-[11px] leading-relaxed text-[var(--ink)]/76">
+              {tr("Players in this community and your recent teammates.", "Jugadores de esta comunidad y tus compañeros recientes.", "Joueurs de cette communauté et tes partenaires récents.")}
+            </p>
+
             {connsQ.isLoading && (
               <div className="text-xs text-[var(--ink)]/76">{tr("Loading…", "Cargando…", "Chargement…")}</div>
             )}
             {!connsQ.isLoading && people.length === 0 && (
               <div className="rounded-2xl border border-dashed border-[var(--ink)]/22 bg-[var(--paper-2)]/60 px-4 py-6 text-center">
                 <p className="text-xs text-[var(--ink)]/82 leading-relaxed">
-                  {tr(
-                    "No connections yet. Share the invite link below on WhatsApp.",
-                    "Aún no tienes conexiones. Comparte el enlace de abajo por WhatsApp.",
-                    "Pas encore de connexions. Partage le lien ci-dessous sur WhatsApp.",
-                  )}
+                  {debouncedSearch
+                    ? tr("No players match that name.", "Ningún jugador coincide con ese nombre.", "Aucun joueur ne correspond à ce nom.")
+                    : tr(
+                        "No players to invite here yet. Share the invite link below on WhatsApp.",
+                        "Aún no hay jugadores para invitar aquí. Comparte el enlace de abajo por WhatsApp.",
+                        "Pas encore de joueurs à inviter ici. Partage le lien ci-dessous sur WhatsApp.",
+                      )}
                 </p>
               </div>
             )}
@@ -1264,7 +1283,7 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
                           ? tr("Joined", "Unido", "Inscrit")
                           : p.invited
                           ? tr("Invited", "Invitado", "Invité")
-                          : p.level ?? ""}
+                          : playerLevel(p.level, p.level_rating, tr)}
                       </div>
                     </button>
                   );
@@ -1296,14 +1315,13 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
                   className="w-full rounded-xl border border-[var(--ink)]/22 bg-white px-4 py-2.5 text-xs text-[var(--ink)]/88 outline-none focus:border-[var(--ink)]/40 disabled:opacity-60"
                 />
                 <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={whatsappUrl!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full bg-[#25D366] px-4 py-3 text-center text-xs font-semibold uppercase tracking-widest text-white hover:brightness-95 transition"
+                  <button
+                    type="button"
+                    onClick={() => { if (whatsappText) void openWhatsAppShare(whatsappText); }}
+                    className="rounded-full bg-[var(--ink)] px-4 py-3 text-center text-xs font-semibold uppercase tracking-widest text-[var(--paper)] hover:brightness-110 transition"
                   >
                     {tr("WhatsApp", "WhatsApp", "WhatsApp")}
-                  </a>
+                  </button>
                   <button
                     onClick={copyLink}
                     className="rounded-full border border-[var(--ink)]/25 bg-white px-4 py-3 text-xs font-semibold uppercase tracking-widest text-[var(--ink)] hover:bg-[var(--ink)]/5 transition"
@@ -1354,7 +1372,7 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
                           : tr("Pending", "Pendiente", "En attente")}
                       </span>
                     </div>
-                    {inv.status === "pending" && (
+                    {inv.status === "pending" && (viewerIsHost || inv.inviter_profile_id === viewerId) && (
                       <button
                         onClick={async () => {
                           await revokeInvite({ data: { inviteId: inv.id } });

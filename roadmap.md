@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Match invitations and sharing (29 November 2026)
+- [x] Replace the empty friend-only invite list with community players, recent teammates and name search; let hosts and joined players invite.
+- [x] Use the phone share sheet and direct WhatsApp sharing with a copy-link fallback; correct invite links to the live site.
+- [x] Eleven focused checks pass; signed-in host search/share and disposable joined-player invitation send verified with no page errors. Physical-phone WhatsApp opening remains a post-publish device check.
+
 ## One-time notification prompt (29 November 2026)
 - [x] Show today's signed-in players one notification opt-in prompt only, reusing native and browser registration and preventing a second after-match prompt; nine focused checks pass and signed-in dismissal, activation, cleanup and reload behavior verified. Real device push delivery still requires a physical device.
 

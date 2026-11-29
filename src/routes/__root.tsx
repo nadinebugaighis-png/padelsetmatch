@@ -18,6 +18,7 @@ import { I18nProvider } from "@/lib/i18n";
 import { CookieBanner } from "@/components/CookieBanner";
 import { QRShareButton } from "@/components/QRShareButton";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
+import { authStorageGuardScript } from "@/lib/auth-storage-guard";
 
 function readLang(): "en" | "es" {
   try {
@@ -107,6 +108,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
     scripts: [
+      // Must run before the auth client starts: keeps the newest sign-in after reloads.
+      { children: authStorageGuardScript() },
       {
         children: `(() => {
           const native = window.Capacitor?.isNativePlatform?.() || window.webkit?.messageHandlers?.bridge || window.androidBridge;

@@ -35,8 +35,12 @@ class PersistentBridgeViewController: CAPBridgeViewController, WKScriptMessageHa
           const clear = Storage.prototype.clear;
           const persist = value => window.webkit.messageHandlers.nativeAuthStorage.postMessage({key, value});
           try {
-            if (saved !== null) set.call(localStorage, key, saved);
-            else { const existing = localStorage.getItem(key); if (existing) persist(existing); }
+            // The Keychain copy was read at launch; after a reload the page may
+            // already hold a newer, renewed sign-in. Never replace it with an older one.
+            const exp = raw => { try { return (raw && JSON.parse(raw).expires_at) || 0; } catch (_) { return 0; } };
+            const existing = localStorage.getItem(key);
+            if (saved !== null && exp(saved) > exp(existing)) set.call(localStorage, key, saved);
+            else if (existing) persist(existing);
           } catch (_) {}
           Storage.prototype.setItem = function(k, v) {
             const value = String(v);

@@ -3,9 +3,9 @@ import { listPublicUpcomingMatches } from "@/lib/guest.functions";
 import { PublicPlayFeed, matchesPublicCity } from "@/components/PublicPlayFeed";
 
 const CITY = "madrid";
-const TITLE = "Partidos de pádel abiertos en Madrid · PadelSetMatch";
+const TITLE = "Pádel Madrid: partidos abiertos y clases · PadelSetMatch";
 const DESC =
-  "Partidos de pádel abiertos hoy en Madrid: mira quién juega, la hora y el club, y únete a una plaza libre en un toque. Sin cuenta.";
+  "Pádel en Madrid y La Moraleja: partidos abiertos hoy, Pozos y Americanas. Mira quién juega, la hora y el club, y únete a una plaza libre en un toque. Sin cuenta.";
 const URL = "https://padelsetmatch.com/play/madrid";
 
 export const Route = createFileRoute("/play/madrid")({

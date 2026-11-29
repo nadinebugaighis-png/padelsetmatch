@@ -21,6 +21,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/free-padel-courts", changefreq: "monthly", priority: "0.9" },
           { path: "/pistas-de-padel-gratis", changefreq: "monthly", priority: "0.9" },
 
+          { path: "/download", changefreq: "monthly", priority: "0.8" },
           { path: "/how-it-works", changefreq: "monthly", priority: "0.7" },
           { path: "/privacy", changefreq: "yearly", priority: "0.3" },
           { path: "/terms", changefreq: "yearly", priority: "0.3" },

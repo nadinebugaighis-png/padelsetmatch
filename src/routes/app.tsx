@@ -5,7 +5,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { getMyMatches, getMyProfile, getDiscoverFeed } from "@/lib/app.functions";
 import { getIsAdmin } from "@/lib/admin.functions";
 import { listMyPendingInvites, listOpenEvents } from "@/lib/match-events.functions";
-import { saveMyDeviceToken } from "@/lib/notifications.functions";
 import { getConnectLatest, markConnectSeen, listConnectPosts } from "@/lib/connect.functions";
 import { Home, MessageCircle, User, Mail, X, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -13,6 +12,7 @@ import { PlayMenuIcon } from "@/components/PlayMenuIcon";
 import { BrandMark } from "@/components/BrandMark";
 import { useT, useTr, LangSwitch } from "@/lib/i18n";
 import { NotificationBell } from "@/components/NotificationBell";
+import { NotificationOptInPrompt } from "@/components/NotificationOptInPrompt";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { Button } from "@/components/ui/button";
 import { SessionLoading } from "@/components/SessionLoading";
@@ -261,37 +261,6 @@ function AuthShell() {
     navigate({ to: "/auth", search: { redirect: undefined, join: undefined }, replace: true });
   };
 
-  // Register this iPhone/Android for native push once the profile is loaded.
-  const saveDeviceToken = useServerFn(saveMyDeviceToken);
-  const pushRegisteredRef = useRef(false);
-  useEffect(() => {
-    if (!profileQ.data || pushRegisteredRef.current) return;
-    let cancelled = false;
-    let registering = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const register = async () => {
-      if (cancelled || registering || pushRegisteredRef.current) return;
-      registering = true;
-      try {
-        const { isNative, nativePlatform, registerNativePush } = await import("@/lib/native");
-        if (!isNative() || nativePlatform() !== "ios") return;
-        const token = await registerNativePush();
-        if (token && !cancelled) {
-          await saveDeviceToken({ data: { token, platform: "ios" } });
-          pushRegisteredRef.current = true;
-        }
-      } catch { /* retry when connectivity returns */ }
-      finally {
-        registering = false;
-        if (!cancelled && !pushRegisteredRef.current) timer = setTimeout(() => { void register(); }, 60000);
-      }
-    };
-    void register();
-    const online = () => { void register(); };
-    window.addEventListener("online", online);
-    return () => { cancelled = true; clearTimeout(timer); window.removeEventListener("online", online); };
-  }, [profileQ.data, saveDeviceToken]);
-
   const hasProfile = !!profileQ.data;
   const onOnboarding = path.startsWith("/app/onboarding") || path.startsWith("/app/choose-location");
   const isAdmin = adminQ.data === true;
@@ -400,6 +369,8 @@ function AuthShell() {
         <Button onClick={() => void profileQ.refetch()}>{tr("Try again", "Reintentar", "Réessayer")}</Button>
         <Link to="/support" className="block underline">{tr("Support", "Ayuda", "Assistance")}</Link>
       </div> : <Outlet />}
+
+      {!onOnboarding && profileQ.data?.id && <NotificationOptInPrompt profileId={profileQ.data.id} />}
 
       {hasProfile && !onOnboarding && showQuickActions && <QuickActions />}
 

@@ -1,5 +1,8 @@
 # iPhone sign-in and notifications
 
+## One-time notification prompt (29 November 2026)
+- [x] Show today's signed-in players one notification opt-in prompt only, reusing native and browser registration and preventing a second after-match prompt; nine focused checks pass and signed-in dismissal, activation, cleanup and reload behavior verified. Real device push delivery still requires a physical device.
+
 ## La Moraleja club preview page
 - [x] Build the private club page (navy/lime branding, club news, open games, competitions, QR, WhatsApp booking); kept hidden with no in-app link, reachable only by its address.
 - [ ] Publish the site so the page appears at padelsetmatch.com/club/la-moraleja (requires Nadine's publish).

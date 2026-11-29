@@ -95,6 +95,13 @@ export async function openExternal(url: string): Promise<void> {
   if (typeof window !== "undefined") window.open(url, "_blank", "noopener");
 }
 
+/** Read native push permission without triggering the system prompt. */
+export async function getNativePushPermission() {
+  if (!isNative()) return "unknown" as const;
+  const { PushNotifications } = await import("@capacitor/push-notifications");
+  return (await PushNotifications.checkPermissions()).receive;
+}
+
 /** Ask iOS for push permission and return the APNs token (null if declined). */
 export async function registerNativePush(): Promise<string | null> {
   if (!isNative()) return null;

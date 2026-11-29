@@ -10,9 +10,8 @@ import { useState } from "react";
 export const Route = createFileRoute("/app/admin")({
   head: () => ({ meta: [{ title: "Community administration \u00b7 PadelSetMatch" }, { name: "description", content: "Manage PadelSetMatch members, reports and community safety." }, { property: "og:title", content: "Community administration \u00b7 PadelSetMatch" }, { property: "og:description", content: "Manage PadelSetMatch members, reports and community safety." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => {
-    const { data: userData, error: userError } = await supabase.auth.getUser();
-    if (userError || !userData.user) throw redirect({ to: "/auth", search: { redirect: undefined, join: undefined } });
-
+    // The /app parent already checked the sign-in; a network blip here must not
+    // send the admin to the sign-in page.
     const { data, error } = await supabase.rpc("is_current_user_admin");
 
     if (error || data !== true) throw redirect({ to: "/app" });

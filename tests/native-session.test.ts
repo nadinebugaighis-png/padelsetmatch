@@ -22,18 +22,29 @@ function start(saved: string | null, existing: string | null = null) {
   runInNewContext(script.replace('\\(args)', JSON.stringify(["test-auth", saved])), { window, location: { origin: "https://padelsetmatch.com" }, Storage, localStorage });
   return { localStorage, writes };
 }
+const session = (expiresAt: number) => JSON.stringify({ expires_at: expiresAt });
+
 describe("iPhone saved sign-in", () => {
   it("restores the saved account before the website loads", () => {
-    expect(start("test-session").localStorage.getItem("test-auth")).toBe("test-session");
+    const saved = session(2_000);
+    expect(start(saved).localStorage.getItem("test-auth")).toBe(saved);
   });
   it("clears the native copy on explicit sign-out", () => {
-    const { localStorage, writes } = start("test-session");
+    const { localStorage, writes } = start(session(2_000));
     localStorage.removeItem("test-auth");
     expect(writes).toEqual([{ key: "test-auth", value: null }]);
   });
   it("migrates an existing login and persists refreshes", () => {
-    const { localStorage, writes } = start(null, "existing-session");
-    localStorage.setItem("test-auth", "refreshed-session");
-    expect(writes).toEqual([{ key: "test-auth", value: "existing-session" }, { key: "test-auth", value: "refreshed-session" }]);
+    const existing = session(2_000);
+    const refreshed = session(3_000);
+    const { localStorage, writes } = start(null, existing);
+    localStorage.setItem("test-auth", refreshed);
+    expect(writes).toEqual([{ key: "test-auth", value: existing }, { key: "test-auth", value: refreshed }]);
+  });
+  it("never replaces a newer renewed login with the launch-time copy", () => {
+    const existing = session(3_000);
+    const { localStorage, writes } = start(session(2_000), existing);
+    expect(localStorage.getItem("test-auth")).toBe(existing);
+    expect(writes).toEqual([{ key: "test-auth", value: existing }]);
   });
 });

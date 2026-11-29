@@ -27,6 +27,20 @@ describe("daily community open games", () => {
     expect(row['neutral']).toBe(true);
   }, 30_000);
 
+  it("Club de Pádel La Moraleja has its own all-levels, unclaimed, choose-the-time game for each of the next eight dates", () => {
+    const row = query(`SELECT count(*)::int AS games,
+      count(DISTINCT (e.starts_at AT TIME ZONE s.time_zone)::date)::int AS dates,
+      bool_and(e.time_tbd AND e.level_min = 'just starting' AND e.level_max = 'advanced'
+        AND e.gender_rule = 'open' AND e.note IS NULL) AS neutral
+      FROM public.open_game_slots s JOIN public.match_events e ON e.auto_slot_id = s.id
+      WHERE s.active AND s.club_name = 'Club de Pádel La Moraleja · Club por decidir'
+        AND (e.starts_at AT TIME ZONE s.time_zone)::date BETWEEN
+          (now() AT TIME ZONE s.time_zone)::date AND (now() AT TIME ZONE s.time_zone)::date + 7`);
+    expect(row['games']).toBe(8);
+    expect(row['dates']).toBe(8);
+    expect(row['neutral']).toBe(true);
+  }, 30_000);
+
   it("every current player community has an active daily-game schedule", () => {
     const row = query(`SELECT
       (SELECT jsonb_agg(DISTINCT regexp_replace(l, '[.[:space:]]+$', '')) FROM public.profiles p CROSS JOIN LATERAL unnest(p.locations) l

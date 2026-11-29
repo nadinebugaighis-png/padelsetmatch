@@ -1,5 +1,11 @@
 # iPhone sign-in and notifications
 
+## Player-card cleanup and full app scan (29 November 2026)
+- [x] Remove the top-right add control from player cards while keeping the play-request shortcut and profile messaging intact.
+- [x] Run quick security checks and all 341 automated checks; verify signed-in phone/desktop pages, club games, invitations, sharing, reload sign-in and exact community scroll restoration. Fix the missing club schedule and realistic iPhone session checks.
+- [ ] Review the deep security scan result when it finishes; the scan is running asynchronously.
+- [x] Record remaining physical-device and external-service checks for after publication; dependency audit also reports upstream advisories in platform/framework packages, so no risky framework upgrade is bundled into this fix.
+
 ## Match invitations and sharing (29 November 2026)
 - [x] Replace the empty friend-only invite list with community players, recent teammates and name search; let hosts and joined players invite.
 - [x] Use the phone share sheet and direct WhatsApp sharing with a copy-link fallback; correct invite links to the live site.

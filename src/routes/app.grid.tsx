@@ -7,10 +7,10 @@ import { CourtViewCard } from "@/components/CourtViewCard";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { CURATED_QUESTIONS } from "@/lib/daily-questions";
-import { getDiscoverFeed, likeProfile, unlikeProfile, blockProfile, hideProfile, reportProfile, reportPhoto, getMyQaAnswers, getMyMatches, getAiCompatibility, rateAiCompatibility, getMyAiCompatibilityFeedback, getPersonalityCards, setWorldMode, sendIntroMessage } from "@/lib/app.functions";
+import { getDiscoverFeed, blockProfile, hideProfile, reportProfile, reportPhoto, getMyQaAnswers, getMyMatches, getAiCompatibility, rateAiCompatibility, getMyAiCompatibilityFeedback, getPersonalityCards, setWorldMode, sendIntroMessage } from "@/lib/app.functions";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { X, Flag, Shield, ChevronDown, MoreHorizontal, ArrowLeft, EyeOff, Search, Zap, Globe, GraduationCap, Check, UserPlus } from "lucide-react";
+import { X, Flag, Shield, ChevronDown, MoreHorizontal, ArrowLeft, EyeOff, Search, Zap, Globe, GraduationCap } from "lucide-react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -84,8 +84,6 @@ function Discover() {
   const { t, label, lang } = useI18n();
   const tr = useTr();
   const getFeed = useServerFn(getDiscoverFeed);
-  const like = useServerFn(likeProfile);
-  const unlike = useServerFn(unlikeProfile);
   const block = useServerFn(blockProfile);
   const hide = useServerFn(hideProfile);
   const report = useServerFn(reportProfile);
@@ -280,34 +278,6 @@ function Discover() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not save preference"),
   });
 
-  const likeM = useMutation({
-    mutationFn: (id: string) => like({ data: { likedProfileId: id } }),
-    onSuccess: (res) => {
-      qc.invalidateQueries({ queryKey: ["discover"] });
-      qc.invalidateQueries({ queryKey: ["my-matches"] });
-      if (res?.matchId) {
-        toast.success("It's a match. Opening chat…", { duration: 2500 });
-        setTimeout(() => navigate({ to: "/app/matches/$matchId", params: { matchId: res.matchId! } }), 600);
-      } else {
-        toast.success(t("disc.likeSent"), { duration: 2200 });
-      }
-    },
-    onError: (e) => toast.error(e instanceof Error ? e.message : t("disc.likeFail")),
-  });
-  // Quick variant used by the tiny thumbs-up on the card, silent connect, never navigates away.
-  const likeSilentM = useMutation({
-    mutationFn: (id: string) => like({ data: { likedProfileId: id } }),
-    onSuccess: (res) => {
-      qc.invalidateQueries({ queryKey: ["discover"] });
-      qc.invalidateQueries({ queryKey: ["my-matches"] });
-      if (res?.matchId) {
-        toast.success("It's a match.", { duration: 2000 });
-      } else {
-        toast.success("👍 Sent", { duration: 1600 });
-      }
-    },
-    onError: (e) => toast.error(e instanceof Error ? e.message : t("disc.likeFail")),
-  });
   const sendIntro = useServerFn(sendIntroMessage);
   const [introOpen, setIntroOpen] = useState(false);
   const [fullReadFor, setFullReadFor] = useState<string | null>(null);
@@ -323,14 +293,6 @@ function Discover() {
       if (res?.matchId) setTimeout(() => navigate({ to: "/app/matches" }), 400);
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : tr("Couldn't send", "No se pudo enviar", "Envoi impossible")),
-  });
-  const unlikeM = useMutation({
-    mutationFn: (id: string) => unlike({ data: { likedProfileId: id } }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["discover"] });
-      qc.invalidateQueries({ queryKey: ["my-matches"] });
-    },
-    onError: (e) => toast.error(e instanceof Error ? e.message : t("disc.undoFail")),
   });
   const blockM = useMutation({
     mutationFn: (id: string) => block({ data: { blockedProfileId: id } }),
@@ -849,21 +811,6 @@ function Discover() {
 
                         </button>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          if (c.liked) unlikeM.mutate(c.id);
-                          else likeSilentM.mutate(c.id);
-                        }}
-                        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 w-[18px] h-[18px] sm:w-5 sm:h-5 rounded-full bg-white/95 border border-[var(--ink)]/16 flex items-center justify-center hover:bg-white after:absolute after:content-[''] after:-inset-3"
-                        aria-label={c.liked ? tr(`Undo thumbs up for ${c.first_name}`, `Quitar pulgar a ${c.first_name}`, `Retirer le pouce à ${c.first_name}`) : tr(`Connect with ${c.first_name}`, `Conectar con ${c.first_name}`, `Connecter avec ${c.first_name}`)}
-                        title={c.liked ? tr("Connected", "Conectado", "Connecté") : tr("Connect", "Conectar", "Connecter")}
-                      >
-                        {c.liked ? <Check className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-[var(--ink)]" strokeWidth={2.5} /> : <UserPlus className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-[var(--ink)]/80" strokeWidth={1.8} />}
-                      </button>
 
 
                       <button

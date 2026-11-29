@@ -379,6 +379,13 @@
       "when": 1795964913409,
       "tag": "0053_let_match_players_invite",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795965993393,
+      "tag": "0054_separate_club_open_games",
+      "breakpoints": true
     }
   ]
 }

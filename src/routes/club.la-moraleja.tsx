@@ -9,14 +9,15 @@ const WA = (msg: string) => "https://wa.me/34647103375?text=" + encodeURICompone
 export const Route = createFileRoute("/club/la-moraleja")({
   head: () => ({
     meta: [
-      { title: "Club de Pádel La Moraleja · PadelSetMatch" },
-      { name: "description", content: "La comunidad privada del Club de Pádel La Moraleja en PadelSetMatch: partidos, avisos y competiciones del club." },
+      { title: "Club de Pádel La Moraleja: partidos y competiciones · PadelSetMatch" },
+      { name: "description", content: "Pádel en La Moraleja: la comunidad oficial del Club de Pádel La Moraleja en PadelSetMatch. Partidos abiertos, avisos, Pozos y competiciones del club." },
       { property: "og:title", content: "Club de Pádel La Moraleja · PadelSetMatch" },
-      { property: "og:description", content: "Avisos y competiciones solo para la comunidad del club." },
+      { property: "og:description", content: "Partidos abiertos, avisos y competiciones del Club de Pádel La Moraleja." },
+      { property: "og:url", content: "https://padelsetmatch.com/club/la-moraleja" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "robots", content: "noindex, follow" },
     ],
+    links: [{ rel: "canonical", href: "https://padelsetmatch.com/club/la-moraleja" }],
   }),
   component: ClubPage,
 });

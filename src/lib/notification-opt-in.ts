@@ -17,11 +17,12 @@ export function shouldShowNotificationPrompt(options: {
   permission: "default" | "granted" | "denied";
   seen: boolean;
   now: Date;
+  nativeIos?: boolean;
 }) {
   return options.supported
     && options.permission === "default"
     && !options.seen
-    && localDayKey(options.now) === NOTIFICATION_PROMPT_DAY;
+    && (options.nativeIos === true || localDayKey(options.now) === NOTIFICATION_PROMPT_DAY);
 }
 
 export function hasNotificationPromptBeenSeen(storage: Pick<Storage, "getItem">, profileId: string) {

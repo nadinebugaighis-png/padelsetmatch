@@ -38,12 +38,13 @@ export function NotificationOptInPrompt({ profileId }: { profileId: string }) {
     let promptTimer: ReturnType<typeof setTimeout> | undefined;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const offerPrompt = () => {
+    const offerPrompt = (nativeIos = false) => {
       if (!shouldShowNotificationPrompt({
         supported: true,
         permission: "default",
         seen: hasNotificationPromptBeenSeen(localStorage, profileId),
         now: new Date(),
+        nativeIos,
       })) return;
       const showWhenScreenIsClear = () => {
         if (cancelled || hasNotificationPromptBeenSeen(localStorage, profileId)) return;
@@ -78,7 +79,7 @@ export function NotificationOptInPrompt({ profileId }: { profileId: string }) {
             await registerGrantedDevice();
             return;
           }
-          if (permission === "prompt" || permission === "prompt-with-rationale") offerPrompt();
+          if (permission === "prompt" || permission === "prompt-with-rationale") offerPrompt(true);
           return;
         }
       } catch {

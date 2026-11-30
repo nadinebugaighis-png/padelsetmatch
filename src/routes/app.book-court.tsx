@@ -8,9 +8,9 @@ import { BOOK_COURT_REGIONS, bookCourtClubs, bookCourtRegionFor, type BookCourtR
 export const Route = createFileRoute("/app/book-court")({
   head: () => ({ meta: [
     { title: "Book a Padel Court | PadelSetMatch" },
-    { name: "description", content: "Reserve a court at padel clubs in Madrid, London, Marbella, Dubai and Miami in one tap." },
+    { name: "description", content: "Reserve a court at padel clubs in Madrid, London, Marbella, Dubai, Miami and the Washington DC area in one tap." },
     { property: "og:title", content: "Book a Padel Court | PadelSetMatch" },
-    { property: "og:description", content: "Reserve a court at padel clubs in Madrid, London, Marbella, Dubai and Miami in one tap." },
+    { property: "og:description", content: "Reserve a court at padel clubs in Madrid, London, Marbella, Dubai, Miami and the Washington DC area in one tap." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -52,7 +52,7 @@ function BookCourtPage() {
             return (
               <button key={r} type="button" role="tab" aria-selected={on} onClick={() => setRegion(r)}
                 className={`-mb-px h-10 shrink-0 border-b-[1.5px] text-[14px] sm:text-[15px] transition ${on ? "border-[var(--ink)] text-[var(--ink)]" : "border-transparent text-[var(--ink)]/72"}`}>
-                {r === "london" ? tr("London", "Londres", "Londres") : r === "madrid" ? "Madrid" : r === "marbella" ? "Marbella" : r === "dubai" ? tr("Dubai", "Dubái", "Dubaï") : "Miami"}
+                {r === "london" ? tr("London", "Londres", "Londres") : r === "madrid" ? "Madrid" : r === "marbella" ? "Marbella" : r === "dubai" ? tr("Dubai", "Dubái", "Dubaï") : r === "dc" ? tr("DC area", "Zona de DC", "Région de DC") : "Miami"}
               </button>
             );
           })}

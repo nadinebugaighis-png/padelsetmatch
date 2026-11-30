@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Washington DC and Northern Virginia court booking (30 November 2026)
+- [x] Verify active venues and official booking links; exclude announced venues that are not open yet.
+- [x] Add a DC area tab with five clubs and open it automatically for Washington DC and Northern Virginia players.
+- [x] Run focused tests and verify the tab, club search and outgoing booking links on a signed-in phone-sized screen.
+
 ## Player-card cleanup and full app scan (29 November 2026)
 - [x] Remove the top-right add control from player cards while keeping the play-request shortcut and profile messaging intact.
 - [x] Run quick security checks and all 341 automated checks; verify signed-in phone/desktop pages, club games, invitations, sharing, reload sign-in and exact community scroll restoration. Fix the missing club schedule and realistic iPhone session checks.

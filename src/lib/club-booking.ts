@@ -130,6 +130,12 @@ const KNOWN_CLUBS: KnownClub[] = [
   { key: "platinum_padel_miami", url: "https://playtomic.com/clubs/platinum-padel", words: [["platinum", "padel"]] },
   { key: "pulse_padel_hub", url: "https://playtomic.com/clubs/pulse-padel-hub", words: [["pulse", "padel"]] },
   { key: "one_indoor_club", url: "https://playtomic.com/clubs/one-padel-indoor-club", words: [["one", "indoor", "club"]] },
+  // Washington DC and nearby Northern Virginia / Maryland. Only venues taking reservations now.
+  { key: "padel_up_sterling", url: "https://playtomic.com/clubs/padelupusa", words: [["padel", "up"]] },
+  { key: "padel_district_arlington", url: "https://www.padeldistrictusa.com/", words: [["padel", "district"]] },
+  { key: "padel_social_bethesda", url: "https://playtomic.com/clubs/padel-social-bethesda", words: [["padel", "social", "bethesda"]] },
+  { key: "glassbox_college_park", url: "https://playtomic.com/clubs/padel-garten-by-glassbox-padel-club", words: [["glassbox"]] },
+  { key: "bmorepadel_pikesville", url: "https://playtomic.com/clubs/bmorepadel", words: [["bmorepadel"], ["bmore", "padel"]] },
 ];
 
 const PLACEHOLDER_WORDS = ["tbd", "por decidir", "to be decided", "a decider", "club por definir"];
@@ -274,9 +280,9 @@ export function clubWhatsappBookingUrl(input: {
 /* ------------------------------------------------------------------ */
 /* Book a court: curated clubs players can reserve directly            */
 /* ------------------------------------------------------------------ */
-export type BookCourtRegion = "madrid" | "london" | "marbella" | "dubai" | "miami";
+export type BookCourtRegion = "madrid" | "london" | "marbella" | "dubai" | "miami" | "dc";
 /** Book a court city tabs, in order. */
-export const BOOK_COURT_REGIONS: BookCourtRegion[] = ["madrid", "london", "marbella", "dubai", "miami"];
+export const BOOK_COURT_REGIONS: BookCourtRegion[] = ["madrid", "london", "marbella", "dubai", "miami", "dc"];
 const BOOK_COURT_NAMES: Array<[string, string, BookCourtRegion]> = [
   ["club_padel_la_moraleja", "Club de Pádel La Moraleja", "madrid"],
   ["riber_padel_moraleja", "Riber Pádel Moraleja", "madrid"],
@@ -361,6 +367,11 @@ const BOOK_COURT_NAMES: Array<[string, string, BookCourtRegion]> = [
   ["pulse_padel_hub", "Pulse Padel Hub", "miami"],
   ["ultra_padel_aventura", "Ultra Padel Aventura", "miami"],
   ["one_indoor_club", "One Indoor Club", "miami"],
+  ["padel_up_sterling", "Padel Up, Sterling VA", "dc"],
+  ["padel_district_arlington", "Padel District, Arlington VA", "dc"],
+  ["padel_social_bethesda", "Padel Social, Bethesda MD", "dc"],
+  ["glassbox_college_park", "Glassbox Padel Club, College Park MD", "dc"],
+  ["bmorepadel_pikesville", "BMorePadel, Pikesville MD", "dc"],
 ];
 
 export type BookCourtClub = { key: string; name: string; region: BookCourtRegion; url: string; via: "playtomic" | "padelmates" | "club" };
@@ -385,6 +396,7 @@ export function bookCourtRegionFor(locations: readonly string[] | null | undefin
     if (/\bmarbella\b/.test(t)) return "marbella";
     if (/\bdubai\b/.test(t)) return "dubai";
     if (/\bmiami\b/.test(t)) return "miami";
+    if (/\b(washington|northern virginia|arlington|alexandria|tysons|mclean|reston|fairfax|vienna|ashburn|sterling)\b/.test(t)) return "dc";
     if (/\bmadrid\b/.test(t)) return "madrid";
   }
   return "madrid";

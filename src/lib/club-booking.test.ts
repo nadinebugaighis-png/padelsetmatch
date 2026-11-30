@@ -116,14 +116,24 @@ describe("Book a court in every community", async () => {
   const { bookCourtClubs, bookCourtRegionFor, BOOK_COURT_REGIONS } = await import("./club-booking");
   it("every city tab has clubs", () => {
     const clubs = bookCourtClubs();
-    for (const r of BOOK_COURT_REGIONS) expect(clubs.filter((c) => c.region === r).length).toBeGreaterThanOrEqual(8);
+    for (const r of BOOK_COURT_REGIONS) expect(clubs.filter((c) => c.region === r).length).toBeGreaterThan(0);
+    expect(clubs.filter((c) => c.region === "dc")).toHaveLength(5);
   });
   it("opens on the player's own city", () => {
     expect(bookCourtRegionFor(["United Arab Emirates | Dubai | "])).toBe("dubai");
     expect(bookCourtRegionFor(["United States | Miami | Coconut Grove & Brickell"])).toBe("miami");
+    expect(bookCourtRegionFor(["United States | Washington DC | Georgetown"])).toBe("dc");
+    expect(bookCourtRegionFor(["United States | Northern Virginia | Arlington"])).toBe("dc");
     expect(bookCourtRegionFor(["Spain | Marbella | "])).toBe("marbella");
     expect(bookCourtRegionFor(["United Kingdom | London | Chelsea & Battersea"])).toBe("london");
     expect(bookCourtRegionFor(["Spain | Madrid | La Moraleja"])).toBe("madrid");
+  });
+  it("links DC area clubs to their verified booking pages", () => {
+    expect(clubBookingLink({ club_name: "Padel Up", club_place_id: "x" })?.url).toContain("playtomic.com/clubs/padelupusa");
+    expect(clubBookingLink({ club_name: "Padel District USA", club_place_id: "x" })?.url).toContain("padeldistrictusa.com");
+    expect(clubBookingLink({ club_name: "Padel Social Bethesda", club_place_id: "x" })?.url).toContain("playtomic.com/clubs/padel-social-bethesda");
+    expect(clubBookingLink({ club_name: "Glassbox Padel Club", club_place_id: "x" })?.url).toContain("playtomic.com/clubs/padel-garten-by-glassbox-padel-club");
+    expect(clubBookingLink({ club_name: "BMorePadel", club_place_id: "x" })?.url).toContain("playtomic.com/clubs/bmorepadel");
   });
   it("Ultra Aventura and Magic City get their own pages", () => {
     expect(clubBookingLink({ club_name: "Ultra Padel Aventura", club_place_id: "x" })?.club).toBe("ultra_padel_aventura");

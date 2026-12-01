@@ -18,7 +18,6 @@ import { CoachBadgePanel } from "@/components/CoachBadgePanel";
 import { CourtIcon } from "@/components/CourtIcon";
 import { MemberGuide } from "@/components/MemberGuide";
 import { GearShelf } from "@/components/GearShelf";
-import { DailyQuestionCard } from "@/components/PadelQuestions";
 import { UNLOCK_MIN_ANSWERS } from "@/lib/daily-questions";
 
 import { getSharedVenues, getSharedVenuesBatch, listMyVenues } from "@/lib/venues.functions";
@@ -437,72 +436,6 @@ function Discover() {
           )}
         </div>
 
-        {(() => {
-          const me = feedQ.data.me as unknown as {
-            photo_url?: string | null;
-            availability?: string[] | null;
-            intents?: string[] | null;
-            looking_for?: string | null;
-          } | null;
-          if (!me) return null;
-          const hasPhoto = !!me.photo_url;
-          const hasVenues = (myVenuesQ.data?.length ?? 0) > 0;
-          const hasAvailability = (me.availability?.length ?? 0) > 0;
-          const hasQA = (qaQ.data?.length ?? 0) >= 3;
-          const steps = [
-            { done: hasPhoto, key: "photo", label: tr("Add a clear photo", "Añade una foto clara", "Ajoute une photo nette") },
-
-            { done: hasAvailability, key: "availability", label: tr("Set your availability", "Indica tu disponibilidad", "Indique ta disponibilité") },
-            { done: hasVenues, key: "venues", label: tr("Add a club or compound", "Añade un club o urbanización", "Ajoute un club ou une résidence") },
-            { done: hasQA, key: "qa", label: tr("Answer 3+ questions", "Responde 3+ preguntas", "Réponds à 3+ questions") },
-          ];
-          const done = steps.filter((s) => s.done).length;
-          const total = steps.length;
-          if (done === total) return null;
-          const next = steps.find((s) => !s.done)!;
-          const pct = (done / total) * 100;
-          const r = 14;
-          const c = 2 * Math.PI * r;
-          const dash = (pct / 100) * c;
-          return (
-            <button
-              type="button"
-              onClick={() => navigate({ to: "/app/profile" })}
-              className="mt-4 w-full rounded-xl border border-[var(--ink)]/16 bg-[var(--paper)] hover:bg-[var(--ink)]/[0.03] p-3 flex items-center gap-3 text-left transition"
-              aria-label={tr("Complete your profile", "Completa tu perfil", "Complète ton profil")}
-            >
-              <div className="relative shrink-0 w-9 h-9">
-                <svg width="36" height="36" viewBox="0 0 36 36" className="-rotate-90">
-                  <circle cx="18" cy="18" r={r} fill="none" stroke="currentColor" className="text-[var(--ink)]/10" strokeWidth="3" />
-                  <circle
-                    cx="18" cy="18" r={r} fill="none"
-                    stroke="currentColor"
-                    className="text-[var(--ink)]"
-                    strokeWidth="3"
-                    strokeDasharray={`${dash} ${c}`}
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-[var(--ink)]">
-                  {done}/{total}
-                </div>
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[12px] font-semibold uppercase tracking-widest text-[var(--ink)]/82">
-                  {tr("Profile", "Perfil", "Profil")}
-                </div>
-                <div className="text-[13px] text-[var(--ink)] truncate">
-                  {tr("Next:", "Siguiente:", "Ensuite :")} {next.label}
-                </div>
-              </div>
-              <span className="shrink-0 text-[11px] font-bold uppercase tracking-widest text-[var(--ink)]">→</span>
-            </button>
-          );
-        })()}
-
-
-
-
         <div className="mt-3 flex items-center gap-2 sm:gap-3">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--ink)]/70" />
@@ -577,9 +510,6 @@ function Discover() {
           </div>
         )}
 
-        <PhotoReminderBanner me={feedQ.data.me as { photo_url: string | null; created_at?: string | null }} />
-
-        <DailyQuestionCard profileId={feedQ.data.me.id} answered={qaQ.data?.map((a) => a.question)} />
 
         {list.length === 0 ? (
           (() => {
@@ -1180,43 +1110,6 @@ function Info({ label, v }: { label: string; v: string }) {
 }
 
 
-function PhotoReminderBanner({ me }: { me: { photo_url: string | null; created_at?: string | null } }) {
-  const tr = useTr();
-  const [dismissed, setDismissed] = useState(false);
-  if (me.photo_url) return null;
-  if (typeof window !== "undefined" && sessionStorage.getItem("photo-reminder-dismissed") === "1") return null;
-  if (dismissed) return null;
-  const created = me.created_at ? new Date(me.created_at).getTime() : Date.now();
-  const daysOld = (Date.now() - created) / (1000 * 60 * 60 * 24);
-  const strong = daysOld >= 7;
-  return (
-    <Link
-      to="/app/profile"
-      className={`mt-4 flex items-center gap-3 programme-card p-3 ${strong ? "ring-1 ring-[var(--ink)]/30" : ""}`}
-    >
-      <div className="w-9 h-9 rounded-full bg-[var(--paper-2)] flex items-center justify-center text-lg">📸</div>
-      <div className="flex-1 min-w-0">
-        <div className="text-serif text-[15px] text-[var(--ink)]">
-          {strong ? tr("Add a photo: you'll get 3× more matches", "Añade una foto: tendrás 3× más matches", "Ajoute une photo : tu auras 3× plus de matches") : tr("Add a profile photo when you're ready", "Añade una foto de perfil cuando quieras", "Ajoute une photo de profil quand tu es prêt·e")}
-        </div>
-        <div className="text-xs text-[var(--ink)]/76">{tr("Tip: a photo with your racket works best.", "Consejo: una foto con tu pala funciona mejor.", "Astuce : une photo avec ta raquette marche le mieux.")}</div>
-      </div>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          sessionStorage.setItem("photo-reminder-dismissed", "1");
-          setDismissed(true);
-        }}
-        className="p-1 text-[var(--ink)]/76 hover:text-[var(--ink)]"
-        aria-label="Dismiss"
-      >
-        <X className="w-4 h-4" />
-      </button>
-    </Link>
-  );
-}
 
 
 function GridSkeleton() {

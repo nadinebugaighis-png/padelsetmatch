@@ -24,6 +24,8 @@ import { VenuesSection } from "@/components/VenuesSection";
 import { GearEditor } from "@/components/GearShelf";
 import { MemberGuide, openMemberGuide } from "@/components/MemberGuide";
 import { QaAnswers, QA_TOTAL, useQaAnswers } from "@/components/QaAnswers";
+import { DailyQuestionCard, useQuestionPending } from "@/components/PadelQuestions";
+import { listMyVenues } from "@/lib/venues.functions";
 import { isTelemetryEnabled, setTelemetryEnabled } from "@/lib/telemetry";
 
 
@@ -193,6 +195,8 @@ function ProfilePage() {
 
         <MessagesRow />
 
+        <ProfileTips profileId={p.id} hasPhoto={!!p.photo_url} hasAvailability={(((p as any).availability ?? []) as string[]).length > 0} />
+
         {/* My kit */}
         <section className="border-b border-[var(--ink)]/18 py-5">
           <h2 className="text-serif text-[18px] sm:text-[22px] leading-tight text-[var(--ink)]">{tr("My kit", "Mi equipo", "Mon matériel")}</h2>
@@ -208,7 +212,7 @@ function ProfilePage() {
           <VenuesSection />
         </CollapsibleRow>
 
-        <QaRow />
+        <QaRow profileId={p.id} />
 
         <InviteFriendsRow />
 
@@ -296,10 +300,12 @@ function CollapsibleRow({
   title,
   meta,
   defaultOpen = false,
+  dot = false,
   children,
 }: {
   title: string;
   meta?: ReactNode;
+  dot?: boolean;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
@@ -312,7 +318,7 @@ function CollapsibleRow({
         aria-expanded={open}
         className={open ? ROW_CLASS.replace("border-b border-[var(--ink)]/18", "") : ROW_CLASS}
       >
-        <RowInner title={title} meta={meta} open={open} />
+        <RowInner title={title} meta={meta} dot={dot && !open} open={open} />
       </button>
       {open && <div className="pt-1">{children}</div>}
     </div>
@@ -571,17 +577,56 @@ function MessagesRow() {
   return <LinkRow to="/app/matches" title={tr("Messages", "Mensajes", "Messages")} meta={meta} dot={unread > 0} />;
 }
 
-function QaRow() {
+function QaRow({ profileId }: { profileId: string }) {
   const tr = useTr();
   const { saved, query } = useQaAnswers();
+  const pending = useQuestionPending(profileId);
   const n = saved.size;
+  const count = query.isSuccess ? tr(`${n} of ${QA_TOTAL}`, `${n} de ${QA_TOTAL}`, `${n} sur ${QA_TOTAL}`) : undefined;
   return (
     <CollapsibleRow
       title={tr("Playing style", "Afinidad de juego", "Style de jeu")}
-      meta={query.isSuccess ? tr(`${n} of ${QA_TOTAL}`, `${n} de ${QA_TOTAL}`, `${n} sur ${QA_TOTAL}`) : undefined}
+      dot={pending}
+      meta={pending
+        ? <span><span className="font-semibold text-[var(--ink)]">{tr("New question", "Nueva pregunta", "Nouvelle question")}</span>{count ? <> · {count}</> : null}</span>
+        : count}
     >
+      <DailyQuestionCard profileId={profileId} answered={query.data?.map((a: { question: string }) => a.question)} />
       <QaAnswers />
     </CollapsibleRow>
+  );
+}
+
+/** Quiet "finish your profile" list on Me only, so Home stays calm. */
+function ProfileTips({ profileId, hasPhoto, hasAvailability }: { profileId: string; hasPhoto: boolean; hasAvailability: boolean }) {
+  const tr = useTr();
+  const { saved, query } = useQaAnswers();
+  const listVenues = useServerFn(listMyVenues);
+  const venuesQ = useQuery({ queryKey: ["my-venues"], queryFn: () => listVenues(), staleTime: 5 * 60_000 });
+  if (!query.isSuccess || !venuesQ.isSuccess) return null;
+  const steps = [
+    { done: hasPhoto, label: tr("Add a clear photo", "Añade una foto clara", "Ajoute une photo nette") },
+    { done: hasAvailability, label: tr("Set your availability", "Indica tu disponibilidad", "Indique ta disponibilité") },
+    { done: (venuesQ.data?.length ?? 0) > 0, label: tr("Add your club", "Añade tu club", "Ajoute ton club") },
+    { done: saved.size >= 3, label: tr("Answer 3 Playing style questions", "Responde 3 preguntas de Afinidad de juego", "Réponds à 3 questions de Style de jeu") },
+  ];
+  const left = steps.filter((s) => !s.done);
+  if (left.length === 0) return null;
+  void profileId;
+  return (
+    <section className="border-b border-[var(--ink)]/18 py-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-serif text-[18px] sm:text-[22px] leading-tight text-[var(--ink)]">{tr("Finish your profile", "Completa tu perfil", "Complète ton profil")}</h2>
+        <span className="text-[13px] tabular-nums text-[var(--ink)]/78">{steps.length - left.length}/{steps.length}</span>
+      </div>
+      <ul className="mt-2 space-y-1.5">
+        {left.map((s) => (
+          <li key={s.label} className="flex items-center gap-2.5 text-[14px] text-[var(--ink)]/88">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] shrink-0" aria-hidden="true" />{s.label}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

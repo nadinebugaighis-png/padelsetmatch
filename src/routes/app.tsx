@@ -17,6 +17,7 @@ import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { Button } from "@/components/ui/button";
 import { SessionLoading } from "@/components/SessionLoading";
 import { QuickActions } from "@/components/QuickActions";
+import { useQuestionPending } from "@/components/PadelQuestions";
 
 /** Never let a stalled session check leave the app on a blank screen. */
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -262,6 +263,7 @@ function AuthShell() {
   };
 
   const hasProfile = !!profileQ.data;
+  const questionPending = useQuestionPending(profileQ.data?.id) && !path.startsWith("/app/profile");
   const onOnboarding = path.startsWith("/app/onboarding") || path.startsWith("/app/choose-location");
   const isAdmin = adminQ.data === true;
   // The + menu shows on the main tabs only, never over forms or chats.
@@ -306,7 +308,7 @@ function AuthShell() {
               <DesktopTab to="/app/grid" onPrefetch={() => prefetchTab("/app/grid")} label={t("shell.tab.grid")} icon={<Home className="w-4 h-4" strokeWidth={2.25} />} active={path.startsWith("/app/grid")} />
               <DesktopTab to="/app/events" onPrefetch={() => prefetchTab("/app/events")} label={t("shell.tab.play")} icon={<PlayMenuIcon className="w-4 h-4" />} active={path.startsWith("/app/events") || path.startsWith("/app/competitions")} />
               <DesktopTab to="/app/connect" onPrefetch={() => prefetchTab("/app/connect")} label={t("shell.tab.connect")} icon={<Users className="w-4 h-4" strokeWidth={2.25} />} active={path.startsWith("/app/connect")} dot={connectHasNew} />
-              <DesktopTab to="/app/profile" onPrefetch={() => prefetchTab("/app/profile")} label={t("shell.tab.me")} icon={<User className="w-4 h-4" strokeWidth={2.25} />} active={path.startsWith("/app/profile")} badge={matchesQ.data?.reduce((n, m) => n + (m.unread ?? 0), 0) ?? 0} />
+              <DesktopTab to="/app/profile" onPrefetch={() => prefetchTab("/app/profile")} label={t("shell.tab.me")} icon={<User className="w-4 h-4" strokeWidth={2.25} />} active={path.startsWith("/app/profile")} dot={questionPending} badge={matchesQ.data?.reduce((n, m) => n + (m.unread ?? 0), 0) ?? 0} />
             </nav>
           )}
           <div className="flex items-center gap-2.5 shrink-0">
@@ -388,7 +390,7 @@ function AuthShell() {
             <NavTab to="/app/grid" onPrefetch={() => prefetchTab("/app/grid")} label={t("shell.tab.grid")} icon={<Home className="w-[24px] h-[24px]" strokeWidth={2} />} active={path.startsWith("/app/grid")} />
             <NavTab to="/app/events" onPrefetch={() => prefetchTab("/app/events")} label={t("shell.tab.play")} icon={<PlayMenuIcon className="w-[26px] h-[26px]" />} active={path.startsWith("/app/events") || path.startsWith("/app/competitions")} />
             <NavTab to="/app/connect" onPrefetch={() => prefetchTab("/app/connect")} label={t("shell.tab.connect")} icon={<Users className="w-[24px] h-[24px]" strokeWidth={2} />} active={path.startsWith("/app/connect")} dot={connectHasNew} />
-            <NavTab to="/app/profile" onPrefetch={() => prefetchTab("/app/profile")} label={t("shell.tab.me")} icon={<User className="w-[24px] h-[24px]" strokeWidth={2} />} active={path.startsWith("/app/profile")} badge={matchesQ.data?.reduce((n, m) => n + (m.unread ?? 0), 0) ?? 0} />
+            <NavTab to="/app/profile" onPrefetch={() => prefetchTab("/app/profile")} label={t("shell.tab.me")} icon={<User className="w-[24px] h-[24px]" strokeWidth={2} />} active={path.startsWith("/app/profile")} dot={questionPending} badge={matchesQ.data?.reduce((n, m) => n + (m.unread ?? 0), 0) ?? 0} />
           </div>
         </nav>
       )}

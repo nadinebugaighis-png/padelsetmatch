@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Lock } from "lucide-react";
-import { submitQaAnswer, getMyQuestionSlot, snoozeMyQuestions } from "@/lib/app.functions";
+import { submitQaAnswer, getMyQuestionSlot, snoozeMyQuestions, getMyQaAnswers } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { useI18n, useTr } from "@/lib/i18n";
 import { dailyQuestionFor, slotKey, shouldShowQuestion, unlockQuestions, UNLOCK_MIN_ANSWERS, type CuratedQuestion } from "@/lib/daily-questions";
@@ -50,6 +50,34 @@ const LAST_ANSWER_KEY = "psm-question-last-answered";
  * One question at the top of the Grid. New players get one on every visit
  * until they have 3 answers; regular players get a morning and an evening one.
  */
+/** True when a fresh question is waiting, so the Me tab can show a quiet "new" dot. */
+export function useQuestionPending(profileId: string | undefined): boolean {
+  const getSlot = useServerFn(getMyQuestionSlot);
+  const getAnswers = useServerFn(getMyQaAnswers);
+  const slotQ = useQuery({ queryKey: ["daily-answer-date", profileId], queryFn: () => getSlot(), enabled: !!profileId, refetchOnWindowFocus: true });
+  const ansQ = useQuery({ queryKey: ["qa-answers"], queryFn: () => getAnswers(), enabled: !!profileId, staleTime: 5 * 60_000 });
+  const [now, setNow] = useState(() => new Date());
+  const [lastAnsweredAt, setLastAnsweredAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (!profileId) return;
+    const read = () => {
+      try {
+        const raw = Number(window.localStorage.getItem(`${LAST_ANSWER_KEY}:${profileId}`));
+        setLastAnsweredAt(raw > 0 ? raw : null);
+      } catch { /* storage unavailable */ }
+      setNow(new Date());
+    };
+    read();
+    const timer = setInterval(read, 60_000);
+    window.addEventListener("focus", read);
+    return () => { clearInterval(timer); window.removeEventListener("focus", read); };
+  }, [profileId, ansQ.dataUpdatedAt]);
+  if (!profileId || !slotQ.data || !ansQ.data) return false;
+  const done = new Set(ansQ.data.map((a: { question: string }) => a.question));
+  if (!shouldShowQuestion({ answeredCount: done.size, lastSlot: slotQ.data.slot, lastAnsweredAt, snoozedUntil: slotQ.data.snoozedUntil, now })) return false;
+  return !!dailyQuestionFor(done, now);
+}
+
 export function DailyQuestionCard({ answered, profileId }: { answered: string[] | undefined; profileId: string }) {
   const tr = useTr();
   const { lang } = useI18n();

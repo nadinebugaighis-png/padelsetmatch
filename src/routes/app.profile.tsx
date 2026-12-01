@@ -195,7 +195,6 @@ function ProfilePage() {
 
         <MessagesRow />
 
-        <ProfileTips profileId={p.id} hasPhoto={!!p.photo_url} hasAvailability={(((p as any).availability ?? []) as string[]).length > 0} />
 
         {/* My kit */}
         <section className="border-b border-[var(--ink)]/18 py-5">
@@ -598,6 +597,7 @@ function QaRow({ profileId }: { profileId: string }) {
 }
 
 /** Quiet "finish your profile" list on Me only, so Home stays calm. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function ProfileTips({ profileId, hasPhoto, hasAvailability }: { profileId: string; hasPhoto: boolean; hasAvailability: boolean }) {
   const tr = useTr();
   const { saved, query } = useQaAnswers();

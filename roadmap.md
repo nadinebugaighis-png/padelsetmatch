@@ -1,5 +1,9 @@
 # iPhone sign-in and notifications
 
+## Pozo editing (1 December 2026)
+- [x] Add organiser editing with saved event values; retain poster, sign-ups and invitations.
+- [x] Eleven focused checks pass; signed-in edit/save/reload verified on a disposable pozo, including name, club, capacity, details and unchanged local start time. Phone and tablet screens checked with no page errors.
+
 ## Washington DC and Northern Virginia court booking (30 November 2026)
 - [x] Verify active venues and official booking links; exclude announced venues that are not open yet.
 - [x] Add a DC area tab with five clubs and open it automatically for Washington DC and Northern Virginia players.

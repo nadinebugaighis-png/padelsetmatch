@@ -5,13 +5,14 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { deleteCompetition, getPosterUrls } from "@/lib/competitions.functions";
 import { getIsAdmin } from "@/lib/admin.functions";
-import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, UserPlus, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Pencil, UserPlus, Users } from "lucide-react";
+import { CompetitionForm } from "@/components/CompetitionForm";
 import { CompetitionInviteSheet } from "@/components/CompetitionInviteSheet";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useTr, useI18n } from "@/lib/i18n";
-import { canRegisterInApp, competitionPhase, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
+import { canEditCompetition, canRegisterInApp, competitionPhase, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
 
 export const Route = createFileRoute("/app/competitions/$competitionId")({
   head: () => ({ meta: [
@@ -33,6 +34,7 @@ function CompetitionDetail() {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [inviting, setInviting] = useState(false);
+  const [editing, setEditing] = useState(false);
   const posterUrls = useServerFn(getPosterUrls);
   const removeComp = useServerFn(deleteCompetition);
   const checkAdmin = useServerFn(getIsAdmin);
@@ -78,6 +80,15 @@ function CompetitionDetail() {
   const hosted = canRegisterInApp(comp);
   const signupLink = safeSignupUrl(comp.signup_url);
   const whatsappLink = safeWhatsAppUrl(comp.whatsapp_url);
+  const canEdit = canEditCompetition(comp.creator_profile_id, me, isAdmin === true);
+
+  if (editing && canEdit) return <CompetitionForm initial={comp} onDone={async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["competition", competitionId] }),
+      qc.invalidateQueries({ queryKey: ["competitions"] }),
+    ]);
+    setEditing(false);
+  }} />;
 
   async function toggle() {
     if (!me) return;
@@ -114,7 +125,10 @@ function CompetitionDetail() {
   return (
     <div className="programme-page min-h-[calc(100vh-4rem)]">
       <div className="max-w-md mx-auto px-4 pt-3 pb-24">
-        <Button variant="ghost" size="icon" onClick={() => navigate({ to: "/app/competitions" })} aria-label={tr("Back", "Atrás", "Retour")}><ArrowLeft /></Button>
+        <div className="flex items-center justify-between gap-3">
+          <Button variant="ghost" size="icon" onClick={() => navigate({ to: "/app/competitions" })} aria-label={tr("Back", "Atrás", "Retour")}><ArrowLeft /></Button>
+          {canEdit && <Button variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil className="size-4" />{tr("Edit event", "Editar evento", "Modifier l’événement")}</Button>}
+        </div>
         {posterUrl && <img src={posterUrl} alt="" className="mt-2 block h-auto w-full rounded-2xl" />}
         <div className="mt-4 flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[var(--gold)]">
           <span>{formatLabel(comp.format, tr)}</span>

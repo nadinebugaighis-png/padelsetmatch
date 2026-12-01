@@ -3,6 +3,11 @@ import { supabase } from "@/integrations/supabase/client";
 export const COMPETITION_FORMATS = ["americana", "pozo", "tournament", "league", "charity"] as const;
 export type CompetitionFormat = (typeof COMPETITION_FORMATS)[number];
 
+/** Matches the existing organiser/admin update policy. */
+export function canEditCompetition(creatorId: string, viewerId: string | null, isAdmin: boolean): boolean {
+  return isAdmin || (viewerId !== null && creatorId === viewerId);
+}
+
 type Tr = (en: string, es: string, fr?: string) => string;
 
 export function formatLabel(f: string, tr: Tr): string {

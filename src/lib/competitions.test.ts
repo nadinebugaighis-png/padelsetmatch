@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { canRegisterInApp, clampCompetitionCapacity, competitionPhase } from "./competitions";
+import { canEditCompetition, canRegisterInApp, clampCompetitionCapacity, competitionPhase } from "./competitions";
+
+describe("event editing", () => {
+  it("lets the organiser edit their own pozo", () => {
+    expect(canEditCompetition("organiser", "organiser", false)).toBe(true);
+  });
+  it("does not let another player edit the pozo", () => {
+    expect(canEditCompetition("organiser", "other-player", false)).toBe(false);
+    expect(canEditCompetition("organiser", null, false)).toBe(false);
+  });
+  it("preserves admin editing access", () => {
+    expect(canEditCompetition("organiser", "admin", true)).toBe(true);
+  });
+});
 
 describe("competitionPhase", () => {
   const now = new Date("2026-11-21T12:00:00Z");

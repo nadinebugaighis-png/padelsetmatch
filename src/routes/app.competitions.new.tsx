@@ -17,10 +17,10 @@ import { COMPETITION_FORMATS, clampCompetitionCapacity, formatLabel, myProfileId
 
 export const Route = createFileRoute("/app/competitions/new")({
   head: () => ({ meta: [
-    { title: "Announce a Padel Competition | PadelSetMatch" },
-    { name: "description", content: "Announce an Americana, Pozo, tournament or league to the PadelSetMatch community." },
-    { property: "og:title", content: "Announce a Padel Competition | PadelSetMatch" },
-    { property: "og:description", content: "Announce an Americana, Pozo, tournament or league to the PadelSetMatch community." },
+    { title: "Organise a Pozo or Americana | PadelSetMatch" },
+    { name: "description", content: "Organise a pozo or americana, set player places and invite your padel community." },
+    { property: "og:title", content: "Organise a Pozo or Americana | PadelSetMatch" },
+    { property: "og:description", content: "Organise a pozo or americana, set player places and invite your padel community." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -33,7 +33,7 @@ function NewCompetition() {
   const tr = useTr();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
-  const [format, setFormat] = useState<string>("americana");
+  const [format, setFormat] = useState<string>("pozo");
   const [club, setClub] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -101,7 +101,7 @@ function NewCompetition() {
         if (posterPath) await supabase.storage.from("competition-posters").remove([posterPath]);
         throw error;
       }
-      toast.success(tr("Competition announced", "Competición anunciada", "Compétition annoncée"));
+      toast.success(tr("Event published", "Evento publicado", "Événement publié"));
       navigate({ to: "/app/competitions/$competitionId", params: { competitionId: data.id } });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : tr("Could not create it", "No se pudo crear", "Impossible de créer"));
@@ -113,7 +113,7 @@ function NewCompetition() {
       <div className="max-w-md mx-auto px-4 pt-3 pb-24 space-y-5">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => navigate({ to: "/app/competitions" })} aria-label={tr("Back", "Atrás", "Retour")}><ArrowLeft /></Button>
-          <h1 className="text-serif text-xl text-foreground">{tr("Announce a competition", "Anunciar una competición", "Annoncer une compétition")}</h1>
+          <h1 className="min-w-0 text-serif text-xl leading-tight text-foreground">{tr("Organise a pozo or americana", "Organizar pozo o americana", "Organiser un pozo ou une americana")}</h1>
         </div>
 
         <div className="space-y-1.5">
@@ -130,11 +130,11 @@ function NewCompetition() {
 
         <div className="space-y-1.5">
           <div className={label}>{tr("Name", "Nombre", "Nom")}</div>
-          <Input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={tr("Sunday Americana", "Americana del domingo", "Americana du dimanche")} />
+          <Input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} placeholder={tr("Event name", "Nombre del evento", "Nom de l’événement")} />
         </div>
         <div className="space-y-1.5">
           <div className={label}>{tr("Club", "Club", "Club")}</div>
-          <Input value={club} maxLength={120} onChange={(e) => setClub(e.target.value)} placeholder="Club de Pádel La Moraleja" />
+          <Input value={club} maxLength={120} onChange={(e) => setClub(e.target.value)} placeholder={tr("Club or court name", "Nombre del club o pista", "Nom du club ou du court")} />
         </div>
         <div className="space-y-1.5">
           <div className={label}>{tr("Starts", "Empieza", "Début")}</div>

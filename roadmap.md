@@ -122,3 +122,7 @@
 
 ## Home grid density on phones
 - [x] Home player grid now 3 across on phones (4 on tablets, 5 on large screens) with square photos, one name line plus one place-and-level line, world toggle moved onto the title row: three full rows fit on the new iPhone. 302 tests pass, build OK, checked at 360/393/402 and 1280 wide.
+
+## Pozos and Americanas naming (1 December 2026)
+- [x] Rename the event tabs, creation action, headings and club section; preserve sign-ups, invitations and existing links.
+- [x] Eight event tests pass; signed-in navigation and creation form checked at phone widths down to 320px, plus 751px and desktop. No horizontal overflow or page errors; preview build passes.

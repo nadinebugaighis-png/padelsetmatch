@@ -403,19 +403,19 @@ function EventsPage() {
         <CommunityVisitNote view={communityView} locations={savedLocations} />
 
         <div className="mt-4 mb-1 -mx-4 sm:mx-0 px-4 sm:px-0 flex items-center justify-between gap-2 border-b border-border">
-          <div role="tablist" aria-label={tr("Matches", "Partidos", "Matchs")} className="flex min-w-0 gap-5 sm:gap-7">
+          <div role="tablist" aria-label={tr("Matches", "Partidos", "Matchs")} className="flex min-w-0 flex-1 gap-2 sm:flex-none sm:gap-7">
             {(["find", "mine"] as const).map((value) => (
               <Button key={value} role="tab" aria-selected={mode === value} variant="ghost" onClick={() => setMode(value)}
-                className={`h-10 rounded-none px-0 text-[14px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px hover:bg-transparent ${mode === value ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>
+                className={`h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px hover:bg-transparent ${mode === value ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>
                 {value === "find" ? tr("Find a match", "Buscar partido", "Trouver un match") : tr("My matches", "Mis partidos", "Mes matchs")}
                 {value === "mine" && mineCount > 0 && <span className="text-muted-foreground">{mineCount}</span>}
               </Button>
             ))}
             <Button role="tab" aria-selected={false} variant="ghost" onClick={() => navigate({ to: "/app/competitions" })}
-              className="h-10 rounded-none px-0 text-[14px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
+              className="h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
               <span className="relative pr-2.5">
-                {tr("Competitions", "Competiciones", "Compétitions")}
-                {competitionsUnread && <span role="status" aria-label={tr("New competitions", "Nuevas competiciones", "Nouvelles compétitions")} className="absolute right-0 -top-0.5 size-1.5 rounded-full bg-[var(--gold)]" />}
+                {tr("Pozos & Americanas", "Pozos y Americanas", "Pozos et Americanas")}
+                {competitionsUnread && <span role="status" aria-label={tr("New pozos & americanas", "Nuevos pozos y americanas", "Nouveaux pozos et americanas")} className="absolute right-0 -top-0.5 size-1.5 rounded-full bg-[var(--gold)]" />}
               </span>
             </Button>
           </div>

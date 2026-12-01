@@ -12,10 +12,10 @@ import { useCompetitionUnread } from "@/lib/use-competition-unread";
 
 export const Route = createFileRoute("/app/competitions/")({
   head: () => ({ meta: [
-    { title: "Padel Competitions, Americanas and Pozos | PadelSetMatch" },
-    { name: "description", content: "Americanas, pozos, leagues and charity cups created by players and clubs. Sign up in one tap." },
-    { property: "og:title", content: "Padel Competitions | PadelSetMatch" },
-    { property: "og:description", content: "Americanas, pozos, leagues and charity cups created by players and clubs." },
+    { title: "Pozos & Americanas | PadelSetMatch" },
+    { name: "description", content: "Pozos and americanas organised by players and clubs. Sign up in one tap." },
+    { property: "og:title", content: "Pozos & Americanas | PadelSetMatch" },
+    { property: "og:description", content: "Pozos and americanas organised by players and clubs." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -76,19 +76,19 @@ function CompetitionsPage() {
             {tr("Matches", "Partidos", "Matchs")}
           </h1>
           <div className="mt-4 mb-1 -mx-4 sm:mx-0 px-4 sm:px-0 border-b border-border">
-            <div role="tablist" aria-label={tr("Matches", "Partidos", "Matchs")} className="flex min-w-0 gap-5 sm:gap-7">
+            <div role="tablist" aria-label={tr("Matches", "Partidos", "Matchs")} className="flex min-w-0 gap-2 sm:gap-7">
               <Button role="tab" aria-selected={false} variant="ghost" onClick={() => navigate({ to: "/app/events" })}
-                className="h-10 rounded-none px-0 text-[14px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
+                className="h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
                 {tr("Find a match", "Buscar partido", "Trouver un match")}
               </Button>
               <Button role="tab" aria-selected={false} variant="ghost"
                 onClick={() => { try { sessionStorage.setItem("psm-matches-tab", "mine"); } catch { /* ignore */ } navigate({ to: "/app/events" }); }}
-                className="h-10 rounded-none px-0 text-[14px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
+                className="h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
                 {tr("My matches", "Mis partidos", "Mes matchs")}
               </Button>
               <Button role="tab" aria-selected variant="ghost"
-                className="h-10 rounded-none px-0 text-[14px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-primary text-primary hover:bg-transparent">
-                {tr("Competitions", "Competiciones", "Compétitions")}
+                className="h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-primary text-primary hover:bg-transparent">
+                {tr("Pozos & Americanas", "Pozos y Americanas", "Pozos et Americanas")}
               </Button>
             </div>
           </div>
@@ -96,10 +96,10 @@ function CompetitionsPage() {
 
         <div className="px-4 sm:px-6 lg:px-10 pt-4">
           <div className="-mt-1 mb-5 flex justify-end">
-            <button type="button" onClick={() => navigate({ to: "/app/competitions/new" })}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ink)]/20 bg-white px-3.5 text-[13px] font-medium text-[var(--ink)]">
-              <Plus className="size-4" strokeWidth={1.75} />{tr("Announce a competition", "Anunciar competición", "Annoncer une compétition")}
-            </button>
+            <Button variant="outline" onClick={() => navigate({ to: "/app/competitions/new" })}
+              className="h-auto min-h-9 max-w-full gap-1.5 whitespace-normal px-3.5 py-2 text-[13px] font-medium">
+              <Plus className="size-4" strokeWidth={1.75} />{tr("Organise a pozo or americana", "Organizar pozo o americana", "Organiser un pozo ou une americana")}
+            </Button>
           </div>
           {isLoading ? (
             <div className="grid grid-cols-2 gap-4">
@@ -108,9 +108,9 @@ function CompetitionsPage() {
           ) : (
             <>
               <Section title={tr("Happening now", "En curso", "En cours")} items={live} live empty={tr("Nothing happening right now", "Nada en curso ahora mismo", "Rien en cours pour l'instant")} locale={locale} tr={tr} />
-              <Section title={tr("Upcoming", "Próximas", "À venir")} items={upcoming} empty={nothing} locale={locale} tr={tr} />
+              <Section title={tr("Upcoming", "Próximos", "À venir")} items={upcoming} empty={nothing} locale={locale} tr={tr} />
               <div className="mt-2 border-t border-[var(--ink)]/16 pt-6">
-                <h2 className="text-serif text-[20px] sm:text-[24px] leading-tight text-[var(--ink)]">{tr("Past competitions", "Competiciones pasadas", "Compétitions passées")}</h2>
+                <h2 className="text-serif text-[20px] sm:text-[24px] leading-tight text-[var(--ink)]">{tr("Past pozos & americanas", "Pozos y americanas pasados", "Pozos et americanas passés")}</h2>
                 {past.length > 0 && (
                   <div className="mt-4 grid grid-cols-2 lg:grid-cols-3 items-start gap-x-4 gap-y-6 opacity-75">
                     {past.map((c) => <PosterCard key={c.id} c={c} past locale={locale} tr={tr} />)}

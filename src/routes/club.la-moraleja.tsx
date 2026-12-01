@@ -9,10 +9,10 @@ const WA = (msg: string) => "https://wa.me/34647103375?text=" + encodeURICompone
 export const Route = createFileRoute("/club/la-moraleja")({
   head: () => ({
     meta: [
-      { title: "Club de Pádel La Moraleja: partidos y competiciones · PadelSetMatch" },
-      { name: "description", content: "Pádel en La Moraleja: la comunidad oficial del Club de Pádel La Moraleja en PadelSetMatch. Partidos abiertos, avisos, Pozos y competiciones del club." },
+      { title: "Club de Pádel La Moraleja: partidos, pozos y americanas · PadelSetMatch" },
+      { name: "description", content: "Pádel en La Moraleja: la comunidad oficial del Club de Pádel La Moraleja en PadelSetMatch. Partidos abiertos, avisos, pozos y americanas del club." },
       { property: "og:title", content: "Club de Pádel La Moraleja · PadelSetMatch" },
-      { property: "og:description", content: "Partidos abiertos, avisos y competiciones del Club de Pádel La Moraleja." },
+      { property: "og:description", content: "Partidos abiertos, avisos, pozos y americanas del Club de Pádel La Moraleja." },
       { property: "og:url", content: "https://padelsetmatch.com/club/la-moraleja" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -73,7 +73,7 @@ function ClubPage() {
           ))}
         </Section>
 
-        <Section icon={<Trophy className="w-4 h-4" />} title="Competiciones">
+        <Section icon={<Trophy className="w-4 h-4" />} title="Pozos y americanas">
           {competitions.map((c) => (
             <Card key={c.name}>
               <p className="font-semibold">{c.name}</p>

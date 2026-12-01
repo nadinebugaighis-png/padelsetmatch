@@ -15,10 +15,10 @@ import { canRegisterInApp, competitionPhase, formatLabel, myProfileId, safeSignu
 
 export const Route = createFileRoute("/app/competitions/$competitionId")({
   head: () => ({ meta: [
-    { title: "Padel Competition | PadelSetMatch" },
-    { name: "description", content: "Format, club, dates and how to take part." },
-    { property: "og:title", content: "Padel Competition | PadelSetMatch" },
-    { property: "og:description", content: "Format, club, dates and how to take part." },
+    { title: "Pozo & Americana Details | PadelSetMatch" },
+    { name: "description", content: "View the club, dates and player places for this padel event." },
+    { property: "og:title", content: "Pozo & Americana Details | PadelSetMatch" },
+    { property: "og:description", content: "View the club, dates and player places for this padel event." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -63,7 +63,7 @@ function CompetitionDetail() {
   });
 
   if (isLoading) return <div className="programme-page min-h-screen" />;
-  if (!data?.comp) return <div className="programme-page min-h-screen p-6 text-foreground">{tr("Competition not found", "Competición no encontrada", "Compétition introuvable")}</div>;
+  if (!data?.comp) return <div className="programme-page min-h-screen p-6 text-foreground">{tr("Event not found", "Evento no encontrado", "Événement introuvable")}</div>;
   const { comp, entries, total, me, byId, posterUrl } = data;
   const joined = !!me && entries.some((e) => e.profile_id === me);
   const isCreator = me === comp.creator_profile_id;
@@ -100,7 +100,7 @@ function CompetitionDetail() {
   }
 
   async function remove() {
-    if (!confirm(tr("Delete this competition?", "¿Eliminar esta competición?", "Supprimer cette compétition ?"))) return;
+    if (!confirm(tr("Delete this event?", "¿Eliminar este evento?", "Supprimer cet événement ?"))) return;
     try {
       await removeComp({ data: { id: comp!.id } });
     } catch (e) {
@@ -179,7 +179,7 @@ function CompetitionDetail() {
           </a>
         )}
         {/* Only the organiser or an admin may delete; the database enforces the same rule. */}
-        {(isCreator || isAdmin === true) && <button type="button" onClick={remove} className="mt-8 text-xs text-destructive underline underline-offset-2">{tr("Delete competition", "Eliminar competición", "Supprimer la compétition")}</button>}
+        {(isCreator || isAdmin === true) && <button type="button" onClick={remove} className="mt-8 text-xs text-destructive underline underline-offset-2">{tr("Delete event", "Eliminar evento", "Supprimer l’événement")}</button>}
       </div>
       {inviting && <CompetitionInviteSheet competitionId={comp.id} title={comp.title} club={comp.club_name} onClose={() => setInviting(false)} />}
     </div>

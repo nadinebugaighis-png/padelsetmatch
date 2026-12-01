@@ -1,5 +1,13 @@
 # iPhone sign-in and notifications
 
+## Photo speed (1 December 2026)
+- [ ] Compress signup photos before uploading.
+- [ ] Index saved photo addresses and verify the index.
+- [ ] Prepare thumbnails after photo saves without delaying the response.
+- [ ] Cache thumbnail bytes at the edge only behind a fresh eligibility check.
+- [ ] Request Mini compute upgrade with billing and downtime approval.
+- [ ] Run focused tests and signed-in photo delivery checks.
+
 ## Pozo editing (1 December 2026)
 - [x] Add organiser editing with saved event values; retain poster, sign-ups and invitations.
 - [x] Eleven focused checks pass; signed-in edit/save/reload verified on a disposable pozo, including name, club, capacity, details and unchanged local start time. Phone and tablet screens checked with no page errors.

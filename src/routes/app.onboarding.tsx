@@ -31,6 +31,7 @@ import { loadGuestDraft, clearGuestDraft } from "@/lib/guest-draft";
 import { SearchableChips } from "@/components/SearchableChips";
 import { PhotoCropDialog } from "@/components/PhotoCropDialog";
 import { CoachSelfSection } from "@/components/CoachSelfSection";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 
 export const Route = createFileRoute("/app/onboarding")({
   head: () => ({
@@ -297,7 +298,8 @@ function Onboarding() {
     try {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) throw new Error(t("ob.notSignedIn"));
-      const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase();
+      const photo = await shrinkPhoto(file);
+      const ext = (photo.name.split(".").pop() ?? "jpg").toLowerCase();
       const path = `${u.user.id}/photo-${Date.now()}.${ext}`;
 
       const isTransient = (msg: string) =>
@@ -307,7 +309,7 @@ function Onboarding() {
       for (let attempt = 0; attempt < 4; attempt++) {
         const { error } = await supabase.storage
           .from("padel-photos")
-          .upload(path, file, { upsert: true, contentType: file.type });
+          .upload(path, photo, { upsert: true, contentType: photo.type });
         if (!error) { upErr = null; break; }
         upErr = error;
         if (!isTransient(error.message) || attempt === 3) break;

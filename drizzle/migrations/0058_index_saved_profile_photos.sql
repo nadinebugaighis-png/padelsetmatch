@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS profiles_photo_url_idx ON public.profiles (photo_url) WHERE photo_url IS NOT NULL;

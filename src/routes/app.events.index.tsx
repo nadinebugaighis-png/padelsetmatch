@@ -419,13 +419,24 @@ function EventsPage() {
               </span>
             </Button>
           </div>
-          {mode === "find" && (
-            <Button variant="ghost" size="sm" aria-label={tr("Filters", "Filtros", "Filtres")} onClick={() => setFiltersOpen(true)}
-              className={`shrink-0 h-9 gap-1.5 px-1.5 text-xs hover:bg-transparent ${filterCount > 0 ? "text-primary" : "text-muted-foreground"}`}>
-              <SlidersHorizontal className="size-4" />
-              {filterCount > 0 && <span>{filterCount}</span>}
-            </Button>
-          )}
+          <div className="shrink-0 flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={tr("Start match", "Crear partido", "Créer un match")}
+              onClick={() => (clubVenueFor(communityView) ? navigate({ to: "/app/events/new", search: { where: "club", venue: communityView ?? undefined } }) : setChooser(true))}
+              className="h-9 rounded-full bg-[var(--ink)] text-[var(--paper)] text-[11px] uppercase tracking-widest font-bold px-3.5 sm:px-4 flex items-center gap-1.5"
+            >
+              <Plus className="size-3.5" />
+              <span className="hidden sm:inline">{tr("Start match", "Crear partido", "Créer un match")}</span>
+            </button>
+            {mode === "find" && (
+              <Button variant="ghost" size="sm" aria-label={tr("Filters", "Filtros", "Filtres")} onClick={() => setFiltersOpen(true)}
+                className={`shrink-0 h-9 gap-1.5 px-1.5 text-xs hover:bg-transparent ${filterCount > 0 ? "text-primary" : "text-muted-foreground"}`}>
+                <SlidersHorizontal className="size-4" />
+                {filterCount > 0 && <span>{filterCount}</span>}
+              </Button>
+            )}
+          </div>
         </div>
 
         {mode === "find" && (

@@ -21,7 +21,8 @@ export function pickPlayerEditable(patch: Record<string, unknown>): Record<strin
   return out;
 }
 
-// Non-hosts may edit any match they can see, except a cancelled one.
+// Players already in the match may edit it, except a cancelled one.
+// (The server function checks the caller is a participant before this runs.)
 export function nonHostCanEdit(status: string | null | undefined): boolean {
   return status !== "cancelled";
 }

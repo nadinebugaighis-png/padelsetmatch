@@ -777,10 +777,16 @@ export const updateMatchEvent = createServerFn({ method: "POST" })
     if (!isHost) {
       // Playtomic is the source of truth for a shared match; only its organiser updates the listing.
       if (current.joins_on_playtomic) throw new Error("Only the organiser can edit a Playtomic match");
-      // Any signed-in player who can see the match (the read above runs under
-      // their own permissions) may edit where/when/level/note only. Cancel,
-      // delete, gender, booking and class settings stay with the host.
+      // Any player already in the match may edit where/when/level/note only.
+      // Cancel, delete, gender, booking and class settings stay with the host.
       if (!nonHostCanEdit(current.status)) throw new Error("Match was cancelled");
+      const { data: inGame } = await supabase
+        .from("match_event_participants")
+        .select("id")
+        .eq("match_event_id", id)
+        .eq("profile_id", profile.id)
+        .maybeSingle();
+      if (!inGame) throw new Error("Only players in this match can edit it");
       const allowed = pickPlayerEditable(rawPatch);
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { error } = await supabaseAdmin.from("match_events").update(allowed as never).eq("id", id);
@@ -1098,6 +1104,9 @@ export const respondToMatchInvite = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!invite) throw new Error("Invite not found");
     if (invite.invitee_profile_id !== profile.id) throw new Error("This invite isn't yours");
+    // A withdrawn invite (status revoked, or anything that is no longer pending)
+    // must never turn into a seat at the table.
+    if (invite.status !== "pending") throw new Error("This invite is no longer valid");
 
     if (data.accept) {
       if (!profile.first_name || !profile.level) {

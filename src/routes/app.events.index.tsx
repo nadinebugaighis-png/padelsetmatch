@@ -397,46 +397,45 @@ function EventsPage() {
     <div className="programme-page match-feed-page min-h-[calc(100vh-4rem)]">
       <CreateMatchChooser open={chooser} onClose={() => setChooser(false)} />
       <div className="max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-24">
-        <h1 className="text-serif text-[28px] sm:text-5xl leading-none tracking-normal text-foreground pt-1">
-          {tr("Matches", "Partidos", "Matchs")}
-        </h1>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pt-1">
+          <h1 className="min-w-0 truncate text-serif text-[28px] sm:text-5xl leading-none tracking-normal text-foreground">
+            {tr("Matches", "Partidos", "Matchs")}
+          </h1>
+          <button
+            type="button"
+            onClick={() => (clubVenueFor(communityView) ? navigate({ to: "/app/events/new", search: { where: "club", venue: communityView ?? undefined } }) : setChooser(true))}
+            className="shrink-0 h-9 rounded-full bg-[var(--ink)] text-[var(--paper)] text-[11px] uppercase tracking-widest font-bold px-4 flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition-transform"
+          >
+            <Plus className="size-3.5" />
+            <span>{tr("Start match", "Crear partido", "Créer un match")}</span>
+          </button>
+        </div>
         <CommunityVisitNote view={communityView} locations={savedLocations} />
 
-        <div className="mt-4 mb-1 -mx-4 sm:mx-0 px-4 sm:px-0 flex items-center justify-between gap-2 border-b border-border">
-          <div role="tablist" aria-label={tr("Matches", "Partidos", "Matchs")} className="flex min-w-0 flex-1 gap-2 sm:flex-none sm:gap-7">
+        <div className="mt-4 mb-1 -mx-4 sm:mx-0 px-4 sm:px-0 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 border-b border-border">
+          <div role="tablist" aria-label={tr("Matches", "Partidos", "Matchs")} className="flex min-w-0 items-end gap-4 max-[380px]:gap-3 sm:gap-7">
             {(["find", "mine"] as const).map((value) => (
               <Button key={value} role="tab" aria-selected={mode === value} variant="ghost" onClick={() => setMode(value)}
-                className={`h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] shadow-none border-b-[1.5px] -mb-px hover:bg-transparent ${mode === value ? "font-semibold border-primary text-primary" : "font-normal border-transparent text-muted-foreground"}`}>
+                className={`h-11 sm:h-10 shrink-0 whitespace-nowrap rounded-none px-0 text-[13px] max-[380px]:text-[12px] sm:text-[15px] shadow-none border-b-[1.5px] -mb-px hover:bg-transparent ${mode === value ? "font-semibold border-primary text-primary" : "font-normal border-transparent text-muted-foreground"}`}>
                 {value === "find" ? tr("Find a match", "Buscar partido", "Trouver un match") : tr("My matches", "Mis partidos", "Mes matchs")}
-                {value === "mine" && mineCount > 0 && <span className="text-muted-foreground">{mineCount}</span>}
+                {value === "mine" && mineCount > 0 && <span className="text-[11px] font-normal text-muted-foreground">{mineCount}</span>}
               </Button>
             ))}
             <Button role="tab" aria-selected={false} variant="ghost" onClick={() => navigate({ to: "/app/competitions" })}
-              className="h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
+              className="h-11 sm:h-10 min-w-0 shrink max-[380px]:whitespace-normal max-[380px]:text-left max-[380px]:leading-tight whitespace-nowrap rounded-none px-0 text-[13px] max-[380px]:text-[12px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px border-transparent text-muted-foreground hover:bg-transparent">
               <span className="relative pr-2.5">
                 {tr("Pozos & Americanas", "Pozos y Americanas", "Pozos et Americanas")}
                 {competitionsUnread && <span role="status" aria-label={tr("New pozos & americanas", "Nuevos pozos y americanas", "Nouveaux pozos et americanas")} className="absolute right-0 -top-0.5 size-1.5 rounded-full bg-[var(--gold)]" />}
               </span>
             </Button>
           </div>
-          <div className="shrink-0 flex items-center gap-1 -translate-y-1">
-            <button
-              type="button"
-              aria-label={tr("Start match", "Crear partido", "Créer un match")}
-              onClick={() => (clubVenueFor(communityView) ? navigate({ to: "/app/events/new", search: { where: "club", venue: communityView ?? undefined } }) : setChooser(true))}
-              className="h-9 rounded-full bg-[var(--ink)] text-[var(--paper)] text-[11px] uppercase tracking-widest font-bold px-3.5 sm:px-4 flex items-center gap-1.5"
-            >
-              <Plus className="size-3.5" />
-              <span className="hidden sm:inline">{tr("Start match", "Crear partido", "Créer un match")}</span>
-            </button>
-            {mode === "find" && (
-              <Button variant="ghost" size="sm" aria-label={tr("Filters", "Filtros", "Filtres")} onClick={() => setFiltersOpen(true)}
-                className={`shrink-0 h-9 gap-1.5 px-1.5 text-xs hover:bg-transparent ${filterCount > 0 ? "text-primary" : "text-muted-foreground"}`}>
-                <SlidersHorizontal className="size-4" />
-                {filterCount > 0 && <span>{filterCount}</span>}
-              </Button>
-            )}
-          </div>
+          {mode === "find" && (
+            <Button variant="ghost" size="sm" aria-label={tr("Filters", "Filtros", "Filtres")} onClick={() => setFiltersOpen(true)}
+              className={`shrink-0 h-11 sm:h-10 gap-1.5 px-1.5 text-xs hover:bg-transparent ${filterCount > 0 ? "text-primary" : "text-muted-foreground"}`}>
+              <SlidersHorizontal className="size-4" />
+              {filterCount > 0 && <span>{filterCount}</span>}
+            </Button>
+          )}
         </div>
 
         {mode === "find" && (

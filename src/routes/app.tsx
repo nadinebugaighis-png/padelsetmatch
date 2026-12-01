@@ -266,9 +266,9 @@ function AuthShell() {
   const questionPending = useQuestionPending(profileQ.data?.id) && !path.startsWith("/app/profile");
   const onOnboarding = path.startsWith("/app/onboarding") || path.startsWith("/app/choose-location");
   const isAdmin = adminQ.data === true;
-  // The + menu shows on the main tabs only, never over forms or chats.
+  // The + menu shows on the main tabs only, never over forms or chats. Play has its own Start match button, so it skips the menu.
   const cleanPath = path.replace(/\/+$/, "");
-  const showQuickActions = ["/app/grid", "/app/events", "/app/competitions", "/app/connect", "/app/profile"].includes(cleanPath);
+  const showQuickActions = ["/app/grid", "/app/competitions", "/app/connect", "/app/profile"].includes(cleanPath);
   // Private chats size themselves to the screen, so top strips would push the message box behind the bottom bar.
   const inChat = /^\/app\/matches\/[^/]+$/.test(cleanPath);
 

@@ -138,7 +138,7 @@ export function QaAnswers() {
 
       <p className="mt-4 flex items-center gap-1 text-[10.5px] text-[var(--ink)]/72">
         <Lock className="w-3 h-3" />
-        {tr("Private. Never posted, only used to find players who suit you.", "Privado. Nunca se publica, solo sirve para encontrar jugadores afines.", "Privé. Jamais publié, sert uniquement à trouver des joueurs qui te correspondent.")}
+        {tr("Private. Never posted.", "Privado. Nunca se publica.", "Privé. Jamais publié.")}
       </p>
     </div>
   );

@@ -619,6 +619,7 @@ function ProfileTips({ profileId, hasPhoto, hasAvailability }: { profileId: stri
         <h2 className="text-serif text-[18px] sm:text-[22px] leading-tight text-[var(--ink)]">{tr("Finish your profile", "Completa tu perfil", "Complète ton profil")}</h2>
         <span className="text-[13px] tabular-nums text-[var(--ink)]/78">{steps.length - left.length}/{steps.length}</span>
       </div>
+      <p className="mt-1 text-[13px] text-[var(--ink)]/78">{tr("Optional. A few quick steps, each one is further down this page.", "Opcional. Unos pasos rápidos, cada uno está más abajo en esta página.", "Facultatif. Quelques étapes rapides, chacune plus bas sur cette page.")}</p>
       <ul className="mt-2 space-y-1.5">
         {left.map((s) => (
           <li key={s.label} className="flex items-center gap-2.5 text-[14px] text-[var(--ink)]/88">

@@ -25,12 +25,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { presetByKey } from "@/lib/location-presets";
 import { COUNTRY_NAMES, citiesFor, areasFor } from "@/lib/locations";
 import { toast } from "sonner";
-import { Camera, Check, ChevronLeft, ChevronRight, Lock, Plus, X } from "lucide-react";
+import { Camera, Check, GraduationCap, ChevronLeft, ChevronRight, Lock, Plus, X } from "lucide-react";
 import { useI18n, useTr } from "@/lib/i18n";
 import { loadGuestDraft, clearGuestDraft } from "@/lib/guest-draft";
 import { SearchableChips } from "@/components/SearchableChips";
 import { PhotoCropDialog } from "@/components/PhotoCropDialog";
 import { CoachSelfSection } from "@/components/CoachSelfSection";
+import { setCoachFlag } from "@/lib/coach.functions";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 
 export const Route = createFileRoute("/app/onboarding")({
@@ -62,6 +63,8 @@ function Onboarding() {
   const tr = useTr();
   const getProfile = useServerFn(getMyProfile);
   const upsert = useServerFn(upsertMyProfile);
+  const setCoach = useServerFn(setCoachFlag);
+  const [newCoach, setNewCoach] = useState(false);
   const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => getProfile(), retry: 3, retryDelay: 500 });
   const search = Route.useSearch();
 
@@ -370,7 +373,7 @@ function Onboarding() {
         personal_traits: personalTraits,
         padel_style: padelStyle,
       },
-    });
+    });    if (newCoach && !profileQ.data) await setCoach({ data: { is_coach: true } });
   };
 
   const save = useMutation({
@@ -860,6 +863,15 @@ function Onboarding() {
             onChange={(e) => setFreeCourtNote(e.target.value)}
             placeholder={tr("Court name or area (address only in chat)", "Nombre de la pista o zona (dirección solo en el chat)", "Nom de la pista ou zone (adresse seulement en chat)")}
             maxLength={200}
+          />
+        )}
+        {!profileQ.data && (
+          <ToggleRow
+            icon={<GraduationCap className="w-[18px] h-[18px] text-[var(--ink)]" aria-hidden="true" />}
+            title={tr("I'm a padel coach", "Soy entrenador de pádel", "Je suis coach de padel")}
+            sub={tr("Offer lessons to players", "Ofrece clases a jugadores", "Propose des cours aux joueurs")}
+            on={newCoach}
+            onChange={() => setNewCoach((v) => !v)}
           />
         )}
         {profileQ.data && <CoachSelfSection isCoach={!!(profileQ.data as { is_coach?: boolean }).is_coach} showLink={false} />}

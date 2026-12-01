@@ -192,7 +192,7 @@ export function DailyQuestionCard({ answered, profileId }: { answered: string[] 
         <div className="mt-3 flex items-start justify-between gap-3">
           <p className="flex items-center gap-1 text-[10.5px] text-[var(--ink)]/72">
             <Lock className="w-3 h-3 shrink-0" />
-            {tr("Private. Never posted, only used to find players who suit you.", "Privado. Nunca se publica, solo sirve para encontrar jugadores afines.", "Privé. Jamais publié, sert uniquement à trouver des joueurs qui te correspondent.")}
+            {tr("Private. Never posted.", "Privado. Nunca se publica.", "Privé. Jamais publié.")}
           </p>
           {noThanks}
         </div>
@@ -211,7 +211,7 @@ export function DailyQuestionCard({ answered, profileId }: { answered: string[] 
       <div className="mt-2 flex items-start justify-between gap-3">
         <p className="flex items-center gap-1 text-[10.5px] text-[var(--ink)]/72">
           <Lock className="w-3 h-3 shrink-0" />
-          {tr("Private. Never posted, only used to find players who suit you.", "Privado. Nunca se publica, solo sirve para encontrar jugadores afines.", "Privé. Jamais publié, sert uniquement à trouver des joueurs qui te correspondent.")}
+          {tr("Private. Never posted.", "Privado. Nunca se publica.", "Privé. Jamais publié.")}
         </p>
         {noThanks}
       </div>

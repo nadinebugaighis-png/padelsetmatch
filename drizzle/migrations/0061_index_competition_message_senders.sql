@@ -1,0 +1,1 @@
+CREATE INDEX competition_messages_sender_profile_idx ON public.competition_messages (sender_profile_id);

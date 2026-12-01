@@ -8,6 +8,15 @@ export function canEditCompetition(creatorId: string, viewerId: string | null, i
   return isAdmin || (viewerId !== null && creatorId === viewerId);
 }
 
+/** The private event chat is for its organiser and players who actually joined. */
+export function canUseCompetitionChat(
+  c: { creator_profile_id: string; hosted: boolean | null | undefined; in_app_signup?: boolean | null },
+  viewerId: string | null,
+  joined: boolean,
+): boolean {
+  return canRegisterInApp(c) && viewerId !== null && (joined || c.creator_profile_id === viewerId);
+}
+
 type Tr = (en: string, es: string, fr?: string) => string;
 
 export function formatLabel(f: string, tr: Tr): string {

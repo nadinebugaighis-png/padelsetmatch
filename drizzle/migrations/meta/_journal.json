@@ -421,6 +421,20 @@
       "when": 1796141984414,
       "tag": "0059_fix_competition_whatsapp_link_validation",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796143440912,
+      "tag": "0060_competition_group_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796143459177,
+      "tag": "0061_index_competition_message_senders",
+      "breakpoints": true
     }
   ]
 }

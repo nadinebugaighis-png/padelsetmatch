@@ -84,6 +84,82 @@ export const listCompetitionInvitables = createServerFn({ method: "POST" })
 
 export type InvitablePlayer = { id: string; first_name: string | null; photo_url: string | null; level_rating: number | null; joined: boolean; invited: boolean };
 
+export type CompetitionMessage = {
+  id: string;
+  sender_profile_id: string;
+  body: string;
+  created_at: string;
+  edited_at: string | null;
+  sender: { id: string; first_name: string; photo_url: string | null } | null;
+};
+
+/** Private pozo/americana chat; table policies admit only the organiser and signed-up players. */
+export const listCompetitionMessages = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: rows, error } = await context.supabase
+      .from("competition_messages")
+      .select("id, sender_profile_id, body, created_at, edited_at")
+      .eq("competition_id", data.id)
+      .order("created_at", { ascending: true })
+      .limit(300);
+    if (error) throw new Error(error.message);
+    const ids = [...new Set((rows ?? []).map((m) => m.sender_profile_id))];
+    const { data: people } = ids.length
+      ? await context.supabase.from("profiles").select("id, first_name, photo_url").in("id", ids)
+      : { data: [] };
+    const byId = new Map((people ?? []).map((p) => [p.id, p]));
+    const messages: CompetitionMessage[] = (rows ?? []).map((m) => ({ ...m, sender: byId.get(m.sender_profile_id) ?? null }));
+    return { messages };
+  });
+
+export const sendCompetitionMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), body: z.string().trim().min(1).max(2000) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: profile } = await context.supabase.from("profiles").select("id").eq("user_id", context.userId).maybeSingle();
+    if (!profile) throw new Error("No profile");
+    const { error } = await context.supabase.from("competition_messages").insert({
+      competition_id: data.id,
+      sender_profile_id: profile.id,
+      body: data.body,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const editCompetitionMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ messageId: z.string().uuid(), body: z.string().trim().min(1).max(2000) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: profile } = await context.supabase.from("profiles").select("id").eq("user_id", context.userId).maybeSingle();
+    if (!profile) throw new Error("No profile");
+    const { data: rows, error } = await context.supabase
+      .from("competition_messages")
+      .update({ body: data.body, edited_at: new Date().toISOString() })
+      .eq("id", data.messageId)
+      .eq("sender_profile_id", profile.id)
+      .select("id");
+    if (error) throw new Error(error.message);
+    if (!rows?.length) throw new Error("You can only edit your own messages");
+    return { ok: true };
+  });
+
+export const deleteCompetitionMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ messageId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: rows, error } = await context.supabase
+      .from("competition_messages")
+      .delete()
+      .eq("id", data.messageId)
+      .select("id");
+    if (error) throw new Error(error.message);
+    if (!rows?.length) throw new Error("You can only delete your own messages");
+    return { ok: true };
+  });
+
 /** Sends invitations; the database checks the caller is the organiser or signed up, and notifies each player once. */
 export const inviteToCompetition = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

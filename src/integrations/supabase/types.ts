@@ -414,6 +414,49 @@ export type Database = {
           },
         ]
       }
+      competition_messages: {
+        Row: {
+          body: string
+          competition_id: string
+          created_at: string
+          edited_at: string | null
+          id: string
+          sender_profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          competition_id: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          sender_profile_id: string
+        }
+        Update: {
+          body?: string
+          competition_id?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          sender_profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "competition_messages_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competition_messages_sender_profile_id_fkey"
+            columns: ["sender_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       competitions: {
         Row: {
           capacity: number
@@ -2436,6 +2479,7 @@ export type Database = {
         Returns: undefined
       }
       can_read_current_photo: { Args: { _path: string }; Returns: boolean }
+      can_use_competition_chat: { Args: { _comp: string }; Returns: boolean }
       cancel_coach_slot: { Args: { _slot: string }; Returns: undefined }
       check_app_health_alerts: {
         Args: Record<PropertyKey, never>

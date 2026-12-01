@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEditCompetition, canRegisterInApp, clampCompetitionCapacity, competitionPhase } from "./competitions";
+import { canEditCompetition, canRegisterInApp, canUseCompetitionChat, clampCompetitionCapacity, competitionPhase } from "./competitions";
 
 describe("event editing", () => {
   it("lets the organiser edit their own pozo", () => {
@@ -11,6 +11,23 @@ describe("event editing", () => {
   });
   it("preserves admin editing access", () => {
     expect(canEditCompetition("organiser", "admin", true)).toBe(true);
+  });
+});
+
+describe("competition group chat access", () => {
+  const event = { creator_profile_id: "organiser", hosted: false, in_app_signup: true };
+  it("opens the chat for the organiser", () => {
+    expect(canUseCompetitionChat(event, "organiser", false)).toBe(true);
+  });
+  it("opens the chat for a joined player", () => {
+    expect(canUseCompetitionChat(event, "joined-player", true)).toBe(true);
+  });
+  it("keeps signed-out and non-joined players out", () => {
+    expect(canUseCompetitionChat(event, null, false)).toBe(false);
+    expect(canUseCompetitionChat(event, "other-player", false)).toBe(false);
+  });
+  it("does not add chat to announcement-only events", () => {
+    expect(canUseCompetitionChat({ ...event, in_app_signup: false }, "organiser", false)).toBe(false);
   });
 });
 

@@ -8,11 +8,12 @@ import { getIsAdmin } from "@/lib/admin.functions";
 import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Pencil, UserPlus, Users } from "lucide-react";
 import { CompetitionForm } from "@/components/CompetitionForm";
 import { CompetitionInviteSheet } from "@/components/CompetitionInviteSheet";
+import { CompetitionChat } from "@/components/CompetitionChat";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useTr, useI18n } from "@/lib/i18n";
-import { canEditCompetition, canRegisterInApp, competitionPhase, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
+import { canEditCompetition, canRegisterInApp, canUseCompetitionChat, competitionPhase, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
 
 export const Route = createFileRoute("/app/competitions/$competitionId")({
   head: () => ({ meta: [
@@ -81,6 +82,7 @@ function CompetitionDetail() {
   const signupLink = safeSignupUrl(comp.signup_url);
   const whatsappLink = safeWhatsAppUrl(comp.whatsapp_url);
   const canEdit = canEditCompetition(comp.creator_profile_id, me, isAdmin === true);
+  const chatAllowed = canUseCompetitionChat(comp, me, joined);
 
   if (editing && canEdit) return <CompetitionForm initial={comp} onDone={async () => {
     await Promise.all([
@@ -179,6 +181,7 @@ function CompetitionDetail() {
                 })}
               </div>
             )}
+            {chatAllowed && me && <CompetitionChat competitionId={comp.id} viewerId={me} canModerate={isCreator} />}
           </>
         ) : phase !== "past" && signupLink ? (
           <a href={signupLink} target="_blank" rel="noopener noreferrer"

@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Pozo organiser and group chat (1 December 2026)
+- [x] Move the 15 December GöPlayExperiences pozo to Mido; the saved organiser now reads back as Mido.
+- [x] Add a private group chat for the organiser and signed-up players, with editing, deletion and message alerts.
+- [x] Four chat-access checks and all 366 app tests pass; signed-in phone checks confirm Mido, joined-player access, send/edit/delete read-back and no page errors. Disposable events and messages were removed.
+
 ## Photo speed (1 December 2026)
 - [x] Compress signup photos before uploading; real browser conversion verified.
 - [x] Index saved photo addresses; index confirmed in the database.

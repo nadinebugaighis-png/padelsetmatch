@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MatchDateTimePicker } from "@/components/MatchDateTimePicker";
 import { useTr } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/shrink-photo";
-import { COMPETITION_FORMATS, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
+import { COMPETITION_FORMATS, clampCompetitionCapacity, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
 
 export const Route = createFileRoute("/app/competitions/new")({
   head: () => ({ meta: [
@@ -43,10 +43,13 @@ function NewCompetition() {
   const [poster, setPoster] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [hosted, setHosted] = useState(false);
+  const [inApp, setInApp] = useState(true);
   const [signupUrl, setSignupUrl] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const checkAdmin = useServerFn(getIsAdmin);
   const { data: isAdmin } = useQuery({ queryKey: ["is-admin"], queryFn: () => checkAdmin(), retry: false });
+
+  const takesSignups = inApp || !!(hosted && isAdmin);
 
   async function submit() {
     if (title.trim().length < 2 || !club.trim() || !start) {
@@ -85,9 +88,10 @@ function NewCompetition() {
         club_name: club.trim(),
         starts_at: new Date(start).toISOString(),
         ends_at: end ? new Date(end).toISOString() : null,
-        capacity: hosted && isAdmin ? capacity : 16,
+        capacity: takesSignups ? clampCompetitionCapacity(capacity) : 16,
         hosted: !!(hosted && isAdmin),
-        signup_url: hosted && isAdmin ? null : link,
+        in_app_signup: takesSignups,
+        signup_url: takesSignups ? null : link,
         level_note: level.trim() || null,
         description: description.trim() || null,
         poster_path: posterPath,
@@ -149,19 +153,26 @@ function NewCompetition() {
             <Switch checked={hosted} onCheckedChange={setHosted} />
           </label>
         )}
+        <label className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--ink)]/16 bg-white px-4 py-3">
+          <span>
+            <span className="block text-sm font-medium text-[var(--ink)]">{tr("Players sign up in the app", "Inscripción en la app", "Inscription dans l'app")}</span>
+            <span className="block text-xs text-[var(--ink)]/78">{tr("You can invite players and share it on WhatsApp", "Podrás invitar jugadores y compartirla por WhatsApp", "Tu pourras inviter des joueurs et la partager sur WhatsApp")}</span>
+          </span>
+          <Switch checked={takesSignups} disabled={!!(hosted && isAdmin)} onCheckedChange={setInApp} />
+        </label>
         <div className="grid grid-cols-2 gap-3">
-          {hosted && isAdmin && (
+          {takesSignups && (
             <div className="space-y-1.5">
               <div className={label}>{tr("Players", "Jugadores", "Joueurs")}</div>
-              <Input type="number" inputMode="numeric" min={4} max={128} value={capacity} onChange={(e) => setCapacity(Math.max(4, Math.min(128, Number(e.target.value) || 4)))} />
+              <Input type="number" inputMode="numeric" min={4} max={128} value={capacity} onChange={(e) => setCapacity(Number(e.target.value) || 0)} onBlur={() => setCapacity(clampCompetitionCapacity(capacity))} />
             </div>
           )}
-          <div className={`space-y-1.5 ${hosted && isAdmin ? "" : "col-span-2"}`}>
+          <div className={`space-y-1.5 ${takesSignups ? "" : "col-span-2"}`}>
             <div className={label}>{tr("Level (optional)", "Nivel (opcional)", "Niveau (optionnel)")}</div>
             <Input value={level} maxLength={60} onChange={(e) => setLevel(e.target.value)} placeholder={tr("All levels", "Todos los niveles", "Tous niveaux")} />
           </div>
         </div>
-        {!(hosted && isAdmin) && (
+        {!takesSignups && (
           <div className="space-y-1.5">
             <div className={label}>{tr("Sign-up link (optional)", "Enlace de inscripción (opcional)", "Lien d'inscription (optionnel)")}</div>
             <Input value={signupUrl} maxLength={500} inputMode="url" onChange={(e) => setSignupUrl(e.target.value)} placeholder="playtomic.com/…" />

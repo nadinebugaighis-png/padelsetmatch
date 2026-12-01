@@ -24,7 +24,7 @@ export const Route = createFileRoute("/app/competitions/")({
 
 export type CompetitionRow = {
   id: string; title: string; format: string; club_name: string; city: string | null;
-  starts_at: string; ends_at: string | null; capacity: number; poster_url: string | null; hosted: boolean;
+  starts_at: string; ends_at: string | null; capacity: number; poster_url: string | null; hosted: boolean; in_app_signup?: boolean;
   competition_entries: { count: number }[];
 };
 
@@ -39,7 +39,7 @@ function CompetitionsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("competitions")
-        .select("id,title,format,club_name,city,starts_at,ends_at,capacity,poster_path,hosted")
+        .select("id,title,format,club_name,city,starts_at,ends_at,capacity,poster_path,hosted,in_app_signup")
         .order("starts_at", { ascending: true })
         .limit(100);
       if (error) throw error;

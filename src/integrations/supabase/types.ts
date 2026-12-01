@@ -367,6 +367,53 @@ export type Database = {
           },
         ]
       }
+      competition_invites: {
+        Row: {
+          competition_id: string
+          created_at: string
+          id: string
+          invitee_profile_id: string
+          inviter_profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          competition_id: string
+          created_at?: string
+          id?: string
+          invitee_profile_id: string
+          inviter_profile_id: string
+        }
+        Update: {
+          competition_id?: string
+          created_at?: string
+          id?: string
+          invitee_profile_id?: string
+          inviter_profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "competition_invites_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "competitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competition_invites_invitee_profile_id_fkey"
+            columns: ["invitee_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "competition_invites_inviter_profile_id_fkey"
+            columns: ["inviter_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       competitions: {
         Row: {
           capacity: number
@@ -379,6 +426,7 @@ export type Database = {
           format: string
           hosted: boolean
           id: string
+          in_app_signup: boolean
           level_note: string | null
           poster_path: string | null
           poster_url: string | null
@@ -400,6 +448,7 @@ export type Database = {
           format?: string
           hosted?: boolean
           id?: string
+          in_app_signup?: boolean
           level_note?: string | null
           poster_path?: string | null
           poster_url?: string | null
@@ -420,6 +469,7 @@ export type Database = {
           format?: string
           hosted?: boolean
           id?: string
+          in_app_signup?: boolean
           level_note?: string | null
           poster_path?: string | null
           poster_url?: string | null
@@ -2498,6 +2548,10 @@ export type Database = {
       ignore_intro: {
         Args: { _acting_user_id: string; _match_id: string }
         Returns: undefined
+      }
+      invite_to_competition: {
+        Args: { _competition: string; _invitees: string[] }
+        Returns: number
       }
       is_competition_participant: { Args: { _comp: string }; Returns: boolean }
       is_current_user_admin: {

@@ -393,6 +393,13 @@
       "when": 1796127317671,
       "tag": "0055_reports_need_admin_review",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796127788521,
+      "tag": "0056_player_run_competition_signups",
+      "breakpoints": true
     }
   ]
 }

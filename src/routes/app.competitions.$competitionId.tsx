@@ -5,7 +5,8 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { deleteCompetition, getPosterUrls } from "@/lib/competitions.functions";
 import { getIsAdmin } from "@/lib/admin.functions";
-import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, UserPlus, Users } from "lucide-react";
+import { CompetitionInviteSheet } from "@/components/CompetitionInviteSheet";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ function CompetitionDetail() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [inviting, setInviting] = useState(false);
   const posterUrls = useServerFn(getPosterUrls);
   const removeComp = useServerFn(deleteCompetition);
   const checkAdmin = useServerFn(getIsAdmin);
@@ -117,7 +119,7 @@ function CompetitionDetail() {
         <div className="mt-4 flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[var(--gold)]">
           <span>{formatLabel(comp.format, tr)}</span>
           <span className="h-px w-4 bg-current" />
-          <span>{hosted ? "PadelSetMatch" : tr("Announcement", "Anuncio", "Annonce")}</span>
+          <span>{comp.hosted ? "PadelSetMatch" : hosted ? tr("Open sign-up", "Inscripción abierta", "Inscriptions ouvertes") : tr("Announcement", "Anuncio", "Annonce")}</span>
         </div>
         <h1 className="mt-1 text-serif text-[28px] leading-tight text-foreground">{comp.title}</h1>
         <div className="mt-3 space-y-1.5 text-sm text-foreground/80">
@@ -138,6 +140,11 @@ function CompetitionDetail() {
             {phase !== "past" && (
               <Button className="mt-5 w-full" disabled={busy || (!joined && full)} variant={joined ? "outline" : "default"} onClick={toggle}>
                 {joined ? tr("Leave", "Salir", "Se retirer") : full ? tr("Full", "Completo", "Complet") : tr("Sign up", "Apuntarme", "M'inscrire")}
+              </Button>
+            )}
+            {phase === "upcoming" && (isCreator || joined) && (
+              <Button variant="outline" className="mt-3 w-full" onClick={() => setInviting(true)}>
+                <UserPlus className="size-4" />{tr("Invite players", "Invitar jugadores", "Inviter des joueurs")}
               </Button>
             )}
             {(total === 0 || seesNames) && (
@@ -174,6 +181,7 @@ function CompetitionDetail() {
         {/* Only the organiser or an admin may delete; the database enforces the same rule. */}
         {(isCreator || isAdmin === true) && <button type="button" onClick={remove} className="mt-8 text-xs text-destructive underline underline-offset-2">{tr("Delete competition", "Eliminar competición", "Supprimer la compétition")}</button>}
       </div>
+      {inviting && <CompetitionInviteSheet competitionId={comp.id} title={comp.title} club={comp.club_name} onClose={() => setInviting(false)} />}
     </div>
   );
 }

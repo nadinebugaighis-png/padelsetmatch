@@ -51,3 +51,45 @@ export const deleteCompetition = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
+/** Players the organiser (or a signed-up player) can invite: same city first, never blocked, suspended or already in. */
+export const listCompetitionInvitables = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), search: z.string().max(80).optional() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: me } = await supabase.from("profiles").select("id, locations").eq("user_id", userId).maybeSingle();
+    if (!me) return { people: [] as InvitablePlayer[] };
+    const search = data.search?.trim() ?? "";
+    let q = supabase.from("profiles").select("id, first_name, photo_url, level_rating, locations")
+      .is("suspended_at", null).neq("id", me.id).order("first_name", { ascending: true });
+    if (search) q = q.ilike("first_name", `%${search.replace(/[\\%_,]/g, "\\$&")}%`);
+    q = q.limit(search ? 100 : 300);
+    const [{ data: people }, { data: entries }, { data: invited }, { data: blocks }] = await Promise.all([
+      q,
+      supabase.from("competition_entries").select("profile_id").eq("competition_id", data.id).limit(200),
+      supabase.from("competition_invites").select("invitee_profile_id").eq("competition_id", data.id).limit(500),
+      supabase.from("blocks").select("blocked_profile_id, blocker_profile_id").or(`blocker_profile_id.eq.${me.id},blocked_profile_id.eq.${me.id}`).limit(500),
+    ]);
+    const { sharesMyCity } = await import("@/lib/area-match");
+    const blocked = new Set((blocks ?? []).flatMap((b) => [b.blocked_profile_id, b.blocker_profile_id]));
+    const joined = new Set((entries ?? []).map((e) => e.profile_id));
+    const inv = new Set((invited ?? []).map((i) => i.invitee_profile_id));
+    const out: InvitablePlayer[] = (people ?? [])
+      .filter((p) => !blocked.has(p.id) && (search || sharesMyCity(me as never, p as never)))
+      .slice(0, 120)
+      .map((p) => ({ id: p.id, first_name: p.first_name, photo_url: p.photo_url, level_rating: p.level_rating == null ? null : Number(p.level_rating), joined: joined.has(p.id), invited: inv.has(p.id) }));
+    return { people: out };
+  });
+
+export type InvitablePlayer = { id: string; first_name: string | null; photo_url: string | null; level_rating: number | null; joined: boolean; invited: boolean };
+
+/** Sends invitations; the database checks the caller is the organiser or signed up, and notifies each player once. */
+export const inviteToCompetition = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), invitees: z.array(z.string().uuid()).min(1).max(40) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: n, error } = await context.supabase.rpc("invite_to_competition", { _competition: data.id, _invitees: data.invitees });
+    if (error) throw new Error(error.message);
+    return { sent: Number(n ?? 0) };
+  });

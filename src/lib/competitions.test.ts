@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canRegisterInApp, competitionPhase } from "./competitions";
+import { canRegisterInApp, clampCompetitionCapacity, competitionPhase } from "./competitions";
 
 describe("competitionPhase", () => {
   const now = new Date("2026-11-21T12:00:00Z");
@@ -15,9 +15,18 @@ describe("competitionPhase", () => {
 });
 
 describe("competition sign-up", () => {
-  it("lets players register in the app only for competitions PadelSetMatch hosts", () => {
+  it("takes sign-ups in the app when PadelSetMatch hosts it", () => {
     expect(canRegisterInApp({ hosted: true })).toBe(true);
     expect(canRegisterInApp({ hosted: false })).toBe(false);
+  });
+  it("takes sign-ups in the app when a player organiser turns it on", () => {
+    expect(canRegisterInApp({ hosted: false, in_app_signup: true })).toBe(true);
+    expect(canRegisterInApp({ hosted: false, in_app_signup: false })).toBe(false);
+  });
+  it("keeps the player limit between 4 and 128", () => {
+    expect(clampCompetitionCapacity(2)).toBe(4);
+    expect(clampCompetitionCapacity(200)).toBe(128);
+    expect(clampCompetitionCapacity(12)).toBe(12);
   });
 });
 

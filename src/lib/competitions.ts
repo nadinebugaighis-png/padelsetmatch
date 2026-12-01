@@ -32,9 +32,20 @@ export async function myProfileId(): Promise<string | null> {
   return p?.id ?? null;
 }
 
-/** Only PadelSetMatch-hosted competitions take sign-ups in the app; the rest are announcements. */
-export function canRegisterInApp(c: { hosted: boolean | null | undefined }): boolean {
-  return c.hosted === true;
+/** PadelSetMatch-hosted competitions and those whose organiser turned on in-app sign-up take sign-ups here; the rest are announcements. */
+export function canRegisterInApp(c: { hosted: boolean | null | undefined; in_app_signup?: boolean | null }): boolean {
+  return c.hosted === true || c.in_app_signup === true;
+}
+
+/** Organisers pick a player limit between 4 and 128 (the database enforces the same range). */
+export function clampCompetitionCapacity(n: number): number {
+  if (!Number.isFinite(n)) return 16;
+  return Math.max(4, Math.min(128, Math.round(n)));
+}
+
+/** Invite message for WhatsApp and the share sheet. */
+export function competitionInviteText(title: string, club: string, tr: Tr): string {
+  return tr(`Join me at ${title} (${club}) on PadelSetMatch`, `Apúntate a ${title} (${club}) en PadelSetMatch`, `Rejoins-moi à ${title} (${club}) sur PadelSetMatch`);
 }
 
 /** Keeps organiser links to https pages only. */

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { hasSeen, markSeen } from "@/lib/seen-once";
 import { useTr } from "@/lib/i18n";
 
 const KEY = "pm-cookie-ack-v1";
@@ -31,7 +32,7 @@ export function CookieBanner() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!window.localStorage.getItem(KEY)) setShow(true);
+    void hasSeen(KEY).then((seen) => { if (!seen) setShow(true); });
   }, []);
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export function CookieBanner() {
   if (!show || dialogOpen) return null;
 
   const accept = () => {
-    window.localStorage.setItem(KEY, "1");
+    void markSeen(KEY);
     setShow(false);
   };
 

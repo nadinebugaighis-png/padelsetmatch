@@ -1,3 +1,4 @@
+import { hasSeen, markSeen } from "@/lib/seen-once";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useI18n, useTr } from "@/lib/i18n";
@@ -18,7 +19,7 @@ export function MemberGuide() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    try { if (!localStorage.getItem(KEY)) setOpen(true); } catch { /* ignore */ }
+    void hasSeen(KEY).then((seen) => { if (!seen) setOpen(true); });
     const h = () => setOpen(true);
     window.addEventListener("open-member-guide", h);
     return () => window.removeEventListener("open-member-guide", h);
@@ -26,7 +27,7 @@ export function MemberGuide() {
 
   const close = () => {
     setOpen(false);
-    try { localStorage.setItem(KEY, "1"); } catch { /* ignore */ }
+    void markSeen(KEY);
   };
 
   const steps: Array<{ title: string; body: string; court?: boolean; coach?: boolean }> = [

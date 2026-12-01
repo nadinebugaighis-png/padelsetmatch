@@ -20,17 +20,18 @@ export type Database = {
           alert_key: string
           body: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           kind: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           alert_key: string
           body?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           kind: string
           title: string
@@ -40,7 +41,7 @@ export type Database = {
           alert_key?: string
           body?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           kind?: string
           title?: string
@@ -56,13 +57,14 @@ export type Database = {
           message: string | null
           name: string
           platform: string | null
-          props: Json
+          props: NonNullable<Json>
           route: string | null
           session_id: string | null
           stack: string | null
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           app_version?: string | null
           created_at?: string
@@ -71,7 +73,7 @@ export type Database = {
           message?: string | null
           name: string
           platform?: string | null
-          props?: Json
+          props?: NonNullable<Json>
           route?: string | null
           session_id?: string | null
           stack?: string | null
@@ -86,7 +88,7 @@ export type Database = {
           message?: string | null
           name?: string
           platform?: string | null
-          props?: Json
+          props?: NonNullable<Json>
           route?: string | null
           session_id?: string | null
           stack?: string | null
@@ -102,6 +104,7 @@ export type Database = {
           id: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           channel?: string
           created_at?: string
@@ -131,6 +134,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_profile_id: string
           blocker_profile_id: string
@@ -166,6 +170,7 @@ export type Database = {
           travel_area: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           club_name: string
           coach_profile_id: string
@@ -239,6 +244,7 @@ export type Database = {
           subject_profile_id: string
           thumbs: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           feedback_reason?: string | null
@@ -284,6 +290,7 @@ export type Database = {
           score: number
           sub_scores: Json | null
         }
+        ComputedFields: never
         Insert: {
           blurb: string
           created_at?: string
@@ -330,6 +337,7 @@ export type Database = {
           id: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           competition_id: string
           created_at?: string
@@ -380,6 +388,7 @@ export type Database = {
           updated_at: string
           whatsapp_url: string | null
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           city?: string | null
@@ -439,6 +448,7 @@ export type Database = {
           post_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_profile_id?: string | null
           body: string
@@ -484,6 +494,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_profile_id?: string | null
           body: string
@@ -525,6 +536,7 @@ export type Database = {
           profile_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -562,6 +574,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -594,6 +607,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -622,6 +636,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -645,6 +660,7 @@ export type Database = {
           id: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           favorite_profile_id: string
@@ -684,6 +700,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -721,6 +738,7 @@ export type Database = {
           responded_at: string | null
           status: Database["public"]["Enums"]["friendship_status"]
         }
+        ComputedFields: never
         Insert: {
           addressee_profile_id: string
           created_at?: string
@@ -765,6 +783,7 @@ export type Database = {
           phone: string
           session_token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -810,6 +829,7 @@ export type Database = {
           hider_profile_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -848,6 +868,7 @@ export type Database = {
           liked_profile_id: string
           liker_profile_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -884,6 +905,7 @@ export type Database = {
           match_event_id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           alert_id: string
           created_at?: string
@@ -927,6 +949,7 @@ export type Database = {
           profile_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           city?: string | null
@@ -975,6 +998,7 @@ export type Database = {
           token: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1031,6 +1055,7 @@ export type Database = {
           match_event_id: string
           sender_profile_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1080,6 +1105,7 @@ export type Database = {
           match_event_id: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string
@@ -1143,6 +1169,7 @@ export type Database = {
           time_tbd: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auto_slot_id?: string | null
           city?: string | null
@@ -1237,6 +1264,7 @@ export type Database = {
           stars: number
           tags: string[]
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -1287,6 +1315,7 @@ export type Database = {
           match_id: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           last_read_at?: string
           match_id: string
@@ -1325,6 +1354,7 @@ export type Database = {
           profile_a: string
           profile_b: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -1379,6 +1409,7 @@ export type Database = {
           match_id: string
           sender_profile_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1422,6 +1453,7 @@ export type Database = {
           reported_profile_id: string
           reporter_profile_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1471,6 +1503,7 @@ export type Database = {
           profile_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           coach_requests?: boolean
           connect_activity?: boolean
@@ -1512,6 +1545,7 @@ export type Database = {
           type: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -1548,6 +1582,7 @@ export type Database = {
           slot_id: string
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           slot_id: string
@@ -1585,6 +1620,7 @@ export type Database = {
           time_tbd: boolean
           time_zone: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           city: string
@@ -1637,6 +1673,7 @@ export type Database = {
           profile_id: string
           slot: string
         }
+        ComputedFields: never
         Insert: {
           area_keys?: string[]
           area_label?: string | null
@@ -1676,6 +1713,7 @@ export type Database = {
           sender_profile_id: string
           slot: string
         }
+        ComputedFields: never
         Insert: {
           area_key: string
           body: string
@@ -1713,6 +1751,7 @@ export type Database = {
           match_id: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1756,6 +1795,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand?: string | null
           created_at?: string
@@ -1799,6 +1839,7 @@ export type Database = {
           profile_id: string
           venue_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           is_public?: boolean
@@ -1891,6 +1932,7 @@ export type Database = {
           world_mode: boolean | null
           zone: string | null
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           age_bracket_hi?: number | null
@@ -2030,6 +2072,7 @@ export type Database = {
           type: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           claimed_at?: string | null
@@ -2075,6 +2118,7 @@ export type Database = {
           profile_id: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -2116,6 +2160,7 @@ export type Database = {
           profile_id: string
           question: string
         }
+        ComputedFields: never
         Insert: {
           answer: string
           answer_embedding?: string | null
@@ -2158,6 +2203,7 @@ export type Database = {
           reviewed_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -2191,6 +2237,7 @@ export type Database = {
           id: string
           target_url: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -2217,6 +2264,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -2240,6 +2288,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2266,6 +2315,7 @@ export type Database = {
           updated_at: string
           venue_type: Database["public"]["Enums"]["venue_type"]
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -2312,7 +2362,7 @@ export type Database = {
         Args: { _profile_id: string }
         Returns: Json
       }
-      admin_dashboard_stats: { Args: never; Returns: Json }
+      admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_delete_content: {
         Args: { _id: string; _kind: string }
         Returns: Json
@@ -2330,21 +2380,27 @@ export type Database = {
         Args: { _profile_id: string; _suspend: boolean }
         Returns: Json
       }
-      admin_top_sharers: { Args: never; Returns: Json }
+      admin_top_sharers: { Args: Record<PropertyKey, never>; Returns: Json }
       book_coach_slot: {
         Args: { _kind?: string; _note?: string; _place?: string; _slot: string }
         Returns: undefined
       }
       can_read_current_photo: { Args: { _path: string }; Returns: boolean }
       cancel_coach_slot: { Args: { _slot: string }; Returns: undefined }
-      check_app_health_alerts: { Args: never; Returns: Json }
+      check_app_health_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       claim_pending_push_delivery: { Args: { _limit?: number }; Returns: Json }
       claim_push_outbox: { Args: { _limit?: number }; Returns: Json }
       cleanup_relationship_with: {
         Args: { _other: string }
         Returns: undefined
       }
-      clear_my_compat_scores: { Args: never; Returns: undefined }
+      clear_my_compat_scores: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       competition_entry_counts: {
         Args: { _ids: string[] }
         Returns: {
@@ -2353,13 +2409,19 @@ export type Database = {
         }[]
       }
       connect_area_param: { Args: { _key: string }; Returns: string }
-      current_user_is_adult: { Args: never; Returns: boolean }
+      current_user_is_adult: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       delete_expired_push_subs: {
         Args: { _endpoints: string[] }
         Returns: undefined
       }
       delete_match_thread: { Args: { _match_id: string }; Returns: undefined }
-      delete_my_account_data: { Args: never; Returns: undefined }
+      delete_my_account_data: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_notification: {
         Args: {
           _body: string
@@ -2381,7 +2443,7 @@ export type Database = {
         Returns: undefined
       }
       get_pair_qa: { Args: { _other: string }; Returns: Json }
-      get_player_count: { Args: never; Returns: number }
+      get_player_count: { Args: Record<PropertyKey, never>; Returns: number }
       get_profiles_minimal: { Args: { _ids: string[] }; Returns: Json }
       get_signup_ordinal: { Args: { _user_id: string }; Returns: number }
       guest_get_room: {
@@ -2438,16 +2500,22 @@ export type Database = {
         Returns: undefined
       }
       is_competition_participant: { Args: { _comp: string }; Returns: boolean }
-      is_current_user_admin: { Args: never; Returns: boolean }
+      is_current_user_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_safe_match_link: { Args: { _url: string }; Returns: boolean }
       is_verified_pair: { Args: { _other: string }; Returns: boolean }
-      list_my_favorite_ids: { Args: never; Returns: string[] }
+      list_my_favorite_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       list_public_upcoming_matches: { Args: { _limit?: number }; Returns: Json }
       match_event_capacity: {
         Args: { _class_students: number; _is_class: boolean }
         Returns: number
       }
-      my_profile_id: { Args: never; Returns: string }
+      my_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
       not_blocked_with_me: { Args: { _other: string }; Returns: boolean }
       open_game_community: { Args: { _location: string }; Returns: Json }
       open_intro_chat: {
@@ -2532,8 +2600,11 @@ export type Database = {
         Returns: string
       }
       shared_venues: { Args: { _a: string; _b: string }; Returns: Json }
-      snooze_my_questions: { Args: never; Returns: string }
-      sync_open_game_communities: { Args: never; Returns: undefined }
+      snooze_my_questions: { Args: Record<PropertyKey, never>; Returns: string }
+      sync_open_game_communities: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       transfer_match_host: {
         Args: { _event: string; _new_host_profile_id: string }
         Returns: undefined

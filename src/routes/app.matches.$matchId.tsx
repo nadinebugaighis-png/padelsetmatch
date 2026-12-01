@@ -242,7 +242,7 @@ function ChatRoom() {
             </select>
             <label className="text-xs uppercase tracking-widest text-[var(--ink)]/82">{tr("Details (optional)", "Detalles (opcional)", "Détails (optionnel)")}</label>
             <Input value={reportDetail} onChange={(e) => setReportDetail(e.target.value)} placeholder={tr("Anything else we should know?", "¿Algo más que debamos saber?", "Autre chose à savoir ?")} maxLength={400} />
-            <p className="text-xs text-[var(--ink)]/82">{tr("The account will be auto-suspended immediately while our team reviews.", "La cuenta se suspenderá al instante mientras nuestro equipo la revisa.", "Le compte sera suspendu automatiquement pendant que notre équipe vérifie.")}</p>
+            <p className="text-xs text-[var(--ink)]/82">{tr("Our team will review this report. You will no longer see each other.", "Nuestro equipo revisará este reporte. Ya no os veréis.", "Notre équipe examinera ce signalement. Vous ne vous verrez plus.")}</p>
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setReportOpen(false)}>{tr("Cancel", "Cancelar", "Annuler")}</Button>
               <Button onClick={submitReport} className="bg-red-500 hover:bg-red-600 text-white">{tr("Submit report", "Enviar reporte", "Envoyer le signalement")}</Button>

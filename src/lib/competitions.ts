@@ -51,6 +51,18 @@ export function canRegisterInApp(c: { hosted: boolean | null | undefined; in_app
   return c.hosted === true || c.in_app_signup === true;
 }
 
+export function competitionSignupsClosed(c: { signup_closed_at?: string | null }): boolean {
+  return c.signup_closed_at != null;
+}
+
+/** New players may join only while sign-ups are open and a place remains. Existing players may still leave. */
+export function canJoinCompetition(
+  c: { hosted: boolean | null | undefined; in_app_signup?: boolean | null; signup_closed_at?: string | null; capacity: number },
+  total: number,
+): boolean {
+  return canRegisterInApp(c) && !competitionSignupsClosed(c) && total < c.capacity;
+}
+
 /** Organisers pick a player limit between 4 and 128 (the database enforces the same range). */
 export function clampCompetitionCapacity(n: number): number {
   if (!Number.isFinite(n)) return 16;

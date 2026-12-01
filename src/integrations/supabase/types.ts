@@ -473,6 +473,7 @@ export type Database = {
           level_note: string | null
           poster_path: string | null
           poster_url: string | null
+          signup_closed_at: string | null
           signup_url: string | null
           starts_at: string
           title: string
@@ -495,6 +496,7 @@ export type Database = {
           level_note?: string | null
           poster_path?: string | null
           poster_url?: string | null
+          signup_closed_at?: string | null
           signup_url?: string | null
           starts_at: string
           title: string
@@ -516,6 +518,7 @@ export type Database = {
           level_note?: string | null
           poster_path?: string | null
           poster_url?: string | null
+          signup_closed_at?: string | null
           signup_url?: string | null
           starts_at?: string
           title?: string

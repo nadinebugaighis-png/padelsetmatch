@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Close pozo sign-ups (1 December 2026)
+- [x] Let the organiser or an admin close and reopen sign-ups in one tap.
+- [x] Block new sign-ups and invitations in the database while preserving existing players, details and chat.
+- [x] Show closed status on event cards and verify the signed-in organiser and player flows; direct database denial, reload persistence and cleanup confirmed, with all 370 tests passing.
+
 ## Pozo organiser and group chat (1 December 2026)
 - [x] Move the 15 December GöPlayExperiences pozo to Mido; the saved organiser now reads back as Mido.
 - [x] Add a private group chat for the organiser and signed-up players, with editing, deletion and message alerts.

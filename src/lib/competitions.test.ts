@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEditCompetition, canRegisterInApp, canUseCompetitionChat, clampCompetitionCapacity, competitionPhase } from "./competitions";
+import { canEditCompetition, canJoinCompetition, canRegisterInApp, canUseCompetitionChat, clampCompetitionCapacity, competitionPhase } from "./competitions";
 
 describe("event editing", () => {
   it("lets the organiser edit their own pozo", () => {
@@ -57,6 +57,22 @@ describe("competition sign-up", () => {
     expect(clampCompetitionCapacity(2)).toBe(4);
     expect(clampCompetitionCapacity(200)).toBe(128);
     expect(clampCompetitionCapacity(12)).toBe(12);
+  });
+});
+
+describe("closing competition sign-ups", () => {
+  const event = { hosted: false, in_app_signup: true, capacity: 16, signup_closed_at: null };
+  it("accepts a new player while open with 15 of 16 places taken", () => {
+    expect(canJoinCompetition(event, 15)).toBe(true);
+  });
+  it("rejects a new player when the organiser closes sign-ups, even with places left", () => {
+    expect(canJoinCompetition({ ...event, signup_closed_at: "2026-12-01T16:00:00Z" }, 8)).toBe(false);
+  });
+  it("rejects a new player when all 16 places are taken", () => {
+    expect(canJoinCompetition(event, 16)).toBe(false);
+  });
+  it("keeps the chat open for a joined player after sign-ups close", () => {
+    expect(canUseCompetitionChat({ creator_profile_id: "organiser", ...event }, "joined-player", true)).toBe(true);
   });
 });
 

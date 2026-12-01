@@ -7,7 +7,7 @@ import { Plus, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useTr, useI18n } from "@/lib/i18n";
-import { canRegisterInApp, competitionPhase, formatLabel } from "@/lib/competitions";
+import { canRegisterInApp, competitionPhase, competitionSignupsClosed, formatLabel } from "@/lib/competitions";
 import { useCompetitionUnread } from "@/lib/use-competition-unread";
 
 export const Route = createFileRoute("/app/competitions/")({
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/app/competitions/")({
 export type CompetitionRow = {
   id: string; title: string; format: string; club_name: string; city: string | null;
   starts_at: string; ends_at: string | null; capacity: number; poster_url: string | null; hosted: boolean; in_app_signup?: boolean;
+  signup_closed_at: string | null;
   competition_entries: { count: number }[];
 };
 
@@ -39,7 +40,7 @@ function CompetitionsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("competitions")
-        .select("id,title,format,club_name,city,starts_at,ends_at,capacity,poster_path,hosted,in_app_signup")
+        .select("id,title,format,club_name,city,starts_at,ends_at,capacity,poster_path,hosted,in_app_signup,signup_closed_at")
         .order("starts_at", { ascending: true })
         .limit(100);
       if (error) throw error;
@@ -151,6 +152,7 @@ function PosterCard({ c, live, past, locale, tr }: { c: CompetitionRow; live?: b
     ? `${tr("Since", "Desde", "Depuis")} ${fmt(start)} · ${c.club_name}`
     : multiDay ? `${fmt(start)} – ${fmt(end!)}` : `${fmt(start)} · ${c.club_name}`;
   const hosted = canRegisterInApp(c);
+  const closed = competitionSignupsClosed(c);
   const count = !hosted
     ? formatLabel(c.format, tr)
     : past
@@ -174,7 +176,7 @@ function PosterCard({ c, live, past, locale, tr }: { c: CompetitionRow; live?: b
         )}
         {hosted && (
           <span className="absolute right-3 top-3 rounded-full bg-[var(--ink)]/85 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.18em] text-[var(--gold)] ring-1 ring-[var(--gold)]/40">
-            {tr("Sign up", "Inscripción", "Inscription")}
+            {closed ? tr("Closed", "Cerrado", "Fermé") : tr("Sign up", "Inscripción", "Inscription")}
           </span>
         )}
         {live && (

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { deleteCompetition, getPosterUrls } from "@/lib/competitions.functions";
 import { getIsAdmin } from "@/lib/admin.functions";
-import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Pencil, UserPlus, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, Lock, LockOpen, MapPin, Pencil, UserPlus, Users } from "lucide-react";
 import { CompetitionForm } from "@/components/CompetitionForm";
 import { CompetitionInviteSheet } from "@/components/CompetitionInviteSheet";
 import { CompetitionChat } from "@/components/CompetitionChat";
@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useTr, useI18n } from "@/lib/i18n";
-import { canEditCompetition, canRegisterInApp, canUseCompetitionChat, competitionPhase, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
+import { canEditCompetition, canJoinCompetition, canRegisterInApp, canUseCompetitionChat, competitionPhase, competitionSignupsClosed, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
 
 export const Route = createFileRoute("/app/competitions/$competitionId")({
   head: () => ({ meta: [
@@ -34,6 +34,7 @@ function CompetitionDetail() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [signupBusy, setSignupBusy] = useState(false);
   const [inviting, setInviting] = useState(false);
   const [editing, setEditing] = useState(false);
   const posterUrls = useServerFn(getPosterUrls);
@@ -82,6 +83,7 @@ function CompetitionDetail() {
   const signupLink = safeSignupUrl(comp.signup_url);
   const whatsappLink = safeWhatsAppUrl(comp.whatsapp_url);
   const canEdit = canEditCompetition(comp.creator_profile_id, me, isAdmin === true);
+  const closed = competitionSignupsClosed(comp);
   const chatAllowed = canUseCompetitionChat(comp, me, joined);
 
   if (editing && canEdit) return <CompetitionForm initial={comp} onDone={async () => {
@@ -112,6 +114,29 @@ function CompetitionDetail() {
     } finally { setBusy(false); }
   }
 
+  async function toggleSignups() {
+    if (!canEdit || signupBusy) return;
+    setSignupBusy(true);
+    try {
+      const closing = !closed;
+      const { error } = await supabase.from("competitions")
+        .update({ signup_closed_at: closing ? new Date().toISOString() : null })
+        .eq("id", comp.id)
+        .select("id")
+        .single();
+      if (error) throw error;
+      toast.success(closing
+        ? tr("Sign-ups closed", "Inscripciones cerradas", "Inscriptions fermées")
+        : tr("Sign-ups open", "Inscripciones abiertas", "Inscriptions ouvertes"));
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["competition", competitionId] }),
+        qc.invalidateQueries({ queryKey: ["competitions"] }),
+      ]);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : tr("Could not update sign-ups", "No se pudo actualizar la inscripción", "Impossible de modifier les inscriptions"));
+    } finally { setSignupBusy(false); }
+  }
+
   async function remove() {
     if (!confirm(tr("Delete this event?", "¿Eliminar este evento?", "Supprimer cet événement ?"))) return;
     try {
@@ -135,7 +160,7 @@ function CompetitionDetail() {
         <div className="mt-4 flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[var(--gold)]">
           <span>{formatLabel(comp.format, tr)}</span>
           <span className="h-px w-4 bg-current" />
-          <span>{comp.hosted ? "PadelSetMatch" : hosted ? tr("Open sign-up", "Inscripción abierta", "Inscriptions ouvertes") : tr("Announcement", "Anuncio", "Annonce")}</span>
+          <span>{comp.hosted ? "PadelSetMatch" : hosted ? closed ? tr("Registration closed", "Inscripciones cerradas", "Inscriptions fermées") : tr("Open sign-up", "Inscripción abierta", "Inscriptions ouvertes") : tr("Announcement", "Anuncio", "Annonce")}</span>
         </div>
         <h1 className="mt-1 text-serif text-[28px] leading-tight text-foreground">{comp.title}</h1>
         <div className="mt-3 space-y-1.5 text-sm text-foreground/80">
@@ -154,20 +179,32 @@ function CompetitionDetail() {
         {hosted ? (
           <>
             {phase !== "past" && (
-              <Button className="mt-5 w-full" disabled={busy || (!joined && full)} variant={joined ? "outline" : "default"} onClick={toggle}>
-                {joined ? tr("Leave", "Salir", "Se retirer") : full ? tr("Full", "Completo", "Complet") : tr("Sign up", "Apuntarme", "M'inscrire")}
+              <Button className="mt-5 w-full" disabled={busy || (!joined && !canJoinCompetition(comp, total))} variant={joined ? "outline" : "default"} onClick={toggle}>
+                {joined ? tr("Leave", "Salir", "Se retirer") : closed ? tr("Registration closed", "Inscripciones cerradas", "Inscriptions fermées") : full ? tr("Full", "Completo", "Complet") : tr("Sign up", "Apuntarme", "M'inscrire")}
               </Button>
             )}
-            {phase === "upcoming" && (isCreator || joined) && (
+            {phase === "upcoming" && !closed && (isCreator || joined) && (
               <Button variant="outline" className="mt-3 w-full" onClick={() => setInviting(true)}>
                 <UserPlus className="size-4" />{tr("Invite players", "Invitar jugadores", "Inviter des joueurs")}
+              </Button>
+            )}
+            {canEdit && phase !== "past" && (
+              <Button variant="outline" className="mt-3 w-full" disabled={signupBusy} onClick={toggleSignups}>
+                {closed ? <LockOpen className="size-4" /> : <Lock className="size-4" />}
+                {signupBusy
+                  ? tr("Saving…", "Guardando…", "Enregistrement…")
+                  : closed
+                    ? tr("Re-open sign-ups", "Reabrir inscripciones", "Rouvrir les inscriptions")
+                    : tr("Close sign-ups", "Cerrar inscripciones", "Fermer les inscriptions")}
               </Button>
             )}
             {(total === 0 || seesNames) && (
               <h2 className="mt-7 mb-2 text-[10px] uppercase tracking-[0.25em] text-foreground/60">{tr("Players", "Jugadores", "Joueurs")}</h2>
             )}
             {total === 0 ? (
-              <p className="text-sm text-muted-foreground">{tr("Be the first to sign up.", "Sé el primero en apuntarte.", "Sois le premier à t'inscrire.")}</p>
+              <p className="text-sm text-muted-foreground">{closed
+                ? tr("Sign-ups are closed.", "Las inscripciones están cerradas.", "Les inscriptions sont fermées.")
+                : tr("Be the first to sign up.", "Sé el primero en apuntarte.", "Sois le premier à t'inscrire.")}</p>
             ) : !seesNames ? null : (
               <div className="flex flex-wrap gap-2">
                 {entries.map((e) => {

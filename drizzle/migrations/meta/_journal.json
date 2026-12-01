@@ -435,6 +435,13 @@
       "when": 1796143459177,
       "tag": "0061_index_competition_message_senders",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796144104886,
+      "tag": "0062_close_competition_signups",
+      "breakpoints": true
     }
   ]
 }

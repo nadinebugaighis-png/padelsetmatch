@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { thumbKey, THUMB_BUCKET } from "@/lib/photo-thumbs";
+import { THUMB_WIDTHS } from "@/lib/photo-thumbs";
+import { checkedThumbnail, loadThumbnail, photoCacheKey, photoEdgeCache, PHOTO_DEVICE_CACHE } from "@/lib/photo-delivery.server";
 
 // Resized player photos. The caller must pass the exact photo address saved on
 // a current, eligible player profile; anything else is refused.
@@ -13,9 +14,9 @@ import { thumbKey, THUMB_BUCKET } from "@/lib/photo-thumbs";
 // visitors get the small picture straight away instead of waiting for the
 // original (some are 15 MB+) to be resized again. The privacy check still runs
 // on every request, alongside the lookup, before any bytes are returned.
-const WIDTHS = new Set([240, 480, 800]);
+const WIDTHS = new Set<number>(THUMB_WIDTHS);
 const PREFIX = "/storage/v1/object/sign/padel-photos/";
-const DEVICE_CACHE = "private, max-age=604800"; // one week on the viewer's device
+const DEVICE_CACHE = PHOTO_DEVICE_CACHE;
 
 export const Route = createFileRoute("/api/public/photo")({
   server: {
@@ -36,7 +37,9 @@ export const Route = createFileRoute("/api/public/photo")({
         if (!WIDTHS.has(w) || !origins.size || !origins.has(src.origin) || !src.pathname.startsWith(PREFIX)) {
           return new Response("Forbidden", { status: 403 });
         }
-        const path = decodeURIComponent(src.pathname.slice(PREFIX.length));
+        let path: string;
+        try { path = decodeURIComponent(src.pathname.slice(PREFIX.length)); }
+        catch { return new Response("Bad URL", { status: 400 }); }
         if (path.includes("..") || path.includes("\\") || !src.searchParams.get("token")) return new Response("Forbidden", { status: 403 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         // Only a picture currently saved on an eligible profile may be resized:
@@ -56,31 +59,9 @@ export const Route = createFileRoute("/api/public/photo")({
             .select("profile_id").eq("image_url", raw).limit(1).maybeSingle();
           return !gearError && !!item?.profile_id && (await eligibleOwner("id", item.profile_id));
         };
-        const thumbs = supabaseAdmin.storage.from(THUMB_BUCKET);
-        const key = thumbKey(path, w);
-        const [allowed, kept] = await Promise.all([
-          isAllowed(),
-          thumbs.download(key).then((r) => r.data ?? null, () => null),
-        ]);
-        if (!allowed) return new Response("Photo unavailable", { status: 404, headers: { "Cache-Control": "no-store" } });
-        if (kept) {
-          return new Response(kept, {
-            status: 200,
-            headers: { "Content-Type": kept.type || "image/webp", "Cache-Control": DEVICE_CACHE, "Content-Length": String(kept.size) },
-          });
-        }
-        const { data } = await supabaseAdmin.storage
-          .from("padel-photos")
-          .createSignedUrl(path, 60 * 10, { transform: { width: w, height: Math.round((w * 4) / 3), resize: "cover", quality: 72 } });
-        const resized = data?.signedUrl ? await fetch(data.signedUrl, { headers: { Accept: "image/webp,image/*" } }) : null;
-        if (resized?.ok) {
-          const type = resized.headers.get("content-type") ?? "image/jpeg";
-          const bytes = await resized.arrayBuffer();
-          // Keep this size for the next visitor; a failed save just means the
-          // next request resizes again.
-          await thumbs.upload(key, bytes, { contentType: type, upsert: true, cacheControl: "604800" }).catch(() => null);
-          return new Response(bytes, { status: 200, headers: { "Content-Type": type, "Cache-Control": DEVICE_CACHE } });
-        }
+        const key = await photoCacheKey(new URL(request.url).origin, raw, w);
+        const thumbnail = await checkedThumbnail(isAllowed, () => loadThumbnail(path, w).catch(() => null), key, photoEdgeCache(), request, q.has("retry"));
+        if (thumbnail) return thumbnail;
         // If resizing is unavailable, serve the original through a fresh
         // server-signed link, never by replaying the caller's saved link.
         const { data: plain } = await supabaseAdmin.storage.from("padel-photos").createSignedUrl(path, 60 * 10);

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { tidyHeadline } from "@/lib/clean-headline";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -110,6 +111,10 @@ export const upsertMyProfile = createServerFn({ method: "POST" })
         const { removeWithdrawnPhoto } = await import("./photo-cleanup.server");
         await removeWithdrawnPhoto(previous.photo_url, context.userId);
       }
+      if (data.photo_url && previous.photo_url !== data.photo_url) {
+        const { schedulePhotoThumbnails } = await import("./photo-delivery.server");
+        schedulePhotoThumbnails(getRequest(), data.photo_url, context.userId);
+      }
       return updated as Profile;
     }
     const { data: inserted, error } = await context.supabase
@@ -120,6 +125,10 @@ export const upsertMyProfile = createServerFn({ method: "POST" })
       .select("*")
       .single();
     if (error) throw new Error(error.message);
+    if (data.photo_url) {
+      const { schedulePhotoThumbnails } = await import("./photo-delivery.server");
+      schedulePhotoThumbnails(getRequest(), data.photo_url, context.userId);
+    }
     return inserted as Profile;
   });
 
@@ -233,6 +242,8 @@ export const updateMyPhoto = createServerFn({ method: "POST" })
       const { removeWithdrawnPhoto } = await import("./photo-cleanup.server");
       await removeWithdrawnPhoto(previous.photo_url, context.userId);
     }
+    const { schedulePhotoThumbnails } = await import("./photo-delivery.server");
+    schedulePhotoThumbnails(getRequest(), data.photo_url, context.userId);
     return { ok: true };
   });
 

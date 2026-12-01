@@ -1,12 +1,13 @@
 # iPhone sign-in and notifications
 
 ## Photo speed (1 December 2026)
-- [ ] Compress signup photos before uploading.
-- [ ] Index saved photo addresses and verify the index.
-- [ ] Prepare thumbnails after photo saves without delaying the response.
-- [ ] Cache thumbnail bytes at the edge only behind a fresh eligibility check.
-- [ ] Request Mini compute upgrade with billing and downtime approval.
-- [ ] Run focused tests and signed-in photo delivery checks.
+- [x] Compress signup photos before uploading; real browser conversion verified.
+- [x] Index saved photo addresses; index confirmed in the database.
+- [x] Prepare all three thumbnails after photo saves without delaying the response; temporary player's current sizes confirmed in storage.
+- [x] Implement internal edge byte caching behind a fresh eligibility check, with private browser responses and retry bypass.
+- [x] Upgrade to Mini; database healthy after the restart, memory at 46% and connections low.
+- [x] Verify profile and onboarding uploads, visible photo read-back, real grid thumbnails, and withdrawn-photo denial; remove temporary player and files.
+- [ ] Verify edge-cache hits on the published app (requires publication; local preview has no Cloudflare edge cache).
 
 ## Pozo editing (1 December 2026)
 - [x] Add organiser editing with saved event values; retain poster, sign-ups and invitations.

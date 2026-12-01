@@ -400,6 +400,13 @@
       "when": 1796127788521,
       "tag": "0056_player_run_competition_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796133153199,
+      "tag": "0057_host_exempt_from_gender_rule",
+      "breakpoints": true
     }
   ]
 }

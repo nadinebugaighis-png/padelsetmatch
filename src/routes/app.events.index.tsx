@@ -406,7 +406,7 @@ function EventsPage() {
           <div role="tablist" aria-label={tr("Matches", "Partidos", "Matchs")} className="flex min-w-0 flex-1 gap-2 sm:flex-none sm:gap-7">
             {(["find", "mine"] as const).map((value) => (
               <Button key={value} role="tab" aria-selected={mode === value} variant="ghost" onClick={() => setMode(value)}
-                className={`h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] font-normal shadow-none border-b-[1.5px] -mb-px hover:bg-transparent ${mode === value ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>
+                className={`h-12 sm:h-10 min-w-0 flex-1 sm:flex-none whitespace-normal leading-tight rounded-none px-0 text-[13px] sm:text-[15px] shadow-none border-b-[1.5px] -mb-px hover:bg-transparent ${mode === value ? "font-semibold border-primary text-primary" : "font-normal border-transparent text-muted-foreground"}`}>
                 {value === "find" ? tr("Find a match", "Buscar partido", "Trouver un match") : tr("My matches", "Mis partidos", "Mes matchs")}
                 {value === "mine" && mineCount > 0 && <span className="text-muted-foreground">{mineCount}</span>}
               </Button>
@@ -419,7 +419,7 @@ function EventsPage() {
               </span>
             </Button>
           </div>
-          <div className="shrink-0 flex items-center gap-1">
+          <div className="shrink-0 flex items-center gap-1 -translate-y-1">
             <button
               type="button"
               aria-label={tr("Start match", "Crear partido", "Créer un match")}

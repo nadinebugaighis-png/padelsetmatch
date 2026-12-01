@@ -414,6 +414,13 @@
       "when": 1796139033253,
       "tag": "0058_index_saved_profile_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796141984414,
+      "tag": "0059_fix_competition_whatsapp_link_validation",
+      "breakpoints": true
     }
   ]
 }

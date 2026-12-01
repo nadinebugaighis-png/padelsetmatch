@@ -378,8 +378,9 @@ function Onboarding() {
 
   const save = useMutation({
     mutationFn: async (opts?: { destination?: "grid" | "profile" }) => {
+      const coachSignup = newCoach && !profileQ.data;
       await persistProfile();
-      return opts?.destination ?? "grid";
+      return coachSignup ? "profile" : opts?.destination ?? "grid";
     },
     onSuccess: (dest) => {
       qc.invalidateQueries();

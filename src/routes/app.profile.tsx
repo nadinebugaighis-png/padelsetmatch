@@ -636,13 +636,15 @@ function CoachBar() {
   const fetchMine = useServerFn(getMyCoachSlots);
   const { data } = useQuery({ queryKey: ["my-coach-slots"], queryFn: () => fetchMine() });
   const requests = (data?.slots ?? []).filter((s) => s.status === "requested").length;
+  const needsSetup = !!data && data.slots.length === 0;
   return (
     <LinkRow
       to="/app/coach"
       title={tr("Coaching", "Entrenador", "Coaching")}
-      dot={requests > 0}
+      dot={requests > 0 || needsSetup}
       meta={requests > 0
         ? tr(`${requests} to answer`, `${requests} por responder`, `${requests} à répondre`)
+        : needsSetup ? tr("Set your times & rates", "Configura horas y tarifas", "Définir horaires et tarifs")
         : tr("Requests and times", "Solicitudes y horas", "Demandes et horaires")}
     />
   );

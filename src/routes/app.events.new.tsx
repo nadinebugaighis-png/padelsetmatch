@@ -40,7 +40,8 @@ function NewEvent() {
   const navigate = useNavigate();
   const tr = useTr();
   const { invite, name, where, day, slot, venue } = Route.useSearch();
-  const startClub = where === "playtomic" ? null : clubVenueFor(venue);
+  // Keep the club box blank: a pre-filled club made players think they were locked to it.
+  const startClub = null as ReturnType<typeof clubVenueFor>;
   const create = useServerFn(createMatchEvent);
   const invitePlayer = useServerFn(inviteToMatchEvent);
   const [saving, setSaving] = useState(false);

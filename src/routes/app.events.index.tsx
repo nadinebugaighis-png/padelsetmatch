@@ -247,6 +247,8 @@ function EventsPage() {
     return all
       .filter((e) => e.time_tbd || new Date(e.starts_at).getTime() + (e.duration_minutes ?? 90) * 60000 > nowMs)
       .filter((e) => selectedDays.has(dayKey(new Date(e.starts_at))))
+      // Hide empty ready-made "pick the time" games: players found them confusing on small phones.
+      .filter((e) => !(e.time_tbd && (e.participants ?? []).filter(Boolean).length === 0))
       .filter((e) => chosen.length === 0 || chosen.some((a) => eventInArea(e, a)))
       .filter((e) => passesFilters(e, filters, myLevel))
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at));

@@ -442,6 +442,13 @@
       "when": 1796144104886,
       "tag": "0062_close_competition_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796211914561,
+      "tag": "0063_remove_one_message_limit",
+      "breakpoints": true
     }
   ]
 }

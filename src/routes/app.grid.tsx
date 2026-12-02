@@ -288,7 +288,7 @@ function Discover() {
       qc.invalidateQueries({ queryKey: ["my-matches"] });
       setIntroOpen(false);
       setIntroText("");
-      toast.success(tr("Message sent · they'll see it once", "Mensaje enviado · lo verán una vez", "Message envoyé · ils le verront une fois"), { duration: 2400 });
+      toast.success(tr("Message sent", "Mensaje enviado", "Message envoyé"), { duration: 2400 });
       if (res?.matchId) setTimeout(() => navigate({ to: "/app/matches" }), 400);
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : tr("Couldn't send", "No se pudo enviar", "Envoi impossible")),
@@ -1027,13 +1027,6 @@ function Discover() {
           <DialogTitle className="text-serif text-3xl text-[var(--ink)]">
             {preview ? tr(`Send ${preview.first_name} a message`, `Enviar mensaje a ${preview.first_name}`, `Envoyer un message à ${preview.first_name}`) : ""}
           </DialogTitle>
-          <p className="text-[13px] text-[var(--ink)]/80 -mt-1">
-            {tr(
-              "One message only. They'll see it once and can accept to open the chat, or ignore it.",
-              "Un solo mensaje. Lo verán una vez y pueden aceptar para abrir el chat, o ignorarlo.",
-              "Un seul message. Ils le verront une fois et pourront accepter pour ouvrir la discussion, ou l'ignorer.",
-            )}
-          </p>
           <textarea
             value={introText}
             onChange={(e) => setIntroText(e.target.value.slice(0, 300))}

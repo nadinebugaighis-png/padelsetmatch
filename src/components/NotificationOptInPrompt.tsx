@@ -79,7 +79,13 @@ export function NotificationOptInPrompt({ profileId }: { profileId: string }) {
             await registerGrantedDevice();
             return;
           }
-          if (permission === "prompt" || permission === "prompt-with-rationale") offerPrompt(true);
+          // In the iPhone app, ask the phone straight away (once per account on this device):
+          // notifications start on and players can switch them off in Settings or on the Me page.
+          if (permission === "prompt" || permission === "prompt-with-rationale") {
+            if (hasNotificationPromptBeenSeen(localStorage, profileId)) return;
+            markNotificationPromptSeen(localStorage, profileId);
+            promptTimer = setTimeout(() => { if (!cancelled) void registerGrantedDevice(); }, 1500);
+          }
           return;
         }
       } catch {

@@ -17,7 +17,6 @@ export function useSaveAnswer() {
       submit({ data: { question: v.q.q.en, category: v.q.category, answer: v.answer, slot: v.slot } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["qa-answers"] });
-      qc.invalidateQueries({ queryKey: ["ai-compat"] });
       qc.invalidateQueries({ queryKey: ["discover"] });
       qc.invalidateQueries({ queryKey: ["daily-answer-date"] });
     },

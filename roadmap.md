@@ -1,5 +1,9 @@
 # iPhone sign-in and notifications
 
+## On-demand compatibility reads (6 December 2026)
+- [x] Remove Discover pre-generation and answer-driven read refreshes; preserve reads requested when opening a player.
+- [x] Ten focused checks pass; signed-in Discover requests zero reads on load and one after tapping Nela, whose saved read displays with no page errors. Preview build passes.
+
 ## Close pozo sign-ups (1 December 2026)
 - [x] Let the organiser or an admin close and reopen sign-ups in one tap.
 - [x] Block new sign-ups and invitations in the database while preserving existing players, details and chat.

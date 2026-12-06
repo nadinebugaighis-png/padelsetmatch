@@ -28,6 +28,7 @@ import { useCommunityView } from "@/lib/community-view";
 import { communityLabel, communityOf, communityShareUrl, isVisitingOther } from "@/lib/communities";
 import { nativeShare } from "@/lib/native";
 import { CommunityHeading } from "@/components/CommunityHeading";
+import { aiCompatibilityQuery } from "@/lib/ai-compatibility-query";
 
 
 export const Route = createFileRoute("/app/grid")({
@@ -182,48 +183,15 @@ function Discover() {
 
   const compatFn = useServerFn(getAiCompatibility);
   const needsUnlock = !!qaQ.data && qaQ.data.length < UNLOCK_MIN_ANSWERS;
-  const compatQ = useQuery({
-    queryKey: ["ai-compat", preview?.id, lang],
-    queryFn: () => compatFn({ data: { otherProfileId: preview!.id, lang } }),
-    // The player card no longer shows the AI read (padel facts only), so it is not fetched here.
-    enabled: SHOW_AI_READ && !!preview?.id && preview?.id !== feedQ.data?.me?.id && !!qaQ.data && !needsUnlock,
-    staleTime: 1000 * 60 * 60,
-    retry: false,
-  });
-  // Warm the court reads for the top players in the background, two at a time,
-  // so tapping a card shows the read instantly instead of waiting on the AI.
-  const warmIds = (feedQ.data?.candidates ?? []).slice(0, 12).map((c) => c.id).join(",");
-  useEffect(() => {
-    if (!SHOW_AI_READ || !warmIds || !qaQ.data || needsUnlock) return;
-    let cancelled = false;
-    const ids = warmIds.split(",");
-    const run = async () => {
-      for (let i = 0; i < ids.length && !cancelled; i += 3) {
-        await Promise.allSettled(ids.slice(i, i + 3).map((id) =>
-          qc.prefetchQuery({
-            queryKey: ["ai-compat", id, lang],
-            queryFn: () => compatFn({ data: { otherProfileId: id, lang } }),
-            staleTime: 1000 * 60 * 60,
-          })));
-      }
-    };
-    const t = setTimeout(run, 1200);
-    return () => { cancelled = true; clearTimeout(t); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [warmIds, lang, !!qaQ.data, needsUnlock]);
-  // Saved read shows instantly; if answers changed since, refresh quietly and swap in.
-  const compatStale = !!(compatQ.data as { stale?: boolean } | undefined)?.stale;
-  useQuery({
-    queryKey: ["ai-compat-refresh", preview?.id, lang],
-    queryFn: async () => {
-      const fresh = await compatFn({ data: { otherProfileId: preview!.id, lang, refresh: true } });
-      qc.setQueryData(["ai-compat", preview?.id, lang], fresh);
-      return true;
-    },
-    enabled: !!preview?.id && compatStale,
-    staleTime: 1000 * 60 * 60,
-    retry: false,
-  });
+  const compatQ = useQuery(aiCompatibilityQuery({
+    playerId: preview?.id,
+    viewerId: feedQ.data?.me?.id,
+    lang,
+    showRead: SHOW_AI_READ,
+    hasAnswers: !!qaQ.data,
+    needsUnlock,
+    read: (otherProfileId) => compatFn({ data: { otherProfileId, lang } }),
+  }));
   const cardsFn = useServerFn(getPersonalityCards);
   const cardsQ = useQuery({
     queryKey: ["personality-cards-v2", preview?.id],

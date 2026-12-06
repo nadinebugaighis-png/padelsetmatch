@@ -1243,8 +1243,7 @@ export const submitQaAnswer = createServerFn({ method: "POST" })
       _slot: data.slot ?? null,
     } as never);
     if (error) throw new Error(error.message);
-    // Any cached AI compatibility involving me is stale, clear it.
-    await context.supabase.rpc("clear_my_compat_scores" as never, {} as never);
+    // Answers update the feed, but saved AI reads stay reusable.
     return { ok: true };
   });
 
@@ -1293,7 +1292,7 @@ export const getAdminStats = createServerFn({ method: "GET" })
 // Cached in compatibility_scores to keep it cheap and stable.
 export const getAiCompatibility = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ otherProfileId: z.string().uuid(), lang: z.enum(["en", "es", "fr"]).optional().default("en"), refresh: z.boolean().optional().default(false) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ otherProfileId: z.string().uuid(), lang: z.enum(["en", "es", "fr"]).optional().default("en") }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: meRow } = await context.supabase
       .from("profiles" as never).select("*").eq("user_id", context.userId).maybeSingle();
@@ -1338,19 +1337,17 @@ export const getAiCompatibility = createServerFn({ method: "POST" })
     const { OFF_COURT_MIN_ANSWERS } = await import("./pair-label");
     const theirAnswersSignal = qa.filter((r) => r.profile_id === other.id).length >= OFF_COURT_MIN_ANSWERS ? OFF_COURT_MIN_ANSWERS : 0;
 
-    // Version key incorporates intents + QA volume so the cache invalidates
-    // when either person changes what they're looking for or answers more Qs.
+    // Keep generation metadata, but answering questions never expires a read.
     const myIntentsArr = ((me.intents ?? []) as string[]).slice().sort();
     const theirIntentsArr = ((other.intents ?? []) as string[]).slice().sort();
     const lang = data.lang ?? "en";
     const versionPrefix = `v16-${lang}-`;
     const versionKey = `${versionPrefix}${myIntentsArr.join(",") || "-"}|${theirIntentsArr.join(",") || "-"}|${myQaCount}x${theirQaCount}${verified ? "v" : ""}`;
 
-    // Stale-while-revalidate: any same-version, same-language read is shown
-    // instantly; the client asks for a background refresh when it is stale.
+    // Reuse a current-model, same-language read regardless of answer counts.
     const cachedVersion = (cached as { model_version?: string } | null)?.model_version ?? "";
-    if (cached && (cachedVersion === versionKey || (!data.refresh && cachedVersion.startsWith(versionPrefix)))) {
-      return { ...(cached as object), their_answers: theirAnswersSignal, stale: cachedVersion !== versionKey } as unknown as { stale: boolean; their_answers: number; score: number; blurb: string; reasons: string[]; friction: string | null; sub_scores: { padel?: number; personality?: number; friend?: number; relationship?: number; headline?: string; highlights?: string[]; padel_analysis?: string; personality_analysis?: string } | null; model_version: string; created_at: string };
+    if (cached && cachedVersion.startsWith(versionPrefix)) {
+      return { ...(cached as object), their_answers: theirAnswersSignal, stale: false } as unknown as { stale: boolean; their_answers: number; score: number; blurb: string; reasons: string[]; friction: string | null; sub_scores: { padel?: number; personality?: number; friend?: number; relationship?: number; headline?: string; highlights?: string[]; padel_analysis?: string; personality_analysis?: string } | null; model_version: string; created_at: string };
     }
 
     const summarizeProfile = (p: Profile, tag: string) => `${tag}: ${p.first_name}, ${p.age}, ${p.gender}${p.gender_custom ? ` (${p.gender_custom})` : ""}

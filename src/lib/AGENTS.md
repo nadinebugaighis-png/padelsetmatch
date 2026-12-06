@@ -18,3 +18,4 @@
 - auth-storage-guard.ts runs inline in <head> before the auth client: it backs up the auth key and restores the newer copy, because the iOS shell re-injects its launch-time Keychain session on reload and a reused refresh token revokes the login.
 
 - Direct messages have no intro limit or Accept/Ignore gate: send_intro_message opens an accepted thread at once and only blocks stop messaging, because the one-message rule confused players.
+- Compatibility reads use aiCompatibilityQuery only for an open player detail, never feed warming or answer-triggered refresh; submitQaAnswer preserves cached reads and getAiCompatibility reuses current-model/language reads regardless of answer counts, to avoid unsolicited AI costs.

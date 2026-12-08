@@ -1,5 +1,9 @@
 # iPhone sign-in and notifications
 
+## Calm signup (8 December 2026)
+- [x] Simplify signup and sign-in controls, preserving existing account and redirect flows.
+- [x] Desktop and phone checks pass: mode switching, password visibility, one-password submission (mocked, no real account created) and Spanish labels. Apple/Google completion and physical iPhone remain untested.
+
 ## On-demand compatibility reads (6 December 2026)
 - [x] Remove Discover pre-generation and answer-driven read refreshes; preserve reads requested when opening a player.
 - [x] Ten focused checks pass; signed-in Discover requests zero reads on load and one after tapping Nela, whose saved read displays with no page errors. Preview build passes.

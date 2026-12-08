@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { safeInternalPath } from "@/lib/safe-redirect";
 import { useEffect, useState } from "react";
-import { Check, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,6 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useT, useTr, LangSwitch } from "@/lib/i18n";
 import { BrandMark } from "@/components/BrandMark";
-import { AppStoreBadge } from "@/components/AppStoreBadge";
-import { GooglePlayBadge } from "@/components/GooglePlayBadge";
 import { isNative, nativeAppleSignIn } from "@/lib/native";
 import { exchangeNativeAppleToken } from "@/lib/apple-native.functions";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -34,37 +32,10 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
   const [mode, setMode] = useState<"signin" | "signup">(modeParam ?? "signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [agreed, setAgreed] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const hydrated = useHydrated();
-
-  // App Store guideline 1.2: users must explicitly accept the EULA / terms
-  // (zero tolerance for objectionable content or abusive users) when they
-  // create an account. Returning users accepted it at signup already.
-  const requireAgreement = () => {
-    if (mode === "signin" || agreed) return true;
-
-    toast.warning(
-      tr(
-        "Please accept the Terms to continue.",
-        "Acepta los Términos para continuar.",
-        "Veuillez accepter les Conditions pour continuer.",
-      ),
-      {
-        description: tr(
-          "There is zero tolerance for objectionable content or abusive users.",
-          "Hay tolerancia cero con el contenido objetable y los usuarios abusivos.",
-          "Aucune tolérance pour les contenus répréhensibles ou les utilisateurs abusifs.",
-        ),
-      },
-    );
-    return false;
-  };
-
-
 
   const afterAuthTarget = (): { to: string; search?: Record<string, string> } => {
     if (join) return { to: "/app/join-setup", search: i ? { join, i } : { join } };
@@ -112,25 +83,6 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!requireAgreement()) return;
-    if (mode === "signup" && password !== confirmPassword) {
-      toast.warning(
-        tr(
-          "Passwords don't match.",
-          "Las contraseñas no coinciden.",
-          "Les mots de passe ne correspondent pas.",
-        ),
-        {
-          description: tr(
-            "Please retype the same password in both fields.",
-            "Vuelve a escribir la misma contraseña en ambos campos.",
-            "Retape le même mot de passe dans les deux champs.",
-          ),
-          duration: 6000,
-        },
-      );
-      return;
-    }
     const cleanEmail = normalizeEmail(email);
     if (cleanEmail !== email) setEmail(cleanEmail);
     setLoading(true);
@@ -360,7 +312,6 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
   };
 
   const google = async () => {
-    if (!requireAgreement()) return;
     setLoading(true);
     try {
       const result = await withAuthTimeout(lovable.auth.signInWithOAuth("google", { redirect_uri: oauthRedirectUri() }));
@@ -378,7 +329,6 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
   // the app. If the native plugin is unavailable for any reason we fall back to
   // the standard OAuth flow so the button always does something.
   const appleNative = async () => {
-    if (!requireAgreement()) return;
     setLoading(true);
     try {
       const res = await nativeAppleSignIn();
@@ -457,86 +407,15 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
     <main className="programme-page min-h-[100dvh] flex flex-col items-center px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:justify-center sm:px-4 sm:py-12">
       <div className="w-full max-w-[400px] sm:programme-card sm:max-w-md sm:p-10">
 
-        <div className="relative flex items-center justify-center pt-3">
+        <div className="flex items-center justify-center pt-3">
           <BrandMark size="md" />
-          <div className="absolute right-0 top-1/2 -translate-y-1/2">
-            <LangSwitch />
-          </div>
         </div>
 
-        <h1 className="text-serif mt-12 text-center text-[28px] font-normal leading-[1.05] text-[var(--ink)]">
+        <h1 className="text-serif mt-8 text-center text-[28px] font-normal leading-[1.05] text-[var(--ink)]">
           {mode === "signup"
             ? tr("Join the club", "Únete al club", "Rejoins le club")
             : tr("Welcome back", "Bienvenido de nuevo", "Bon retour")}
         </h1>
-
-        <div
-          role="tablist"
-          aria-label={tr("Authentication mode", "Modo de autenticación", "Mode d'authentification")}
-          className="mt-8 flex justify-center gap-8 border-b border-[var(--ink)]/14"
-        >
-          {(["signup", "signin"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={mode === m}
-              onClick={() => { setMode(m); setConfirmPassword(""); setAgreed(false); }}
-              className={`-mb-px pb-3 text-[15px] transition border-b-[1.5px] ${mode === m ? "border-[var(--ink)] text-[var(--ink)] font-medium" : "border-transparent text-[var(--ink)]/55 hover:text-[var(--ink)]"}`}
-            >
-              {m === "signup"
-                ? tr("Create account", "Crear cuenta", "Créer un compte")
-                : tr("Sign in", "Iniciar sesión", "Se connecter")}
-            </button>
-          ))}
-        </div>
-
-        {/* EULA / terms acceptance, required to create an account
-            (App Store guideline 1.2, user-generated content). */}
-        {mode === "signup" ? (
-          <label className="mt-7 flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="peer sr-only"
-              aria-label={tr("Accept the Terms", "Aceptar los Términos", "Accepter les Conditions")}
-            />
-            <span
-              aria-hidden
-              className={`mt-[1px] grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border transition peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--ink)]/30 ${agreed ? "border-[var(--ink)] bg-[var(--ink)]" : "border-[var(--ink)]/40 bg-card"}`}
-            >
-              {agreed && <Check className="h-3 w-3 text-[var(--paper)]" strokeWidth={3} />}
-            </span>
-            <span className="text-[12.5px] leading-[1.5] text-[var(--ink)]/72">
-              {tr("I agree to the ", "Acepto los ", "J'accepte les ")}
-              <Link to="/terms" className="text-[var(--ink)] underline decoration-[var(--ink)]/30 underline-offset-[3px]">
-                {tr("Terms of Use", "Términos de uso", "Conditions d'utilisation")}
-              </Link>
-              {tr(" and ", " y la ", " et la ")}
-              <Link to="/privacy" className="text-[var(--ink)] underline decoration-[var(--ink)]/30 underline-offset-[3px]">
-                {tr("Privacy Policy", "Política de privacidad", "Politique de confidentialité")}
-              </Link>
-              {tr(
-                ". Zero tolerance for abusive content or users.",
-                ". Tolerancia cero con contenido o usuarios abusivos.",
-                ". Tolérance zéro pour les contenus ou utilisateurs abusifs.",
-              )}
-            </span>
-          </label>
-        ) : (
-          <p className="mt-7 text-[12.5px] leading-[1.5] text-[var(--ink)]/72">
-            {tr("By signing in you agree to the ", "Al iniciar sesión aceptas los ", "En vous connectant, vous acceptez les ")}
-            <Link to="/terms" className="text-[var(--ink)] underline decoration-[var(--ink)]/30 underline-offset-[3px]">
-              {tr("Terms of Use", "Términos de uso", "Conditions d'utilisation")}
-            </Link>
-            {tr(" and ", " y la ", " et la ")}
-            <Link to="/privacy" className="text-[var(--ink)] underline decoration-[var(--ink)]/30 underline-offset-[3px]">
-              {tr("Privacy Policy", "Política de privacidad", "Politique de confidentialité")}
-            </Link>
-            .
-          </p>
-        )}
 
         {/* Native iOS: Sign in with Apple uses the system sheet and never
             leaves the app (App Store guideline 4 compliant). */}
@@ -545,12 +424,11 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
             <Button
               onClick={appleNative}
               disabled={loading}
-              className={`${APPLE_BTN} mt-6`}
+              className={`${APPLE_BTN} mt-8`}
             >
               <AppleLogo />
               {t("auth.apple")}
             </Button>
-            <OrDivider label={t("auth.or")} />
           </>
         )}
 
@@ -559,7 +437,6 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
           <>
             <Button
               onClick={async () => {
-                if (!requireAgreement()) return;
                 setLoading(true);
                 let result: Awaited<ReturnType<typeof lovable.auth.signInWithOAuth>>;
                 try {
@@ -574,48 +451,40 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
                 navigate(afterAuthTarget() as never);
               }}
               disabled={loading}
-              className={`${APPLE_BTN} mt-6`}
+              className={`${APPLE_BTN} mt-8`}
             >
               <AppleLogo />
               {t("auth.apple")}
             </Button>
-            <Button onClick={google} disabled={loading} variant="outline" className={`${SOCIAL_BTN} mt-3 bg-card border-[var(--ink)]/18 text-[var(--ink)] hover:bg-card hover:border-[var(--ink)]/35`}>
-              <GoogleLogo />
-              {t("auth.google")}
-            </Button>
+          </>
+        )}
+        {hydrated && (
+          <>
+            {!isNative() && (
+              <Button onClick={google} disabled={loading} variant="outline" className={`${SOCIAL_BTN} mt-3 bg-[#FFFFFF] border-[#747775] text-[#1F1F1F] hover:bg-[#F2F2F2] hover:text-[#1F1F1F]`}>
+                <GoogleLogo />
+                {t("auth.google")}
+              </Button>
+            )}
             <OrDivider label={t("auth.or")} />
           </>
         )}
 
         <form onSubmit={submit} className="space-y-1">
-          <Input type="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" placeholder={t("auth.email")} value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmail((v) => normalizeEmail(v))} className={LINE_INPUT} />
+          <Input type="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" aria-label={t("auth.email")} placeholder={t("auth.email")} value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmail((v) => normalizeEmail(v))} className={LINE_INPUT} />
           <div className="relative">
-            <Input type={showPassword ? "text" : "password"} required minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder={t("auth.password")} value={password} onChange={(e) => setPassword(e.target.value)} className={`${LINE_INPUT} pr-10`} />
+            <Input type={showPassword ? "text" : "password"} required minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} aria-label={t("auth.password")} placeholder={t("auth.password")} value={password} onChange={(e) => setPassword(e.target.value)} className={`${LINE_INPUT} pr-10`} />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? tr("Hide password", "Ocultar contraseña", "Masquer le mot de passe") : tr("Show password", "Mostrar contraseña", "Afficher le mot de passe")}
               className="absolute inset-y-0 right-0 flex items-center pl-3 text-[var(--ink)]/55 hover:text-[var(--ink)]"
-              tabIndex={-1}
             >
               {showPassword ? <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.5} /> : <Eye className="h-[18px] w-[18px]" strokeWidth={1.5} />}
             </button>
           </div>
           {mode === "signup" && (
-            <Input
-              type={showPassword ? "text" : "password"}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              placeholder={tr("Confirm password", "Confirma la contraseña", "Confirme le mot de passe")}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              aria-invalid={confirmPassword.length > 0 && confirmPassword !== password}
-              className={LINE_INPUT}
-            />
-          )}
-          {mode === "signup" && (
-            <p className="pt-2 text-[11.5px] text-[var(--ink)]/60">
+            <p className="pt-2 text-[11.5px] text-[var(--ink)]/72">
               {tr("At least 8 characters", "Mínimo 8 caracteres", "Au moins 8 caractères")}
             </p>
           )}
@@ -623,6 +492,19 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
             <Button type="submit" disabled={loading} className="w-full h-12 rounded-full bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink)] hover:brightness-110 text-[14.5px] font-medium tracking-[0.02em] shadow-none">{mode === "signup" ? t("auth.create") : t("auth.signin")}</Button>
           </div>
         </form>
+
+        <p className="mt-4 text-center text-[12px] leading-relaxed text-[var(--ink)]/72">
+          {tr("By continuing, you agree to our ", "Al continuar, aceptas nuestros ", "En continuant, tu acceptes nos ")}
+          <Link to="/terms" className="underline underline-offset-3 hover:text-[var(--ink)]">
+            {tr("Terms of Use", "Términos de uso", "Conditions d’utilisation")}
+          </Link>
+          {tr(" and ", " y la ", " et notre ")}
+          <Link to="/privacy" className="underline underline-offset-3 hover:text-[var(--ink)]">
+            {tr("Privacy Policy", "Política de privacidad", "Politique de confidentialité")}
+          </Link>.
+          {mode === "signup" && <span className="mt-1 block">{tr("No abusive content or behaviour.", "No se permite contenido ni comportamiento abusivo.", "Aucun contenu ni comportement abusif.")}</span>}
+        </p>
+
 
 
         {mode === "signin" && (
@@ -653,47 +535,42 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
             </button>
           </div>
         )}
+        <p className="mt-8 text-center text-[14px] text-[var(--ink)]/72">
+          {mode === "signup"
+            ? tr("Already have an account? ", "¿Ya tienes cuenta? ", "Déjà un compte ? ")
+            : tr("New to PadelSetMatch? ", "¿Nuevo en PadelSetMatch? ", "Nouveau sur PadelSetMatch ? ")}
+          <button type="button" disabled={loading} onClick={() => setMode(mode === "signup" ? "signin" : "signup")} className="font-medium text-[var(--ink)] underline underline-offset-4">
+            {mode === "signup" ? tr("Sign in", "Iniciar sesión", "Se connecter") : tr("Create account", "Crear cuenta", "Créer un compte")}
+          </button>
+        </p>
       </div>
       <AuthFooter />
     </main>
   );
 }
 
-/** Quiet footer: store badges for website visitors, then the key info pages. */
+/** Secondary information stays out of the signup actions. */
 function AuthFooter() {
   const tr = useTr();
-  const link = "hover:text-[var(--ink)] transition";
   return (
-    <footer className="mt-auto w-full max-w-[400px] pt-14 text-center sm:mt-10 sm:pt-0">
-      <div className="native-hide">
-        <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[var(--ink)]/60">
-          {tr("Get the app", "Descarga la app", "Télécharge l’app")}
-        </p>
-        <div className="mt-4 flex items-center justify-center gap-3">
-          <AppStoreBadge className="[&_img]:!h-8" />
-          <GooglePlayBadge className="[&_img]:!h-8" />
-        </div>
+    <footer className="mt-auto w-full max-w-[400px] pt-8 text-center sm:mt-8 sm:pt-0">
+      <div className="flex items-center justify-center gap-5 text-[12px] text-[var(--ink)]/72">
+        <Link to="/how-it-works" className="hover:text-[var(--ink)] transition">{tr("How it works", "Cómo funciona", "Comment ça marche")}</Link>
+        <LangSwitch />
       </div>
-      <nav className="mt-7 flex items-center justify-center gap-2.5 text-[12px] text-[var(--ink)]/72">
-        <Link to="/how-it-works" className={link}>{tr("How it works", "Cómo funciona", "Comment ça marche")}</Link>
-        <span aria-hidden>·</span>
-        <Link to="/terms" className={link}>{tr("Terms", "Términos", "Conditions")}</Link>
-        <span aria-hidden>·</span>
-        <Link to="/privacy" className={link}>{tr("Privacy", "Privacidad", "Confidentialité")}</Link>
-      </nav>
-      <p className="mt-2 text-[11px] text-[var(--ink)]/55">© PadelSetMatch</p>
+      <p className="mt-3 text-[11px] text-[var(--ink)]/72">© PadelSetMatch</p>
     </footer>
   );
 }
 
 const SOCIAL_BTN = "w-full h-12 rounded-full gap-2.5 text-[14.5px] font-medium shadow-none";
 // Apple's sign-in button rules allow only black, white or white-outlined buttons.
-const APPLE_BTN = `${SOCIAL_BTN} bg-black text-white hover:bg-black/90`;
+const APPLE_BTN = `${SOCIAL_BTN} text-[20px] bg-black text-white hover:bg-black/90`;
 const LINE_INPUT = "h-12 rounded-none border-0 border-b border-[var(--ink)]/18 bg-transparent px-0 text-[16px] text-[var(--ink)] shadow-none placeholder:text-[var(--ink)]/50 focus-visible:ring-0 focus-visible:border-[var(--ink)] md:text-[15px]";
 
 function OrDivider({ label }: { label: string }) {
   return (
-    <div className="my-7 flex items-center gap-4 text-[11px] uppercase tracking-[0.22em] text-[var(--ink)]/50">
+    <div className="my-6 flex items-center gap-4 text-[11px] uppercase tracking-[0.22em] text-[var(--ink)]/50">
       <div className="h-px flex-1 bg-[var(--ink)]/12" /> {label} <div className="h-px flex-1 bg-[var(--ink)]/12" />
     </div>
   );
@@ -710,11 +587,11 @@ function AppleLogo() {
 function GoogleLogo() {
   // Google's brand mark must keep its own four colours.
   return (
-    <svg viewBox="0 0 18 18" aria-hidden className="h-[17px] w-[17px]">
-      <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z" />
-      <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18Z" />
-      <path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33Z" />
-      <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z" />
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+      <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
+      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
     </svg>
   );
 }

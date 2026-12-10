@@ -82,12 +82,25 @@ export const adminClearProfilePhoto = createServerFn({ method: "POST" })
 export const adminSetSuspended = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ profileId: z.string().uuid(), suspend: z.boolean() }).parse(d),
+    z.union([
+      z.object({ profileId: z.string().uuid(), suspend: z.boolean() }),
+      z.object({ userId: z.string().uuid(), suspend: z.boolean() }),
+    ]).parse(d),
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    let profileId: string;
+    if ("profileId" in data) {
+      profileId = data.profileId;
+    } else {
+      const { data: profile, error } = await context.supabase.from("profiles")
+        .select("id").eq("user_id", data.userId).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!profile) throw new Error("This account has no player profile to manage.");
+      profileId = profile.id;
+    }
     const { error } = await (context.supabase as any).rpc("admin_set_suspended", {
-      _profile_id: data.profileId,
+      _profile_id: profileId,
       _suspend: data.suspend,
     });
     if (error) throw new Error(error.message);

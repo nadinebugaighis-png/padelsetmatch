@@ -44,7 +44,7 @@ function AdminPage() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
   const suspendM = useMutation({
-    mutationFn: (vars: { profileId: string; suspend: boolean }) => setSuspended({ data: vars }),
+    mutationFn: (vars: { profileId: string; suspend: boolean } | { userId: string; suspend: boolean }) => setSuspended({ data: vars }),
     onSuccess: (_, v) => { toast.success(v.suspend ? "User suspended" : "User reinstated"); invalidate(); },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
@@ -264,12 +264,12 @@ function AdminPage() {
             </Card>
           )}
 
-          <Card title={`Active members (${completed.length})`}>
+          <Card title={`Members (${completed.length})`}>
             <div className="space-y-1.5">
               {completed.length === 0 && <p className="text-sm text-[var(--ink)]/82">No members yet.</p>}
               {completed.map((u) => (
                 <div key={u.user_id} className="rounded-lg bg-[var(--ink)]/5 border border-[var(--ink)]/16 px-3 py-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm">
                         <span className="font-semibold">{u.first_name}</span>
@@ -279,9 +279,22 @@ function AdminPage() {
                       </div>
                       <div className="text-xs text-[var(--ink)]/76 truncate">{u.email}</div>
                     </div>
-                    {u.suspended && (
-                      <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-300 shrink-0">suspended</span>
-                    )}
+                    <div className="flex flex-col items-end gap-1">
+                      {u.suspended && (
+                        <span className="text-[9px] uppercase tracking-widest text-destructive font-semibold">suspended</span>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={`${u.suspended ? "Reinstate" : "Suspend"} ${u.first_name ?? u.email ?? "member"}`}
+                        disabled={suspendM.isPending}
+                        onClick={() => {
+                          if (u.suspended || confirm(`Suspend ${u.first_name ?? u.email ?? "this member"}? They will be hidden from the player directory.`)) {
+                            suspendM.mutate({ userId: u.user_id, suspend: !u.suspended });
+                          }
+                        }}
+                        className="min-h-9 px-3 rounded-full border border-[var(--ink)]/22 text-xs font-semibold text-[var(--ink)] bg-background disabled:opacity-50"
+                      >{u.suspended ? "Reinstate" : "Suspend"}</button>
+                    </div>
                   </div>
                 </div>
               ))}

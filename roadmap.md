@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Member reinstatement (10 December 2026)
+- [x] Restore Cristina's existing profile without changing other players.
+- [x] Add direct Reinstate/Suspend controls in Members, retaining protected admin actions and confirmation for suspension.
+- [x] Five focused tests pass for profile-ID resolution, both suspension states and administrator-only access; signed-in desktop/phone checks confirm Cristina active, cancelled suspension and a suspended member's Reinstate button. No other real member status changed during checks.
+
 ## Calm signup (8 December 2026)
 - [x] Simplify signup and sign-in controls, preserving existing account and redirect flows.
 - [x] Desktop and phone checks pass: mode switching, password visibility, one-password submission (mocked, no real account created) and Spanish labels. Apple/Google completion and physical iPhone remain untested.

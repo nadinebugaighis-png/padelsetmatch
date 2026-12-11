@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Community comment identity
+- [x] Resolve post and comment authors together under existing player privacy rules.
+- [x] Show saved commenter name, photo and city in feed previews and the full list.
+- [x] Five regression tests pass; Max’s real name, Berlin and loaded photo verified on desktop and phone-sized community feed. Full-list data covered by tests.
+
 ## Suspended member reinstatement QA
 - [x] Confirm current profile policies hide suspended players from the member-action lookup.
 - [x] Use a verified-admin-only lookup without broadening player access; cover suspended-profile regression and denied callers.

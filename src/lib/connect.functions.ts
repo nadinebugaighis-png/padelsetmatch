@@ -1,6 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { decodeLocation } from "./types";
+
+type ConnectAuthor = { first_name: string | null; photo_url: string | null; city: string | null };
+type AuthorRow = { id: string; first_name: string | null; photo_url: string | null; zone: string | null; locations: string[] | null };
+
+function commentAuthor(row: AuthorRow): ConnectAuthor {
+  const city = (row.locations ?? []).map((location) => decodeLocation(location).city).find(Boolean) || row.zone?.trim() || null;
+  return { first_name: row.first_name, photo_url: row.photo_url, city };
+}
 
 const CATEGORIES = ["traveling", "selling", "looking_to_play", "looking_for_coach", "question", "news", "other"] as const;
 
@@ -15,7 +24,7 @@ export type ConnectPost = {
   body: string;
   created_at: string;
   expires_at: string | null;
-  author: { first_name: string | null; photo_url: string | null } | null;
+  author: ConnectAuthor | null;
   comment_count: number;
   latest_comments: ConnectComment[];
 };
@@ -26,7 +35,7 @@ export type ConnectComment = {
   author_profile_id: string | null;
   body: string;
   created_at: string;
-  author: { first_name: string | null; photo_url: string | null } | null;
+  author: ConnectAuthor | null;
 };
 
 async function myProfileId(supabase: any, userId: string): Promise<string> {
@@ -52,24 +61,26 @@ export const listConnectPosts = createServerFn({ method: "GET" })
     const { data: rows, error } = await q;
     if (error) throw error;
     const posts = (rows ?? []) as unknown as Array<Omit<ConnectPost, "author" | "comment_count" | "latest_comments">>;
-    const authorIds = Array.from(new Set(posts.map((p) => p.author_profile_id).filter(Boolean))) as string[];
     const postIds = posts.map((p) => p.id);
-
-    const [{ data: authors }, { data: comments }] = await Promise.all([
-      authorIds.length
-        ? context.supabase.from("profiles").select("id, first_name, photo_url").in("id", authorIds)
-        : Promise.resolve({ data: [] as any[] }),
-      postIds.length
-        ? context.supabase
+    const { data: comments, error: commentsError } = postIds.length
+        ? await context.supabase
             .from("connect_comments")
             .select("*")
             .in("post_id", postIds)
             .order("created_at", { ascending: false })
             .limit(300)
-        : Promise.resolve({ data: [] as any[] }),
-    ]);
+        : { data: [], error: null };
+    if (commentsError) throw commentsError;
+    const authorIds = Array.from(new Set([
+      ...posts.map((p) => p.author_profile_id),
+      ...(comments ?? []).map((c) => c.author_profile_id),
+    ].filter(Boolean))) as string[];
+    const { data: authors, error: authorsError } = authorIds.length
+      ? await context.supabase.from("profiles").select("id, first_name, photo_url, zone, locations").in("id", authorIds)
+      : { data: [], error: null };
+    if (authorsError) throw authorsError;
     const authorMap = new Map(
-      ((authors ?? []) as Array<{ id: string; first_name: string | null; photo_url: string | null }>).map((a) => [a.id, a]),
+      ((authors ?? []) as AuthorRow[]).map((a) => [a.id, commentAuthor(a)]),
     );
     const countMap = new Map<string, number>();
     const latestMap = new Map<string, ConnectComment[]>();
@@ -80,7 +91,7 @@ export const listConnectPosts = createServerFn({ method: "GET" })
       if (list.length < 2) {
         latestMap.set(c.post_id, [
           ...list,
-          { ...c, author: commentAuthor ? { first_name: commentAuthor.first_name, photo_url: commentAuthor.photo_url } : null } as ConnectComment,
+          { ...c, author: commentAuthor } as ConnectComment,
         ]);
       }
     });
@@ -88,7 +99,7 @@ export const listConnectPosts = createServerFn({ method: "GET" })
       const author = p.author_profile_id ? authorMap.get(p.author_profile_id) ?? null : null;
       return {
         ...p,
-        author: author ? { first_name: author.first_name, photo_url: author.photo_url } : null,
+        author,
         comment_count: countMap.get(p.id) ?? 0,
         latest_comments: (latestMap.get(p.id) ?? []).reverse(),
       };
@@ -168,11 +179,12 @@ export const listConnectComments = createServerFn({ method: "GET" })
     if (error) throw error;
     const comments = (rows ?? []) as unknown as Array<Omit<ConnectComment, "author">>;
     const ids = Array.from(new Set(comments.map((c) => c.author_profile_id).filter(Boolean))) as string[];
-    const { data: authors } = ids.length
-      ? await context.supabase.from("profiles").select("id, first_name, photo_url").in("id", ids)
-      : { data: [] as any[] };
+    const { data: authors, error: authorsError } = ids.length
+      ? await context.supabase.from("profiles").select("id, first_name, photo_url, zone, locations").in("id", ids)
+      : { data: [], error: null };
+    if (authorsError) throw authorsError;
     const map = new Map(
-      ((authors ?? []) as Array<{ id: string; first_name: string | null; photo_url: string | null }>).map((a) => [a.id, a]),
+      ((authors ?? []) as AuthorRow[]).map((a) => [a.id, commentAuthor(a)]),
     );
     return comments.map<ConnectComment>((c) => ({
       ...c,

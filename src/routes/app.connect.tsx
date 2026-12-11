@@ -1,5 +1,6 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { photoSrc } from "@/lib/photo-src";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { HoldMenu } from "@/components/HoldMenu";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ import {
   updateConnectPost,
   type ConnectCategory,
   type ConnectPost,
+  type ConnectComment,
 } from "@/lib/connect.functions";
 import { getMyProfile } from "@/lib/app.functions";
 import { adminDeleteContent, getIsAdmin } from "@/lib/admin.functions";
@@ -75,6 +77,19 @@ function timeAgo(iso: string, tr: ReturnType<typeof useTr>, locale?: string) {
   const d = Math.floor(h / 24);
   if (d < 7) return `${d}d`;
   return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
+}
+
+function CommentName({ comment }: { comment: ConnectComment }) {
+  const tr = useTr();
+  return <><span className="font-semibold text-[var(--ink)]">{comment.author?.first_name ?? tr("Someone", "Alguien", "Quelqu'un")}</span>{comment.author?.city && <span className="text-[var(--ink)]/76"> · {comment.author.city}</span>}</>;
+}
+
+function CommentPhoto({ comment }: { comment: ConnectComment }) {
+  const tr = useTr();
+  const name = comment.author?.first_name ?? tr("Someone", "Alguien", "Quelqu'un");
+  return comment.author?.photo_url
+    ? <PlayerPhoto src={photoSrc(comment.author.photo_url, 240)} seed={comment.author_profile_id} alt={name} width={28} height={28} loading="lazy" className="w-7 h-7 rounded-full object-cover shrink-0" />
+    : <div className="w-7 h-7 rounded-full bg-[var(--ink)]/8 shrink-0 grid place-items-center text-serif text-[var(--ink)]/78">{name.charAt(0).toUpperCase()}</div>;
 }
 
 function ConnectPage() {
@@ -378,7 +393,9 @@ function ConnectPage() {
                         const cMine = myProfileId === c.author_profile_id;
                         const isEditing = editingComment?.id === c.id;
                         return (
-                          <div key={c.id} className="text-[13px] leading-snug">
+                          <div key={c.id} className="flex items-start gap-2 text-[13px] leading-snug">
+                            <CommentPhoto comment={c} />
+                            <div className="min-w-0 flex-1">
                             {isEditing ? (
                               <div className="space-y-1.5">
                                 <Input
@@ -410,7 +427,7 @@ function ConnectPage() {
                                   { label: tr("Delete", "Eliminar", "Supprimer"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (confirm(tr("Delete this comment?", "¿Eliminar este comentario?", "Supprimer ce commentaire ?"))) delCommentMut.mutate(c.id); } },
                                 ]}
                               >
-                                <span className="font-semibold text-[var(--ink)]">{c.author?.first_name ?? tr("Someone", "Alguien", "Quelqu'un")}</span>{" "}
+                                <div className="mb-0.5"><CommentName comment={c} /></div>
                                 <span className="text-[var(--ink)]/84 whitespace-pre-wrap break-words">{c.body}</span>
                               </HoldMenu>
                             ) : (
@@ -422,12 +439,13 @@ function ConnectPage() {
                                   copyText={c.body} copyLabel={tr("Copy", "Copiar", "Copier")} copiedLabel={tr("Copied", "Copiado", "Copié")}
                                   items={isAdmin ? [{ label: tr("Delete (admin)", "Eliminar (admin)", "Supprimer (admin)"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (confirm(tr("Remove this comment as admin?", "¿Eliminar este comentario como admin?", "Supprimer ce commentaire en tant qu'admin ?"))) adminDelMut.mutate({ kind: "comment", id: c.id }); } }] : []}
                                 >
-                                  <span className="font-semibold text-[var(--ink)]">{c.author?.first_name ?? tr("Someone", "Alguien", "Quelqu'un")}</span>{" "}
+                                  <div className="mb-0.5"><CommentName comment={c} /></div>
                                   <span className="text-[var(--ink)]/84 whitespace-pre-wrap break-words">{c.body}</span>
                                 </HoldMenu>
                                 <ReportContentButton kind="comment" contentId={c.id} authorProfileId={c.author_profile_id} size="xs" />
                               </div>
                             )}
+                            </div>
                           </div>
                         );
                       })}
@@ -637,14 +655,10 @@ function PostThread({ post, myProfileId, isAdmin, onClose }: { post: ConnectPost
               const isEditing = editingComment?.id === c.id;
               return (
                 <div key={c.id} className="flex items-start gap-2.5">
-                  {c.author?.photo_url ? (
-                    <img src={photoSrc(c.author.photo_url, 240)} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-[var(--ink)]/10 shrink-0" />
-                  )}
+                  <CommentPhoto comment={c} />
                   <div className="flex-1 min-w-0 bg-white rounded-2xl px-3 py-2 border border-[var(--ink)]/14">
-                    <div className="flex items-center gap-2 text-[11px] text-[var(--ink)]/82">
-                      <span className="font-semibold text-[var(--ink)]">{c.author?.first_name ?? tr("Someone", "Alguien", "Quelqu'un")}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink)]/82">
+                      <span><CommentName comment={c} /></span>
                       <span>·</span>
                       <span>{timeAgo(c.created_at, tr, undefined)}</span>
                       {!mine && (

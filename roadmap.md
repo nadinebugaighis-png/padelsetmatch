@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Suspended member reinstatement QA
+- [x] Confirm current profile policies hide suspended players from the member-action lookup.
+- [x] Use a verified-admin-only lookup without broadening player access; cover suspended-profile regression and denied callers.
+- [x] Temporary suspended player reinstated in Admin Members, persisted after reload and checked at phone size; focused regression tests pass. Temporary test profile removed.
+
 ## Member reinstatement (10 December 2026)
 - [x] Restore Cristina's existing profile without changing other players.
 - [x] Add direct Reinstate/Suspend controls in Members, retaining protected admin actions and confirmation for suspension.

@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { useI18n, useTr } from "@/lib/i18n";
 import { draftAfterSuccessfulSend } from "@/lib/qa-safety";
 import { HoldMenu } from "@/components/HoldMenu";
+import { MessageText } from "@/components/MessageText";
 
 
 export const Route = createFileRoute("/app/matches/$matchId")({
@@ -283,7 +284,7 @@ function ChatRoom() {
                 </div>
               )}
               <div className={`flex items-end gap-2 ${mine ? "justify-end" : "justify-start"} ${joinsPrev ? "mt-[3px]" : newDay ? "" : "mt-4"}`}>
-                <div className={`flex flex-col max-w-[78%] sm:max-w-[65%] ${mine ? "items-end" : "items-start"}`}>
+                <div className={`flex min-w-0 flex-col max-w-[78%] sm:max-w-[65%] ${mine ? "items-end" : "items-start"}`}>
                   <HoldMenu
                     disabled={isEditing}
                     copyText={m.body} copyLabel={tr("Copy", "Copiar", "Copier")} copiedLabel={tr("Copied", "Copiado", "Copié")}
@@ -292,7 +293,7 @@ function ChatRoom() {
                       { label: tr("Edit", "Editar", "Modifier"), icon: <Pencil className="w-4 h-4" />, onSelect: () => { setEditingId(m.id); setEditingText(m.body); } },
                       { label: tr("Delete", "Borrar", "Supprimer"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (window.confirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) deleteM.mutate(m.id); } },
                     ]}
-                    className={`chat-bubble ${mine ? "chat-bubble-mine" : "chat-bubble-theirs"} ${shape} px-3.5 py-2 text-base leading-snug`}
+                    className={`chat-bubble min-w-0 max-w-full [overflow-wrap:anywhere] ${mine ? "chat-bubble-mine" : "chat-bubble-theirs"} ${shape} px-3.5 py-2 text-base leading-snug`}
                   >
                     {isEditing ? (
                       <form
@@ -322,7 +323,7 @@ function ChatRoom() {
                       </form>
                     ) : (
                       <p className="whitespace-pre-wrap break-words">
-                        {m.body}
+                        <MessageText body={m.body} />
                         <span className="float-right ml-3 mt-[0.55em] translate-y-[2px] text-[11px] leading-none text-[var(--ink)]/55 tabular-nums">
                           {m.edited_at ? `${tr("Edited", "Editado", "Modifié")} · ` : ""}{time}
                         </span>

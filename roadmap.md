@@ -1,5 +1,9 @@
 # iPhone sign-in and notifications
 
+## Message links and bubble width
+- [x] Render safe web links in player, match, pozo and availability chats, keeping link taps separate from message menus.
+- [x] Five link regression tests pass; Saira's real message opens its unchanged destination on desktop click and phone tap without opening Copy/Edit, and the full link wraps inside its bubble. External navigation intercepted, no group joined. Physical iPhone handoff remains unverified.
+
 ## Community comment identity
 - [x] Resolve post and comment authors together under existing player privacy rules.
 - [x] Show saved commenter name, photo and city in feed previews and the full list.

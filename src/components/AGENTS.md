@@ -1,4 +1,5 @@
 - Own chat messages and comments open Edit/Delete only through HoldMenu (press and hold; click on desktop), never inline icon buttons, so chats stay clean.
 - HoldMenu menus also offer Copy (copyText prop) on every message and comment; admins get Delete on others' public comments and slot-chat messages there.
+- Render chat bodies through MessageText: safe web links isolate their tap events from message menus, use the existing native external opener, and wrap anywhere so long invitations stay inside bubbles.
 
 - Keep the shared AuthScreen signup and sign-in modes in one component with inline agreement and a bottom mode link, so native and web entry pages stay consistent without duplicating authentication flows.

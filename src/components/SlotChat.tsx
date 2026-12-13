@@ -9,6 +9,7 @@ import { playerLevel } from "@/lib/level-label";
 import { photoSrc } from "@/lib/photo-src";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { HoldMenu } from "@/components/HoldMenu";
+import { MessageText } from "@/components/MessageText";
 import { getIsAdmin } from "@/lib/admin.functions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { deleteSlotMessage, editSlotMessage, listSlotMessages, sendSlotMessage } from "@/lib/who-can-play.functions";
@@ -129,7 +130,7 @@ export function SlotChat({ area, date, slot, canWrite, onJoin, joining }: Props)
                 onDelete={() => { if (editingId === m.id) cancelEdit(); delMut.mutate(m.id); }}
                 labels={{ edit: tr("Edit", "Editar", "Modifier"), del: tr("Delete", "Borrar", "Supprimer"), hint: tr("Press and hold to edit or delete", "Mantén pulsado para editar o borrar", "Appui long pour modifier ou supprimer") }}
               >
-                <span className="whitespace-pre-wrap break-words">{m.body}</span>
+                <MessageText body={m.body} />
                 {meta(m)}
               </OwnBubble>
             ) : (
@@ -147,7 +148,7 @@ export function SlotChat({ area, date, slot, canWrite, onJoin, joining }: Props)
                     {m.sender.first_name ?? tr("Player", "Jugador", "Joueur")}
                     {m.sender.level ? <span className="font-normal text-[var(--ink)]/72"> · {playerLevel(m.sender.level, m.sender.level_rating, tr)}</span> : null}
                   </div>
-                  <span className="whitespace-pre-wrap break-words">{m.body}</span>
+                  <MessageText body={m.body} />
                   {meta(m)}
                 </HoldMenu>
               </div>
@@ -234,8 +235,9 @@ function OwnBubble({ children, editing, onEdit, onDelete, labels, copyText, copy
     <div className="flex justify-end">
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             aria-label={labels.hint}
             onPointerDown={(e) => {
               // Stop the menu opening on first touch; we decide below.
@@ -261,7 +263,7 @@ function OwnBubble({ children, editing, onEdit, onDelete, labels, copyText, copy
             className={`max-w-[80%] select-none [-webkit-touch-callout:none] [-webkit-user-select:none] text-left rounded-lg rounded-tr-sm bg-[var(--club-soft)] px-2.5 py-1.5 text-[14.5px] leading-snug text-[var(--ink)] shadow-[0_1px_0.5px_rgba(0,0,0,0.08)] outline-none transition-[transform,filter] duration-300 ${holding ? "scale-[0.97] brightness-95" : ""} ${open || editing ? "ring-2 ring-[var(--pitch)]/40" : ""}`}
           >
             {children}
-          </button>
+          </div>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-36 bg-white text-[var(--ink)] border-[var(--ink)]/16">
           <DropdownMenuItem onSelect={() => { navigator.clipboard?.writeText(copyText).then(() => toast.success(copyLabels.copied), () => {}); }}>

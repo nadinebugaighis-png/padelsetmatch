@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { genderRuleAllows, genderRuleLabel, matchDuration, matchEndsAt, matchShareText, playtomicJoinLink } from "@/lib/match-rules";
 import { levelRating, playerLevel } from "@/lib/level-label";
 import { isNative, nativeShare as shareNatively, openExternal, openWhatsAppShare } from "@/lib/native";
+import { MessageText } from "@/components/MessageText";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { canAddToCalendar } from "@/lib/match-calendar";
 import { Calendar, MapPin, Users, Send, ExternalLink, ArrowLeft, Share2, Pencil, Trash2, X, Check, UserPlus, Plus, Clock, MessageCircle, LogOut } from "lucide-react";
@@ -1025,7 +1026,7 @@ function EventDetail() {
                         </form>
                       ) : (
                         <div className="whitespace-pre-wrap break-words">
-                          {m.body}
+                          <MessageText body={m.body} />
                           {m.edited_at && <span className="ml-1.5 text-[10px] text-[var(--ink)]/76">{tr("(edited)", "(editado)", "(modifié)")}</span>}
                         </div>
                       )}

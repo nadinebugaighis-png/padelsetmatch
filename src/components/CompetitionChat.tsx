@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowUp, Check, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { HoldMenu } from "@/components/HoldMenu";
+import { MessageText } from "@/components/MessageText";
 import { useTr } from "@/lib/i18n";
 import { draftAfterSuccessfulSend } from "@/lib/qa-safety";
 import {
@@ -148,7 +149,7 @@ export function CompetitionChat({ competitionId, viewerId, canModerate }: {
                   </form>
                 ) : (
                   <div className="whitespace-pre-wrap break-words">
-                    {m.body}
+                    <MessageText body={m.body} />
                     <span className="ml-2 inline-flex translate-y-0.5 items-center gap-1 whitespace-nowrap text-[10px] text-[var(--ink)]/62">
                       {m.edited_at && tr("edited", "editado", "modifié")} {time(m.created_at)}
                     </span>

@@ -1,5 +1,9 @@
 # iPhone sign-in and notifications
 
+## Conversation list right-edge cropping
+- [x] Reproduce cards extending beyond a 393px phone screen and constrain grid columns, cards and long previews without changing chat actions.
+- [x] Browser checks at 320, 393, 420 and 1280px confirm every card and delete button stays within the screen, with no page errors. Physical iPhone remains untested.
+
 ## Message links and bubble width
 - [x] Render safe web links in player, match, pozo and availability chats, keeping link taps separate from message menus.
 - [x] Five link regression tests pass; Saira's real message opens its unchanged destination on desktop click and phone tap without opening Copy/Edit, and the full link wraps inside its bubble. External navigation intercepted, no group joined. Physical iPhone handoff remains unverified.

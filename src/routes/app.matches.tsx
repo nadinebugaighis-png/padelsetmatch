@@ -99,9 +99,9 @@ function Matches() {
                   </span>
                   <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--ink)] text-white text-[11px] font-bold flex items-center justify-center">{requests.length}</span>
                 </div>
-                <ul className="grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {requests.map((m) => m.other && (
-                    <li key={m.match_id} className="programme-card p-3 sm:p-4 border-l-4 border-[var(--ink)]">
+                    <li key={m.match_id} className="programme-card min-w-0 p-3 sm:p-4 border-l-4 border-[var(--ink)]">
                       <div className="flex items-center gap-3">
                         <div className="w-14 h-14 rounded-xl overflow-hidden bg-[var(--paper-2)] shrink-0">
                           {m.other.photo_url
@@ -114,7 +114,7 @@ function Matches() {
                         </div>
                       </div>
                       {m.last_message && (
-                        <blockquote className="mt-2.5 text-sm text-[var(--ink)]/90 italic border-l-2 border-[var(--ink)]/22 pl-3 line-clamp-3">
+                        <blockquote className="mt-2.5 text-sm text-[var(--ink)]/90 italic border-l-2 border-[var(--ink)]/22 pl-3 line-clamp-3 [overflow-wrap:anywhere]">
                           &ldquo;{m.last_message.body}&rdquo;
                         </blockquote>
                       )}
@@ -149,9 +149,9 @@ function Matches() {
             )}
 
             {chats.length > 0 && (
-              <ul className="mt-5 sm:mt-6 grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-5 sm:mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {chats.map((m) => m.other && (
-                  <li key={m.match_id} className="relative">
+                  <li key={m.match_id} className="relative min-w-0">
                     <Link to="/app/matches/$matchId" params={{ matchId: m.match_id }} className="flex items-center gap-3 sm:gap-4 programme-card p-3 sm:p-4 pr-11 hover:bg-[var(--ink)]/[0.03] relative h-full">
                       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[var(--paper-2)] shrink-0 relative">
                         {m.other.photo_url
@@ -163,7 +163,7 @@ function Matches() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <div className="text-serif text-2xl sm:text-3xl text-[var(--ink)]">{m.other.first_name}</div>
+                          <div className="min-w-0 text-serif text-2xl sm:text-3xl text-[var(--ink)] [overflow-wrap:anywhere]">{m.other.first_name}</div>
                           {m.pending_outgoing && (
                             <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-[var(--ink)]/8 text-[var(--ink)]/82">
                               {tr("Sent", "Enviado", "Envoyé")}
@@ -171,8 +171,8 @@ function Matches() {
                           )}
                           {m.unread > 0 && <span className="w-2 h-2 rounded-full bg-[var(--ink)] ink-ring" />}
                         </div>
-                        <div className="text-[11px] uppercase tracking-widest text-[var(--ink)]/82">{m.other.zone} · {playerLevel(m.other.level, m.other.level_rating, tr)}</div>
-                        <div className={`text-xs sm:text-sm mt-1 line-clamp-2 ${m.unread > 0 ? "text-[var(--ink)] font-medium" : "text-[var(--ink)]/80"}`}>
+                        <div className="text-[11px] uppercase tracking-widest text-[var(--ink)]/82 [overflow-wrap:anywhere]">{m.other.zone} · {playerLevel(m.other.level, m.other.level_rating, tr)}</div>
+                        <div className={`text-xs sm:text-sm mt-1 line-clamp-2 [overflow-wrap:anywhere] ${m.unread > 0 ? "text-[var(--ink)] font-medium" : "text-[var(--ink)]/80"}`}>
                           {m.last_message ? `${m.last_message.from_me ? tr("You: ", "Tú: ", "Toi : ") : ""}${m.last_message.body}` : m.other.bio}
                         </div>
                       </div>

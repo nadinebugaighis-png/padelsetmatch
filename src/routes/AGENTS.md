@@ -1,5 +1,7 @@
 # Routes
 
+- Conversation grids use zero-minimum columns and shrinkable cards with wrapping previews, so long links or player names cannot push delete controls off phone screens.
+
 - Members-list suspension controls pass the signup user ID to the existing admin action, which resolves the profile ID after checking the admin role; report controls keep using profile IDs so neither path confuses identity with player ownership.
 
 - Show other players' saved photos through photoSrc() (src/lib/photo-src.ts) at the smallest fitting width, never the raw photo_url; some originals are 15 MB+ and load slowly. Own-photo and admin moderation views may stay raw.

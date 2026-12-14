@@ -17,6 +17,9 @@ Price and availability: free. iPhone (App Store), Android (Google Play) and web.
 - [About](https://padelsetmatch.com/about): What PadelSetMatch is, who it is for, where it operates and how it differs from Playtomic.
 - [Find padel partners in Madrid](https://padelsetmatch.com/find-padel-partners-madrid): How to find players and open games in Madrid, in English.
 - [Social padel apps in Madrid](https://padelsetmatch.com/padel-apps-madrid): What Playtomic, WhatsApp groups and PadelSetMatch are each for.
+- [Sobre PadelSetMatch](https://padelsetmatch.com/sobre-padelsetmatch): The About page in Spanish.
+- [Buscar jugadores de pádel en Madrid](https://padelsetmatch.com/buscar-jugadores-padel-madrid): Finding players and open games in Madrid (Spanish).
+- [Apps de pádel en Madrid](https://padelsetmatch.com/apps-padel-madrid): The apps guide in Spanish.
 - [How it works](https://padelsetmatch.com/how-it-works): A step by step tour of the app.
 - [Open games in Madrid](https://padelsetmatch.com/play/madrid): Games with free places in Madrid today (Spanish).
 - [Pádel cerca de mí](https://padelsetmatch.com/padel-cerca-de-mi): Finding players near you in Madrid (Spanish).

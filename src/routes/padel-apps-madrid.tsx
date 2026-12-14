@@ -39,7 +39,11 @@ export const Route = createFileRoute("/padel-apps-madrid")({
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESC },
     ],
-    links: [{ rel: "canonical", href: URL }],
+    links: [
+      { rel: "canonical", href: URL },
+      { rel: "alternate", hrefLang: "en", href: URL },
+      { rel: "alternate", hrefLang: "es-ES", href: "https://padelsetmatch.com/apps-padel-madrid" },
+    ],
   }),
   component: PadelAppsMadridPage,
 });

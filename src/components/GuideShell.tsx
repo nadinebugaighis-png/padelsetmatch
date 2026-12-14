@@ -5,6 +5,37 @@ import { BrandMark } from "@/components/BrandMark";
 
 const SIGNUP = { redirect: undefined, join: undefined, mode: "signup" } as const;
 
+const COPY = {
+  en: {
+    join: "Join",
+    app: "Get the app",
+    games: "See open games in Madrid",
+    terms: "Terms",
+    privacy: "Privacy",
+    how: "How it works",
+    nav: [
+      { to: "/about", label: "About" },
+      { to: "/find-padel-partners-madrid", label: "Find players in Madrid" },
+      { to: "/padel-apps-madrid", label: "Padel apps in Madrid" },
+      { to: "/sobre-padelsetmatch", label: "Español" },
+    ],
+  },
+  es: {
+    join: "Únete",
+    app: "Descargar la app",
+    games: "Ver partidos abiertos en Madrid",
+    terms: "Términos",
+    privacy: "Privacidad",
+    how: "Cómo funciona",
+    nav: [
+      { to: "/sobre-padelsetmatch", label: "Sobre la app" },
+      { to: "/buscar-jugadores-padel-madrid", label: "Jugadores en Madrid" },
+      { to: "/apps-padel-madrid", label: "Apps de pádel en Madrid" },
+      { to: "/about", label: "English" },
+    ],
+  },
+} as const;
+
 /** Shared frame for the public English guide pages, so they read as one calm set. */
 export function GuideShell({
   eyebrow,
@@ -12,15 +43,18 @@ export function GuideShell({
   accent,
   lead,
   children,
+  lang = "en",
 }: {
+  lang?: "en" | "es";
   eyebrow: string;
   title: string;
   accent?: string;
   lead: string;
   children: ReactNode;
 }) {
+  const c = COPY[lang];
   return (
-    <main className="programme-page min-h-screen bg-[var(--paper)]" lang="en">
+    <main className="programme-page min-h-screen bg-[var(--paper)]" lang={lang}>
       <header className="px-5 sm:px-8 lg:px-16 pt-3 pb-2 flex items-center justify-between gap-3">
         <BrandMark />
         <Link
@@ -28,7 +62,7 @@ export function GuideShell({
           search={SIGNUP}
           className="inline-flex shrink-0 items-center rounded-full bg-[var(--ink)] text-[var(--paper)] text-[12px] font-semibold uppercase tracking-[0.18em] px-4 py-2.5 hover:brightness-110 transition"
         >
-          Join
+          {c.join}
         </Link>
       </header>
 
@@ -44,7 +78,7 @@ export function GuideShell({
             to="/download"
             className="group inline-flex items-center gap-3 rounded-full bg-[var(--ink)] text-[var(--paper)] font-semibold uppercase tracking-[0.18em] text-[13px] pl-6 pr-3 py-3 hover:brightness-110 transition"
           >
-            Get the app
+            {c.app}
             <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--paper)]/15 group-hover:translate-x-0.5 transition">
               <ArrowRight className="w-4 h-4" />
             </span>
@@ -53,7 +87,7 @@ export function GuideShell({
             to="/play/madrid"
             className="inline-flex items-center rounded-full border border-[var(--ink)]/20 text-[var(--ink)] font-semibold uppercase tracking-[0.16em] text-[12px] px-5 py-3 hover:bg-[var(--ink)]/5 transition"
           >
-            See open games in Madrid
+            {c.games}
           </Link>
         </div>
       </section>
@@ -64,12 +98,12 @@ export function GuideShell({
         <div className="px-5 sm:px-8 lg:px-16 py-6 flex items-center justify-between gap-x-6 gap-y-3 flex-wrap">
           <Link to="/" className="text-sm tracking-wide">padelsetmatch.com</Link>
           <nav className="flex items-center gap-x-5 gap-y-2 flex-wrap text-xs text-[var(--paper)]/75">
-            <Link to="/about" className="hover:text-[var(--paper)]">About</Link>
-            <Link to="/find-padel-partners-madrid" className="hover:text-[var(--paper)]">Find players in Madrid</Link>
-            <Link to="/padel-apps-madrid" className="hover:text-[var(--paper)]">Padel apps in Madrid</Link>
-            <Link to="/how-it-works" className="hover:text-[var(--paper)]">How it works</Link>
-            <Link to="/terms" className="hover:text-[var(--paper)]">Terms</Link>
-            <Link to="/privacy" className="hover:text-[var(--paper)]">Privacy</Link>
+            {c.nav.map((n) => (
+              <Link key={n.to} to={n.to} className="hover:text-[var(--paper)]">{n.label}</Link>
+            ))}
+            <Link to="/how-it-works" className="hover:text-[var(--paper)]">{c.how}</Link>
+            <Link to="/terms" className="hover:text-[var(--paper)]">{c.terms}</Link>
+            <Link to="/privacy" className="hover:text-[var(--paper)]">{c.privacy}</Link>
           </nav>
         </div>
       </footer>

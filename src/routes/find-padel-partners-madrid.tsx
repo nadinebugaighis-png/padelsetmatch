@@ -44,7 +44,7 @@ export const Route = createFileRoute("/find-padel-partners-madrid")({
     links: [
       { rel: "canonical", href: URL },
       { rel: "alternate", hrefLang: "en", href: URL },
-      { rel: "alternate", hrefLang: "es-ES", href: "https://padelsetmatch.com/padel-cerca-de-mi" },
+      { rel: "alternate", hrefLang: "es-ES", href: "https://padelsetmatch.com/buscar-jugadores-padel-madrid" },
     ],
   }),
   component: FindPartnersMadridPage,

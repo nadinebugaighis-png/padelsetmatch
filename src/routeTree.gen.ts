@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as AppsPadelMadridRouteImport } from './routes/apps-padel-madrid'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BuscarJugadoresPadelMadridRouteImport } from './routes/buscar-jugadores-padel-madrid'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DownloadRouteImport } from './routes/download'
@@ -25,6 +27,7 @@ import { Route as PistasDePadelGratisRouteImport } from './routes/pistas-de-pade
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SobrePadelsetmatchRouteImport } from './routes/sobre-padelsetmatch'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known.apple-app-site-association'
@@ -81,11 +84,22 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppsPadelMadridRoute = AppsPadelMadridRouteImport.update({
+  id: '/apps-padel-madrid',
+  path: '/apps-padel-madrid',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BuscarJugadoresPadelMadridRoute =
+  BuscarJugadoresPadelMadridRouteImport.update({
+    id: '/buscar-jugadores-padel-madrid',
+    path: '/buscar-jugadores-padel-madrid',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DeleteAccountRoute = DeleteAccountRouteImport.update({
   id: '/delete-account',
   path: '/delete-account',
@@ -144,6 +158,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobrePadelsetmatchRoute = SobrePadelsetmatchRouteImport.update({
+  id: '/sobre-padelsetmatch',
+  path: '/sobre-padelsetmatch',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -355,7 +374,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/app': typeof AppRouteWithChildren
+  '/apps-padel-madrid': typeof AppsPadelMadridRoute
   '/auth': typeof AuthRoute
+  '/buscar-jugadores-padel-madrid': typeof BuscarJugadoresPadelMadridRoute
   '/delete-account': typeof DeleteAccountRoute
   '/demo': typeof DemoRoute
   '/download': typeof DownloadRoute
@@ -368,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-padelsetmatch': typeof SobrePadelsetmatchRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
@@ -412,7 +434,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/apps-padel-madrid': typeof AppsPadelMadridRoute
   '/auth': typeof AuthRoute
+  '/buscar-jugadores-padel-madrid': typeof BuscarJugadoresPadelMadridRoute
   '/delete-account': typeof DeleteAccountRoute
   '/demo': typeof DemoRoute
   '/download': typeof DownloadRoute
@@ -425,6 +449,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-padelsetmatch': typeof SobrePadelsetmatchRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
@@ -471,7 +496,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/app': typeof AppRouteWithChildren
+  '/apps-padel-madrid': typeof AppsPadelMadridRoute
   '/auth': typeof AuthRoute
+  '/buscar-jugadores-padel-madrid': typeof BuscarJugadoresPadelMadridRoute
   '/delete-account': typeof DeleteAccountRoute
   '/demo': typeof DemoRoute
   '/download': typeof DownloadRoute
@@ -484,6 +511,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-padelsetmatch': typeof SobrePadelsetmatchRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
@@ -531,7 +559,9 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/app'
+    | '/apps-padel-madrid'
     | '/auth'
+    | '/buscar-jugadores-padel-madrid'
     | '/delete-account'
     | '/demo'
     | '/download'
@@ -544,6 +574,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sobre-padelsetmatch'
     | '/support'
     | '/terms'
     | '/.well-known/apple-app-site-association'
@@ -588,7 +619,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/apps-padel-madrid'
     | '/auth'
+    | '/buscar-jugadores-padel-madrid'
     | '/delete-account'
     | '/demo'
     | '/download'
@@ -601,6 +634,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sobre-padelsetmatch'
     | '/support'
     | '/terms'
     | '/.well-known/apple-app-site-association'
@@ -646,7 +680,9 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/app'
+    | '/apps-padel-madrid'
     | '/auth'
+    | '/buscar-jugadores-padel-madrid'
     | '/delete-account'
     | '/demo'
     | '/download'
@@ -659,6 +695,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/sobre-padelsetmatch'
     | '/support'
     | '/terms'
     | '/.well-known/apple-app-site-association'
@@ -705,7 +742,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AppRoute: typeof AppRouteWithChildren
+  AppsPadelMadridRoute: typeof AppsPadelMadridRoute
   AuthRoute: typeof AuthRoute
+  BuscarJugadoresPadelMadridRoute: typeof BuscarJugadoresPadelMadridRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
   DemoRoute: typeof DemoRoute
   DownloadRoute: typeof DownloadRoute
@@ -718,6 +757,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SobrePadelsetmatchRoute: typeof SobrePadelsetmatchRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
@@ -759,11 +799,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apps-padel-madrid': {
+      id: '/apps-padel-madrid'
+      path: '/apps-padel-madrid'
+      fullPath: '/apps-padel-madrid'
+      preLoaderRoute: typeof AppsPadelMadridRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buscar-jugadores-padel-madrid': {
+      id: '/buscar-jugadores-padel-madrid'
+      path: '/buscar-jugadores-padel-madrid'
+      fullPath: '/buscar-jugadores-padel-madrid'
+      preLoaderRoute: typeof BuscarJugadoresPadelMadridRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/delete-account': {
@@ -848,6 +902,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre-padelsetmatch': {
+      id: '/sobre-padelsetmatch'
+      path: '/sobre-padelsetmatch'
+      fullPath: '/sobre-padelsetmatch'
+      preLoaderRoute: typeof SobrePadelsetmatchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -1212,7 +1273,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AppRoute: AppRouteWithChildren,
+  AppsPadelMadridRoute: AppsPadelMadridRoute,
   AuthRoute: AuthRoute,
+  BuscarJugadoresPadelMadridRoute: BuscarJugadoresPadelMadridRoute,
   DeleteAccountRoute: DeleteAccountRoute,
   DemoRoute: DemoRoute,
   DownloadRoute: DownloadRoute,
@@ -1225,6 +1288,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SobrePadelsetmatchRoute: SobrePadelsetmatchRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   DotwellKnownAppleAppSiteAssociationRoute:

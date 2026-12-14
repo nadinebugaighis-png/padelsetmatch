@@ -183,5 +183,6 @@
 
 ## Search visibility and AI search (14 December 2026)
 - [x] English pages: /about, /find-padel-partners-madrid, /padel-apps-madrid, linked from How it works, listed in the sitemap and llms.txt; app description added for search engines.
+- [x] Spanish versions: /sobre-padelsetmatch, /buscar-jugadores-padel-madrid, /apps-padel-madrid, paired with the English pages.
 - [ ] Off-site mentions (reviews, Reddit replies, club and directory listings): waits on Nadine, cannot be done from the app.
 - [ ] Link Google Search Console so search results can be tracked: waits on Nadine.

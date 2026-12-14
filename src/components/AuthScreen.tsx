@@ -7,7 +7,7 @@ import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { useT, useTr, LangSwitch } from "@/lib/i18n";
+import { useT, useTr, useI18n, LangSwitch } from "@/lib/i18n";
 import { BrandMark } from "@/components/BrandMark";
 import { isNative, nativeAppleSignIn } from "@/lib/native";
 import { exchangeNativeAppleToken } from "@/lib/apple-native.functions";
@@ -552,10 +552,11 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
 /** Secondary information stays out of the signup actions. */
 function AuthFooter() {
   const tr = useTr();
+  const { lang } = useI18n();
   return (
     <footer className="mt-auto w-full max-w-[400px] pt-8 text-center sm:mt-8 sm:pt-0">
       <div className="flex items-center justify-center gap-5 text-[12px] text-[var(--ink)]/72">
-        <Link to="/how-it-works" className="hover:text-[var(--ink)] transition">{tr("How it works", "Cómo funciona", "Comment ça marche")}</Link>
+        <Link to={lang === "es" ? "/sobre-padelsetmatch" : "/about"} className="hover:text-[var(--ink)] transition">{tr("About", "Sobre la app", "À propos")}</Link>
         <LangSwitch />
       </div>
       <p className="mt-3 text-[11px] text-[var(--ink)]/72">© PadelSetMatch</p>

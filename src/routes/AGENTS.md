@@ -8,3 +8,5 @@
 - /api/public/photo keeps each resized size in the private photo-thumbs bucket (keys from src/lib/photo-thumbs.ts, owner folder first) and runs the eligibility check on every request before returning it; photo cleanup and account deletion must remove those copies too. Resizing large originals on every visit took 1-2 s per photo.
 - Play feed cards show each player's level number under their name (playerLevel/levelRating from level-label.ts, so the chosen number or a legacy band span), because players want to judge the game before opening or joining it.
 - Public guide pages (/about, /find-padel-partners-madrid, /padel-apps-madrid and their Spanish twins /sobre-padelsetmatch, /buscar-jugadores-padel-madrid, /apps-padel-madrid) share GuideShell and state only facts the app really offers; when communities, price, stores or languages change, update them together with public/llms.txt so search and AI answers stay accurate.
+
+- Keep /how-it-works as a permanent redirect to /about; public navigation links directly to the English or Spanish About page, so old bookmarks work without advertising retired content.

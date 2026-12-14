@@ -173,8 +173,8 @@ function FreeCourtsPage() {
           <p className="mt-3 text-[15px] leading-[1.6] text-[var(--ink)]/80">
             PadelSetMatch is a directory of padel players near you. See who plays your level, who is free
             this week, and who can bring a court.{" "}
-            <Link to="/how-it-works" className="text-[var(--plum)] underline underline-offset-4">
-              See how it works
+            <Link to="/about" className="text-[var(--plum)] underline underline-offset-4">
+              About PadelSetMatch
             </Link>
             .
           </p>

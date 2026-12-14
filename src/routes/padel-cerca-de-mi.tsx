@@ -234,8 +234,8 @@ function PadelCercaDeMiPage() {
           </h2>
           <p className="mt-3 text-[15px] leading-[1.6] text-[var(--ink)]/80">
             Crea tu perfil, mira los partidos abiertos y quédate con la plaza que te encaje.{" "}
-            <Link to="/how-it-works" className="text-[var(--plum)] underline underline-offset-4">
-              Ver cómo funciona
+            <Link to="/sobre-padelsetmatch" className="text-[var(--plum)] underline underline-offset-4">
+              Sobre PadelSetMatch
             </Link>
             .
           </p>

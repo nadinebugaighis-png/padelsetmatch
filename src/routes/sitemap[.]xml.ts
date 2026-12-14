@@ -29,7 +29,6 @@ export const Route = createFileRoute("/sitemap.xml")({
 
           { path: "/club/la-moraleja", changefreq: "weekly", priority: "0.9" },
           { path: "/download", changefreq: "monthly", priority: "0.8" },
-          { path: "/how-it-works", changefreq: "monthly", priority: "0.7" },
           { path: "/privacy", changefreq: "yearly", priority: "0.3" },
           { path: "/terms", changefreq: "yearly", priority: "0.3" },
         ];

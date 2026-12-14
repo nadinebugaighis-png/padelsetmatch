@@ -1,5 +1,9 @@
 # iPhone sign-in and notifications
 
+## Retire How it works
+- [x] Replace the old page with a permanent About redirect and update English/Spanish navigation and search listings.
+- [x] Verified the 301 redirect, signup About navigation, English/Spanish public pages, phone layout and removal from sitemap and AI page listings.
+
 ## Conversation list right-edge cropping
 - [x] Reproduce cards extending beyond a 393px phone screen and constrain grid columns, cards and long previews without changing chat actions.
 - [x] Browser checks at 320, 393, 420 and 1280px confirm every card and delete button stays within the screen, with no page errors. Physical iPhone remains untested.

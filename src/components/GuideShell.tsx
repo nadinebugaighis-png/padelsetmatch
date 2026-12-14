@@ -12,7 +12,6 @@ const COPY = {
     games: "See open games in Madrid",
     terms: "Terms",
     privacy: "Privacy",
-    how: "How it works",
     nav: [
       { to: "/about", label: "About" },
       { to: "/find-padel-partners-madrid", label: "Find players in Madrid" },
@@ -26,7 +25,6 @@ const COPY = {
     games: "Ver partidos abiertos en Madrid",
     terms: "Términos",
     privacy: "Privacidad",
-    how: "Cómo funciona",
     nav: [
       { to: "/sobre-padelsetmatch", label: "Sobre la app" },
       { to: "/buscar-jugadores-padel-madrid", label: "Jugadores en Madrid" },
@@ -101,7 +99,6 @@ export function GuideShell({
             {c.nav.map((n) => (
               <Link key={n.to} to={n.to} className="hover:text-[var(--paper)]">{n.label}</Link>
             ))}
-            <Link to="/how-it-works" className="hover:text-[var(--paper)]">{c.how}</Link>
             <Link to="/terms" className="hover:text-[var(--paper)]">{c.terms}</Link>
             <Link to="/privacy" className="hover:text-[var(--paper)]">{c.privacy}</Link>
           </nav>

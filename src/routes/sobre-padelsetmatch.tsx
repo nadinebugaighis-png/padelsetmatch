@@ -77,10 +77,6 @@ function SobrePage() {
 
       <GuideSection title="Qué puedes hacer">
         <GuideRows rows={FEATURES} />
-        <p>
-          Tienes un recorrido paso a paso en{" "}
-          <Link to="/how-it-works" className={guideLink}>Cómo funciona</Link>.
-        </p>
       </GuideSection>
 
       <GuideSection title="En qué se diferencia de Playtomic">

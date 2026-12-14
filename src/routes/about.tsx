@@ -98,10 +98,6 @@ function AboutPage() {
 
       <GuideSection title="What you can do">
         <GuideRows rows={FEATURES} />
-        <p>
-          A step by step tour is on the{" "}
-          <Link to="/how-it-works" className={guideLink}>How it works</Link> page.
-        </p>
       </GuideSection>
 
       <GuideSection title="How it differs from Playtomic">

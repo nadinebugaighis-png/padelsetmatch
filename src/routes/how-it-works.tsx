@@ -249,7 +249,10 @@ function HowItWorksPage() {
         <div className="h-1.5 bg-[var(--plum)]" aria-hidden />
         <div className="px-5 sm:px-8 lg:px-16 py-5 flex items-center justify-between gap-4 flex-wrap">
           <span className="text-sm tracking-wide text-[var(--paper)]/90">{t("land.foot")}</span>
-          <div className="flex items-center gap-5 text-xs text-[var(--paper)]/70">
+          <div className="flex items-center gap-x-5 gap-y-2 flex-wrap text-xs text-[var(--paper)]/70">
+            <Link to="/about" className="hover:text-[var(--paper)]">{tr("About", "Sobre la app", "À propos")}</Link>
+            <Link to="/find-padel-partners-madrid" className="hover:text-[var(--paper)]">{tr("Find players in Madrid", "Jugadores en Madrid", "Joueurs à Madrid")}</Link>
+            <Link to="/padel-apps-madrid" className="hover:text-[var(--paper)]">{tr("Padel apps in Madrid", "Apps de pádel en Madrid", "Applis de padel à Madrid")}</Link>
             <Link to="/terms" className="hover:text-[var(--paper)]">{tr("Terms", "Términos", "Conditions")}</Link>
             <Link to="/privacy" className="hover:text-[var(--paper)]">{tr("Privacy", "Privacidad", "Confidentialité")}</Link>
           </div>

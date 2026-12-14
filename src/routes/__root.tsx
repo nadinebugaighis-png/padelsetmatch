@@ -126,6 +126,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               name: "PadelSetMatch",
               url: "https://padelsetmatch.com",
               logo: "https://padelsetmatch.com/icon-512.png",
+              description:
+                "Free social padel app for finding players and open games in your own area. Started in Madrid, with communities in London, Miami, Marbella and Dubai.",
+              sameAs: [
+                "https://apps.apple.com/app/padel-set-match/id6798219696",
+                "https://play.google.com/store/apps/details?id=com.moorisharches.padelsetmatch",
+              ],
             },
             {
               "@type": "WebSite",

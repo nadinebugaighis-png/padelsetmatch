@@ -10,13 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DownloadRouteImport } from './routes/download'
+import { Route as FindPadelPartnersMadridRouteImport } from './routes/find-padel-partners-madrid'
 import { Route as FreePadelCourtsRouteImport } from './routes/free-padel-courts'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as PadelAppsMadridRouteImport } from './routes/padel-apps-madrid'
 import { Route as PadelCercaDeMiRouteImport } from './routes/padel-cerca-de-mi'
 import { Route as PistasDePadelGratisRouteImport } from './routes/pistas-de-padel-gratis'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -68,6 +71,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
@@ -93,6 +101,11 @@ const DownloadRoute = DownloadRouteImport.update({
   path: '/download',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FindPadelPartnersMadridRoute = FindPadelPartnersMadridRouteImport.update({
+  id: '/find-padel-partners-madrid',
+  path: '/find-padel-partners-madrid',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FreePadelCourtsRoute = FreePadelCourtsRouteImport.update({
   id: '/free-padel-courts',
   path: '/free-padel-courts',
@@ -101,6 +114,11 @@ const FreePadelCourtsRoute = FreePadelCourtsRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PadelAppsMadridRoute = PadelAppsMadridRouteImport.update({
+  id: '/padel-apps-madrid',
+  path: '/padel-apps-madrid',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PadelCercaDeMiRoute = PadelCercaDeMiRouteImport.update({
@@ -335,13 +353,16 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/delete-account': typeof DeleteAccountRoute
   '/demo': typeof DemoRoute
   '/download': typeof DownloadRoute
+  '/find-padel-partners-madrid': typeof FindPadelPartnersMadridRoute
   '/free-padel-courts': typeof FreePadelCourtsRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/padel-apps-madrid': typeof PadelAppsMadridRoute
   '/padel-cerca-de-mi': typeof PadelCercaDeMiRoute
   '/pistas-de-padel-gratis': typeof PistasDePadelGratisRoute
   '/privacy': typeof PrivacyRoute
@@ -390,12 +411,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/delete-account': typeof DeleteAccountRoute
   '/demo': typeof DemoRoute
   '/download': typeof DownloadRoute
+  '/find-padel-partners-madrid': typeof FindPadelPartnersMadridRoute
   '/free-padel-courts': typeof FreePadelCourtsRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/padel-apps-madrid': typeof PadelAppsMadridRoute
   '/padel-cerca-de-mi': typeof PadelCercaDeMiRoute
   '/pistas-de-padel-gratis': typeof PistasDePadelGratisRoute
   '/privacy': typeof PrivacyRoute
@@ -445,13 +469,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/delete-account': typeof DeleteAccountRoute
   '/demo': typeof DemoRoute
   '/download': typeof DownloadRoute
+  '/find-padel-partners-madrid': typeof FindPadelPartnersMadridRoute
   '/free-padel-courts': typeof FreePadelCourtsRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/padel-apps-madrid': typeof PadelAppsMadridRoute
   '/padel-cerca-de-mi': typeof PadelCercaDeMiRoute
   '/pistas-de-padel-gratis': typeof PistasDePadelGratisRoute
   '/privacy': typeof PrivacyRoute
@@ -502,13 +529,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/app'
     | '/auth'
     | '/delete-account'
     | '/demo'
     | '/download'
+    | '/find-padel-partners-madrid'
     | '/free-padel-courts'
     | '/how-it-works'
+    | '/padel-apps-madrid'
     | '/padel-cerca-de-mi'
     | '/pistas-de-padel-gratis'
     | '/privacy'
@@ -557,12 +587,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/auth'
     | '/delete-account'
     | '/demo'
     | '/download'
+    | '/find-padel-partners-madrid'
     | '/free-padel-courts'
     | '/how-it-works'
+    | '/padel-apps-madrid'
     | '/padel-cerca-de-mi'
     | '/pistas-de-padel-gratis'
     | '/privacy'
@@ -611,13 +644,16 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/app'
     | '/auth'
     | '/delete-account'
     | '/demo'
     | '/download'
+    | '/find-padel-partners-madrid'
     | '/free-padel-courts'
     | '/how-it-works'
+    | '/padel-apps-madrid'
     | '/padel-cerca-de-mi'
     | '/pistas-de-padel-gratis'
     | '/privacy'
@@ -667,13 +703,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
   DemoRoute: typeof DemoRoute
   DownloadRoute: typeof DownloadRoute
+  FindPadelPartnersMadridRoute: typeof FindPadelPartnersMadridRoute
   FreePadelCourtsRoute: typeof FreePadelCourtsRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  PadelAppsMadridRoute: typeof PadelAppsMadridRoute
   PadelCercaDeMiRoute: typeof PadelCercaDeMiRoute
   PistasDePadelGratisRoute: typeof PistasDePadelGratisRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -704,6 +743,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -741,6 +787,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/find-padel-partners-madrid': {
+      id: '/find-padel-partners-madrid'
+      path: '/find-padel-partners-madrid'
+      fullPath: '/find-padel-partners-madrid'
+      preLoaderRoute: typeof FindPadelPartnersMadridRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/free-padel-courts': {
       id: '/free-padel-courts'
       path: '/free-padel-courts'
@@ -753,6 +806,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/padel-apps-madrid': {
+      id: '/padel-apps-madrid'
+      path: '/padel-apps-madrid'
+      fullPath: '/padel-apps-madrid'
+      preLoaderRoute: typeof PadelAppsMadridRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/padel-cerca-de-mi': {
@@ -1150,13 +1210,16 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
   DeleteAccountRoute: DeleteAccountRoute,
   DemoRoute: DemoRoute,
   DownloadRoute: DownloadRoute,
+  FindPadelPartnersMadridRoute: FindPadelPartnersMadridRoute,
   FreePadelCourtsRoute: FreePadelCourtsRoute,
   HowItWorksRoute: HowItWorksRoute,
+  PadelAppsMadridRoute: PadelAppsMadridRoute,
   PadelCercaDeMiRoute: PadelCercaDeMiRoute,
   PistasDePadelGratisRoute: PistasDePadelGratisRoute,
   PrivacyRoute: PrivacyRoute,

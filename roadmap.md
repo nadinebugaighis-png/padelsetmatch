@@ -180,3 +180,8 @@
 ## Pozos and Americanas naming (1 December 2026)
 - [x] Rename the event tabs, creation action, headings and club section; preserve sign-ups, invitations and existing links.
 - [x] Eight event tests pass; signed-in navigation and creation form checked at phone widths down to 320px, plus 751px and desktop. No horizontal overflow or page errors; preview build passes.
+
+## Search visibility and AI search (14 December 2026)
+- [x] English pages: /about, /find-padel-partners-madrid, /padel-apps-madrid, linked from How it works, listed in the sitemap and llms.txt; app description added for search engines.
+- [ ] Off-site mentions (reviews, Reddit replies, club and directory listings): waits on Nadine, cannot be done from the app.
+- [ ] Link Google Search Console so search results can be tracked: waits on Nadine.

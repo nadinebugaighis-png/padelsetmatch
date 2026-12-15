@@ -1197,7 +1197,7 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full sm:max-w-lg max-h-[min(92vh,100%)] sm:max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--ink)]/16 bg-[var(--paper)] shadow-2xl overflow-hidden"
+        className="w-full sm:max-w-lg max-h-[min(92dvh,100%)] sm:max-h-[85dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--ink)]/16 bg-[var(--paper)] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -1226,7 +1226,7 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 py-5 space-y-6">
           {/* Community players and existing connections */}
           <section>
             <div className="flex items-baseline justify-between mb-3">
@@ -1421,18 +1421,21 @@ function InvitePanel({ eventId, onClose, listConns, invitePeople, createLink, sh
         </div>
 
         {/* Sticky footer send button */}
-        {selected.size > 0 && (
-          <div className="border-t border-[var(--ink)]/16 bg-[var(--paper)] px-5 py-3.5">
+        {/* Always visible, so it is clear where selected players get sent from. */}
+        {people.length > 0 && (
+          <div className="shrink-0 border-t border-[var(--ink)]/16 bg-[var(--paper)] px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
             <button
               onClick={sendInvites}
-              disabled={busy}
-              className="w-full rounded-full bg-[var(--ink)] py-3.5 text-xs font-semibold uppercase tracking-widest text-[var(--paper)] hover:brightness-110 transition disabled:opacity-50"
+              disabled={busy || selected.size === 0}
+              className="w-full rounded-full bg-[var(--ink)] py-3.5 text-xs font-semibold uppercase tracking-widest text-[var(--paper)] hover:brightness-110 transition disabled:opacity-45"
             >
-              {tr(
-                `Send ${selected.size} invite${selected.size === 1 ? "" : "s"}`,
-                `Enviar ${selected.size} invitación${selected.size === 1 ? "" : "es"}`,
-                `Envoyer ${selected.size} invitation${selected.size === 1 ? "" : "s"}`,
-              )}
+              {selected.size === 0
+                ? tr("Select players to invite", "Elige jugadores para invitar", "Choisis des joueurs à inviter")
+                : tr(
+                    `Send ${selected.size} invitation${selected.size === 1 ? "" : "s"}`,
+                    `Enviar ${selected.size} invitación${selected.size === 1 ? "" : "es"}`,
+                    `Envoyer ${selected.size} invitation${selected.size === 1 ? "" : "s"}`,
+                  )}
             </button>
           </div>
         )}

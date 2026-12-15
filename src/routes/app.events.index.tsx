@@ -15,9 +15,12 @@ import {
   cancelMatchEvent,
   listEventMessages,
   sendEventMessage,
+  markEventChatRead,
 } from "@/lib/match-events.functions";
 import { getMyProfile } from "@/lib/app.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { SeenTick, SeenLine } from "@/components/SeenMark";
+import { seenByEveryone, seenNames, type ChatReader } from "@/lib/chat-seen";
 import { MapPin, X, Trash2, Clock, Users, Send, Plus, SlidersHorizontal, ExternalLink } from "lucide-react";
 import { FriendSlot } from "@/components/FriendSlot";
 import { AddToCalendar } from "@/components/AddToCalendar";
@@ -1263,7 +1266,15 @@ function InlineMatchChat({ eventId }: { eventId: string }) {
   const msgsQ = useQuery({
     queryKey: ["event-msgs", eventId],
     queryFn: () => listMsgs({ data: { id: eventId } }),
+    refetchInterval: 20_000,
+    refetchOnWindowFocus: true,
   });
+  const markChatRead = useServerFn(markEventChatRead);
+  const msgCount = msgsQ.data?.messages.length ?? 0;
+  useEffect(() => {
+    if (msgCount === 0) return;
+    markChatRead({ data: { id: eventId } }).catch(() => {});
+  }, [msgCount, eventId, markChatRead]);
 
   useEffect(() => {
     const ch = supabase
@@ -1277,7 +1288,7 @@ function InlineMatchChat({ eventId }: { eventId: string }) {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-  }, [msgsQ.data]);
+  }, [msgCount]);
 
   const onSend = async () => {
     const body = text.trim();
@@ -1293,6 +1304,8 @@ function InlineMatchChat({ eventId }: { eventId: string }) {
 
   const messages = (msgsQ.data as any)?.messages ?? [];
   const myId = (meQ.data as any)?.id;
+  const readers: ChatReader[] = msgsQ.data?.readers ?? [];
+  const lastMineId = [...messages].reverse().find((x: any) => myId && x.sender_profile_id === myId)?.id ?? null;
 
   return (
     <div className="rounded-xl border border-[var(--ink)]/26 bg-white overflow-hidden">
@@ -1310,12 +1323,16 @@ function InlineMatchChat({ eventId }: { eventId: string }) {
           const name = m.sender?.first_name ?? "";
           const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
           return (
-            <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+            <div key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
               <div className={`max-w-[80%] rounded-2xl px-3 py-1.5 text-sm ${mine ? "bg-[var(--ink)] text-[var(--paper)] rounded-br-sm" : "bg-[var(--paper-2)]/70 text-[var(--ink)] rounded-bl-sm border border-[var(--ink)]/26"}`}>
                 {!mine && name && <div className="text-[10px] uppercase tracking-widest opacity-60 mb-0.5">{name}</div>}
                 <p className="whitespace-pre-wrap break-words leading-snug">{m.body}</p>
-                <div className={`text-[9px] mt-0.5 ${mine ? "text-[var(--paper)]/60" : "text-[var(--ink)]/86"}`}>{time}</div>
+                <div className={`text-[9px] mt-0.5 ${mine ? "text-[var(--paper)]/70" : "text-[var(--ink)]/86"}`}>
+                  {time}
+                  {mine && <SeenTick seen={seenByEveryone(m.created_at, readers)} className="ml-1 [&_svg]:!text-[var(--paper)]" />}
+                </div>
               </div>
+              {mine && m.id === lastMineId && <SeenLine names={seenNames(m.created_at, readers)} group />}
             </div>
           );
         })}

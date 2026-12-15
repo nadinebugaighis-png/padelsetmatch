@@ -27,6 +27,7 @@ import {
   respondToMatchInvite,
   revokeMatchInvite,
   sendEventMessage,
+  markEventChatRead,
   transferMatchHost,
   updateMatchEvent,
 } from "@/lib/match-events.functions";
@@ -35,6 +36,8 @@ import { genderRuleAllows, genderRuleLabel, matchDuration, matchEndsAt, matchSha
 import { levelRating, playerLevel } from "@/lib/level-label";
 import { isNative, nativeShare as shareNatively, openExternal, openWhatsAppShare } from "@/lib/native";
 import { MessageText } from "@/components/MessageText";
+import { SeenTick, SeenLine } from "@/components/SeenMark";
+import { seenByEveryone, seenNames, type ChatReader } from "@/lib/chat-seen";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { canAddToCalendar } from "@/lib/match-calendar";
 import { Calendar, MapPin, Users, Send, ExternalLink, ArrowLeft, Share2, Pencil, Trash2, X, Check, UserPlus, Plus, Clock, MessageCircle, LogOut } from "lucide-react";
@@ -151,6 +154,8 @@ function EventDetail() {
     queryKey: ["event-msgs", eventId],
     queryFn: () => listMsgs({ data: { id: eventId } }),
     enabled: !!eventQ.data?.me?.iAmParticipant,
+    refetchInterval: 20_000,
+    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
@@ -179,7 +184,24 @@ function EventDetail() {
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
-  }, [msgsQ.data]);
+  }, [msgsQ.data?.messages.length]);
+
+  // Mark the chat as read only while it is actually on screen.
+  const markChatRead = useServerFn(markEventChatRead);
+  const [chatVisible, setChatVisible] = useState(false);
+  const chatReady = !!msgsQ.data;
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !chatReady) return;
+    const io = new IntersectionObserver((entries) => setChatVisible(entries.some((x) => x.isIntersecting)), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [chatReady]);
+  const msgCount = msgsQ.data?.messages.length ?? 0;
+  useEffect(() => {
+    if (!chatVisible || msgCount === 0) return;
+    markChatRead({ data: { id: eventId } }).catch(() => {});
+  }, [chatVisible, msgCount, eventId, markChatRead]);
 
   const shareUrl = `${shareOrigin()}/m/${eventId}`;
 
@@ -970,6 +992,9 @@ function EventDetail() {
             )}
             {msgsQ.data?.messages.map((m: any) => {
               const mine = !!m.sender_profile_id && m.sender_profile_id === me?.id;
+              const readers: ChatReader[] = msgsQ.data?.readers ?? [];
+              const lastMineId = [...(msgsQ.data?.messages ?? [])].reverse().find((x: any) => !!x.sender_profile_id && x.sender_profile_id === me?.id)?.id ?? null;
+              const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
               const canModerate = !mine && (me?.iAmHost || isAdmin === true);
               const isEditing = editingId === m.id;
               const authorName = m.sender?.first_name ?? m.guest?.display_name ?? tr("Guest", "Invitado", "Invité");
@@ -1028,9 +1053,14 @@ function EventDetail() {
                         <div className="whitespace-pre-wrap break-words">
                           <MessageText body={m.body} />
                           {m.edited_at && <span className="ml-1.5 text-[10px] text-[var(--ink)]/76">{tr("(edited)", "(editado)", "(modifié)")}</span>}
+                          <span className="float-right ml-3 mt-[0.55em] translate-y-[2px] text-[11px] leading-none text-[var(--ink)]/60 tabular-nums">
+                            {time}
+                            {mine && <SeenTick seen={seenByEveryone(m.created_at, readers)} className="ml-1" />}
+                          </span>
                         </div>
                       )}
                     </HoldMenu>
+                    {mine && m.id === lastMineId && <SeenLine names={seenNames(m.created_at, readers)} group />}
 
                   </div>
                 </div>

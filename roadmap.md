@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Seen marks and calmer community feed (15 December 2026)
+- [x] Seen ticks and a quiet "Seen" line in private conversations and match chats.
+- [x] Remove the line under Like/Comment and the line beside comments; soften the line between posts.
+- [x] Five rule tests pass; real conversations show one tick for sent, two for seen and the Seen line; a match chat shows times and ticks and records the read; feed checked at phone size. The names line in a match chat awaits other players opening it.
+
 ## Community feed upgrade
 - [x] Add optional private photo uploads and persistent one-tap post likes.
 - [x] Keep the refined text-first feed, comments and moderation.

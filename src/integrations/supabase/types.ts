@@ -1268,6 +1268,40 @@ export type Database = {
           },
         ]
       }
+      match_event_reads: {
+        Row: {
+          last_read_at: string
+          match_event_id: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_read_at?: string
+          match_event_id: string
+          profile_id: string
+        }
+        Update: {
+          last_read_at?: string
+          match_event_id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_event_reads_match_event_id_fkey"
+            columns: ["match_event_id"]
+            isOneToOne: false
+            referencedRelation: "match_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_event_reads_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_events: {
         Row: {
           auto_slot_id: string | null
@@ -2650,6 +2684,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      is_match_event_member: { Args: { _event_id: string }; Returns: boolean }
       is_safe_match_link: { Args: { _url: string }; Returns: boolean }
       is_verified_pair: { Args: { _other: string }; Returns: boolean }
       list_my_favorite_ids: {

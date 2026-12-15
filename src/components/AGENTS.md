@@ -5,3 +5,5 @@
 - Keep the shared AuthScreen signup and sign-in modes in one component with inline agreement and a bottom mode link, so native and web entry pages stay consistent without duplicating authentication flows.
 
 - Connect uses private connect-photos attachments and desired-state likes; never store uploaded photo URLs or likes in device storage, so edits, deletion and account cleanup retain ownership.
+
+- Chat seen marks come from chat-seen.ts and SeenMark only: reads are last-opened times per player (match_reads, match_event_reads) written when the chat is on screen, never per-message rows, so receipts stay cheap and private to the chat's players.

@@ -456,6 +456,13 @@
       "when": 1797316310222,
       "tag": "0064_connect_photos_and_likes",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797317911966,
+      "tag": "0065_chat_seen_receipts",
+      "breakpoints": true
     }
   ]
 }

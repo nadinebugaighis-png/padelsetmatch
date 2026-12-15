@@ -844,8 +844,39 @@ export const listEventMessages = createServerFn({ method: "POST" })
       .order("created_at", { ascending: true })
       .limit(200);
     if (error) throw new Error(error.message);
-    return { messages: msgs ?? [] };
+    // Who else is in this chat and when they last opened it, for the seen marks.
+    const [{ data: me }, { data: ev }, { data: reads }] = await Promise.all([
+      supabase.from("profiles").select("id").eq("user_id", context.userId).maybeSingle(),
+      supabase.from("match_events")
+        .select("host_profile_id, auto_slot_id, host:profiles!match_events_host_profile_id_fkey(first_name), participants:match_event_participants(profile_id, profiles(first_name))")
+        .eq("id", data.id).maybeSingle(),
+      supabase.from("match_event_reads").select("profile_id, last_read_at").eq("match_event_id", data.id),
+    ]);
+    const myId = me?.id ?? null;
+    const readAt = new Map((reads ?? []).map((r) => [r.profile_id, r.last_read_at]));
+    const members = new Map<string, string | null>();
+    const e = ev as { host_profile_id: string | null; auto_slot_id: string | null; host: { first_name: string | null } | null; participants: Array<{ profile_id: string; profiles: { first_name: string | null } | null }> | null } | null;
+    for (const p of e?.participants ?? []) members.set(p.profile_id, p.profiles?.first_name ?? null);
+    // A ready-made game's organiser is not in the chat until they play.
+    if (e?.host_profile_id && !houseGameUnclaimed(e) && !members.has(e.host_profile_id)) members.set(e.host_profile_id, e.host?.first_name ?? null);
+    const readers = [...members.entries()]
+      .filter(([id]) => id !== myId)
+      .map(([profile_id, first_name]) => ({ profile_id, first_name, last_read_at: readAt.get(profile_id) ?? null }));
+    return { messages: msgs ?? [], readers, my_profile_id: myId };
+  });
 
+export const markEventChatRead = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", userId).maybeSingle();
+    if (!profile) return { ok: false };
+    // Row-level rules accept this only from players in the match.
+    const { error } = await supabase
+      .from("match_event_reads")
+      .upsert({ match_event_id: data.id, profile_id: profile.id, last_read_at: new Date().toISOString() }, { onConflict: "match_event_id,profile_id" });
+    return { ok: !error };
   });
 
 export const sendEventMessage = createServerFn({ method: "POST" })

@@ -830,6 +830,8 @@ export const getMatchDetail = createServerFn({ method: "GET" })
       .from("profiles" as never).select("*").eq("id", myId).maybeSingle();
     const { data: messages } = await context.supabase
       .from("messages" as never).select("*").eq("match_id", data.matchId).order("created_at", { ascending: true });
+    const { data: otherRead } = await context.supabase
+      .from("match_reads" as never).select("last_read_at").eq("match_id", data.matchId).eq("profile_id", otherId).maybeSingle();
     const meP = (myFull ?? {}) as Profile;
     const otP = other as Profile;
     const overlap = (a?: string[] | null, b?: string[] | null) => {
@@ -848,6 +850,7 @@ export const getMatchDetail = createServerFn({ method: "GET" })
       other: stripPrivateFields(other as Profile) as unknown as Profile,
       shared,
       shared_intents: sharedIntents(meP, otP),
+      other_last_read_at: ((otherRead as { last_read_at: string } | null)?.last_read_at) ?? null,
       messages: ((messages as Array<{ id: string; match_id: string; sender_profile_id: string; body: string; created_at: string; edited_at: string | null }> | null) ?? []),
     };
   });

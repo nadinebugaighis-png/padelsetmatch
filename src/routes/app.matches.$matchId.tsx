@@ -9,6 +9,8 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SeenTick, SeenLine } from "@/components/SeenMark";
+import { seenByEveryone, type ChatReader } from "@/lib/chat-seen";
 import { ArrowLeft, ArrowUp, Check, Flag, MoreHorizontal, Shield, UserX, Pencil, Trash2, X, Star } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
@@ -39,7 +41,7 @@ function ChatRoom() {
   const editFn = useServerFn(editMessage);
   const delFn = useServerFn(deleteMessage);
 
-  const q = useQuery({ queryKey: ["match", matchId], queryFn: () => getDetail({ data: { matchId } }) });
+  const q = useQuery({ queryKey: ["match", matchId], queryFn: () => getDetail({ data: { matchId } }), refetchInterval: 20_000, refetchOnWindowFocus: true });
   const statusQ = useQuery({
     queryKey: ["match-status", matchId],
     queryFn: () => statusFn({ data: { matchId } }),
@@ -132,6 +134,8 @@ function ChatRoom() {
 
   if (q.isLoading || !q.data) return <div className="px-4 py-10 text-center text-[var(--ink)]/82">{t("chat.opening")}</div>;
   const { other, my_profile_id, messages } = q.data;
+  const readers: ChatReader[] = [{ profile_id: other.id, first_name: other.first_name, last_read_at: q.data.other_last_read_at }];
+  const lastSeenMineId = [...messages].reverse().find((x) => x.sender_profile_id === my_profile_id && seenByEveryone(x.created_at, readers))?.id ?? null;
 
   const onBlock = () => {
     if (!window.confirm(t("disc.blockConfirm", { name: other.first_name }))) return;
@@ -326,10 +330,12 @@ function ChatRoom() {
                         <MessageText body={m.body} />
                         <span className="float-right ml-3 mt-[0.55em] translate-y-[2px] text-[11px] leading-none text-[var(--ink)]/55 tabular-nums">
                           {m.edited_at ? `${tr("Edited", "Editado", "Modifié")} · ` : ""}{time}
+                          {mine && <SeenTick seen={seenByEveryone(m.created_at, readers)} className="ml-1" />}
                         </span>
                       </p>
                     )}
                   </HoldMenu>
+                  {m.id === lastSeenMineId && <SeenLine names={[]} group={false} />}
                 </div>
               </div>
             </div>

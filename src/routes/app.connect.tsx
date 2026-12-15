@@ -338,7 +338,7 @@ function ConnectPage() {
 
         {/* Feed */}
         {postsQ.isLoading && !postsQ.data ? (
-          <ul className="divide-y divide-[var(--ink)]/14">
+          <ul className="divide-y divide-[var(--ink)]/10">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i} className="py-5 space-y-2.5">
                 <div className="h-3.5 w-1/3 rounded bg-[var(--ink)]/8 animate-pulse" />
@@ -359,7 +359,7 @@ function ConnectPage() {
             </button>
           </div>
         ) : (
-          <ul className="divide-y divide-[var(--ink)]/14">
+          <ul className="divide-y divide-[var(--ink)]/10">
             {(postsQ.data ?? []).map((p) => {
               const mine = myProfileId === p.author_profile_id;
               return (
@@ -418,7 +418,7 @@ function ConnectPage() {
                   <h3 className="text-serif text-[20px] sm:text-[24px] text-[var(--ink)] mt-4 leading-tight">{p.title}</h3>
                   <p className="text-[15px] text-[var(--ink)]/80 mt-2 whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed">{p.body}</p>
                   <PostPhoto post={p} />
-                  <div className="mt-3 flex items-center gap-7 border-b border-[var(--ink)]/12 pb-2">
+                  <div className="mt-2 flex items-center gap-7">
                     <PostLike post={p} />
                     <button type="button" onClick={() => setOpenPost(p)} aria-label={tr("View comments", "Ver comentarios", "Voir les commentaires")} className="inline-flex min-h-10 items-center gap-2 text-xs text-[var(--ink)]/80">
                       <MessageCircle className="w-4 h-4" strokeWidth={1.5} />{p.comment_count}
@@ -427,7 +427,7 @@ function ConnectPage() {
 
                   {/* Latest comments */}
                   {p.latest_comments.length > 0 && (
-                    <div className="mt-4 pl-4 border-l border-[var(--gold)]/50 space-y-2.5">
+                    <div className="mt-2 space-y-3">
                       {p.latest_comments.map((c) => {
                         const cMine = myProfileId === c.author_profile_id;
                         const isEditing = editingComment?.id === c.id;

@@ -1,4 +1,4 @@
-// Curated padel questions used by the Grid morning/evening question and the
+// Curated padel questions used by the twice-weekly Home question and the
 // 3-question unlock on player cards. The English text is the canonical value
 // stored in qa_answers so answers compare across languages.
 
@@ -142,45 +142,50 @@ export function questionForDay(d = new Date()): CuratedQuestion {
   return CURATED_QUESTIONS[days % CURATED_QUESTIONS.length];
 }
 
-/** Local hour at which the morning question gives way to the evening one. */
+/** Local hour at which the question rotation moves on within a day. */
 export const EVENING_FROM_HOUR = 15;
 
-/** Morning or evening question slot for a local time, e.g. "2026-11-07-am". */
+/**
+ * Half-week question slot for a local time: the Monday of that week plus
+ * "am" for Monday to Wednesday or "pm" for Thursday to Sunday, e.g.
+ * "2026-12-14-pm". One question per slot gives every player at most two a week.
+ * The date-am/pm shape is what the database accepts for a saved slot
+ * (save_my_qa_answer_slot), so the halves reuse those two endings.
+ */
 export function slotKey(d = new Date()): string {
-  return `${todayKey(d)}-${d.getHours() < EVENING_FROM_HOUR ? "am" : "pm"}`;
+  const sinceMonday = (d.getDay() + 6) % 7;
+  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - sinceMonday);
+  return `${todayKey(monday)}-${sinceMonday < 3 ? "am" : "pm"}`;
 }
 
-/** Same question for everyone in a given morning/evening slot. */
+/** Where the rotation through the bank starts at a given local time. */
 export function questionForSlot(d = new Date()): CuratedQuestion {
   const days = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
   const idx = days * 2 + (d.getHours() < EVENING_FROM_HOUR ? 0 : 1);
   return CURATED_QUESTIONS[idx % CURATED_QUESTIONS.length];
 }
 
-/** After answering, a new player's next question waits this long (one app visit). */
-export const NEW_PLAYER_PAUSE_MS = 30 * 60_000;
+/** A new player sees no question on Home until their account is this old. */
+export const NEW_PLAYER_QUIET_MS = 3 * 24 * 60 * 60_000;
 
 /** "No thanks" on the Home card pauses questions for this long. */
 export const QUESTION_SNOOZE_MS = 7 * 24 * 60 * 60_000;
 
 /**
- * Whether the Grid question card should show.
- * A player who tapped "No thanks" sees nothing until their pause ends.
- * New players (under UNLOCK_MIN_ANSWERS answers) get one on every visit;
- * regular players get two a day, one in the morning, one in the evening.
+ * Whether the Home question card should show.
+ * Nothing for a player's first three days, nothing while a "No thanks" pause
+ * runs, and otherwise one question per half-week slot: twice a week.
+ * A missing join date counts as a long-standing player.
  */
 export function shouldShowQuestion(opts: {
-  answeredCount: number;
+  joinedAt: number | null;
   lastSlot: string | null;
-  lastAnsweredAt: number | null;
   snoozedUntil?: number | null;
   now?: Date;
 }): boolean {
   const now = opts.now ?? new Date();
+  if (opts.joinedAt != null && now.getTime() - opts.joinedAt < NEW_PLAYER_QUIET_MS) return false;
   if (opts.snoozedUntil != null && now.getTime() < opts.snoozedUntil) return false;
-  if (opts.answeredCount < UNLOCK_MIN_ANSWERS) {
-    return opts.lastAnsweredAt === null || now.getTime() - opts.lastAnsweredAt >= NEW_PLAYER_PAUSE_MS;
-  }
   return opts.lastSlot !== slotKey(now);
 }
 

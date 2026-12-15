@@ -22,3 +22,4 @@
 - Community photo links are signed by the server only for posts already loaded as the signed-in player; storage rules let a player read just their own uploads. Invitees may only answer a pending match invite (database trigger); hosts alone reopen or move one.
 
 - A match's exact level range is match_events.level_lo/level_hi (null = bands only or all levels); matchLevelFields in level-label.ts derives level_min/level_max from the numbers and the server re-derives them on save, so alerts, guest joins and filters keep using bands. Show a match level only through matchLevelLabel.
+- The Home question card follows shouldShowQuestion in daily-questions.ts only: hidden for a player's first three days (profiles.created_at), then one question per half-week slot (slotKey, saved in profiles.daily_question_slot), so the pace follows the account across devices and never depends on device storage.

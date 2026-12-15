@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Lock } from "lucide-react";
-import { submitQaAnswer, getMyQuestionSlot, snoozeMyQuestions, getMyQaAnswers } from "@/lib/app.functions";
+import { submitQaAnswer, getMyQuestionSlot, snoozeMyQuestions } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { useI18n, useTr } from "@/lib/i18n";
 import { dailyQuestionFor, slotKey, shouldShowQuestion, unlockQuestions, UNLOCK_MIN_ANSWERS, type CuratedQuestion } from "@/lib/daily-questions";
@@ -43,40 +43,10 @@ function Chips({ q, onPick, disabled }: { q: CuratedQuestion; onPick: (en: strin
   );
 }
 
-const LAST_ANSWER_KEY = "psm-question-last-answered";
-
 /**
- * One question at the top of the Grid. New players get one on every visit
- * until they have 3 answers; regular players get a morning and an evening one.
+ * One question on Home, twice a week. A player's first three days stay quiet;
+ * under three answers the card runs the three back to back once it appears.
  */
-/** True when a fresh question is waiting, so the Me tab can show a quiet "new" dot. */
-export function useQuestionPending(profileId: string | undefined): boolean {
-  const getSlot = useServerFn(getMyQuestionSlot);
-  const getAnswers = useServerFn(getMyQaAnswers);
-  const slotQ = useQuery({ queryKey: ["daily-answer-date", profileId], queryFn: () => getSlot(), enabled: !!profileId, refetchOnWindowFocus: true });
-  const ansQ = useQuery({ queryKey: ["qa-answers"], queryFn: () => getAnswers(), enabled: !!profileId, staleTime: 5 * 60_000 });
-  const [now, setNow] = useState(() => new Date());
-  const [lastAnsweredAt, setLastAnsweredAt] = useState<number | null>(null);
-  useEffect(() => {
-    if (!profileId) return;
-    const read = () => {
-      try {
-        const raw = Number(window.localStorage.getItem(`${LAST_ANSWER_KEY}:${profileId}`));
-        setLastAnsweredAt(raw > 0 ? raw : null);
-      } catch { /* storage unavailable */ }
-      setNow(new Date());
-    };
-    read();
-    const timer = setInterval(read, 60_000);
-    window.addEventListener("focus", read);
-    return () => { clearInterval(timer); window.removeEventListener("focus", read); };
-  }, [profileId, ansQ.dataUpdatedAt]);
-  if (!profileId || !slotQ.data || !ansQ.data) return false;
-  const done = new Set(ansQ.data.map((a: { question: string }) => a.question));
-  if (!shouldShowQuestion({ answeredCount: done.size, lastSlot: slotQ.data.slot, lastAnsweredAt, snoozedUntil: slotQ.data.snoozedUntil, now })) return false;
-  return !!dailyQuestionFor(done, now);
-}
-
 export function DailyQuestionCard({ answered, profileId }: { answered: string[] | undefined; profileId: string }) {
   const tr = useTr();
   const { lang } = useI18n();
@@ -84,7 +54,6 @@ export function DailyQuestionCard({ answered, profileId }: { answered: string[] 
   const getSlot = useServerFn(getMyQuestionSlot);
   const slotQ = useQuery({ queryKey: ["daily-answer-date", profileId], queryFn: () => getSlot(), refetchOnWindowFocus: true });
   const [now, setNow] = useState(() => new Date());
-  const [lastAnsweredAt, setLastAnsweredAt] = useState<number | null>(null);
   const [answeredSlot, setAnsweredSlot] = useState<string | null>(null);
   // Answers given in this visit, so the next question appears instantly
   // instead of waiting for the saved list to refresh.
@@ -97,19 +66,15 @@ export function DailyQuestionCard({ answered, profileId }: { answered: string[] 
   const snoozeM = useMutation({
     mutationFn: () => snooze(),
     onSuccess: (r) => {
-      qc.setQueryData(["daily-answer-date", profileId], (old: { slot: string | null; snoozedUntil: number | null } | undefined) =>
-        ({ slot: old?.slot ?? null, snoozedUntil: r.snoozedUntil }));
+      qc.setQueryData(["daily-answer-date", profileId], (old: { slot: string | null; snoozedUntil: number | null; joinedAt: number | null } | undefined) =>
+        ({ slot: old?.slot ?? null, snoozedUntil: r.snoozedUntil, joinedAt: old?.joinedAt ?? null }));
       toast(tr("We'll ask again next week.", "Te preguntaremos la semana que viene.", "On te reposera la question la semaine prochaine."));
     },
     onError: () => toast.error(tr("Couldn't save. Try again.", "No se pudo guardar. Reintenta.", "Impossible d’enregistrer. Réessaie.")),
   });
   useEffect(() => {
-    try {
-      const raw = Number(window.localStorage.getItem(`${LAST_ANSWER_KEY}:${profileId}`));
-      if (raw > 0) setLastAnsweredAt(raw);
-    } catch { /* storage unavailable */ }
     const tick = () => setNow(new Date());
-    const timer = setInterval(tick, 15_000);
+    const timer = setInterval(tick, 60_000);
     window.addEventListener("focus", tick);
     document.addEventListener("visibilitychange", tick);
     return () => { clearInterval(timer); window.removeEventListener("focus", tick); document.removeEventListener("visibilitychange", tick); };
@@ -136,23 +101,19 @@ export function DailyQuestionCard({ answered, profileId }: { answered: string[] 
     );
   }
 
-  if (answeredSlot === slot && !isNew) return null;
+  if (answeredSlot === slot && !inFlow) return null;
   if (snoozeM.isPending || snoozeM.isSuccess) return null;
   const continuing = inFlow && isNew;
-  if (!continuing && !shouldShowQuestion({ answeredCount: count, lastSlot: slotQ.data.slot, lastAnsweredAt, snoozedUntil: slotQ.data.snoozedUntil, now })) return null;
+  if (!continuing && !shouldShowQuestion({ joinedAt: slotQ.data.joinedAt, lastSlot: slotQ.data.slot, snoozedUntil: slotQ.data.snoozedUntil, now })) return null;
   const q = dailyQuestionFor(done, now);
   if (!q) return null;
-  const evening = slot.endsWith("-pm");
   const step = Math.min(count + 1, UNLOCK_MIN_ANSWERS);
 
   const onPick = (answer: string) => save.mutate({ q, answer, slot }, {
     onSuccess: () => {
-      const at = Date.now();
       setJustAnswered((a) => [...a, q.q.en]);
       if (isNew) setInFlow(true);
       setAnsweredSlot(slot);
-      setLastAnsweredAt(at);
-      try { window.localStorage.setItem(`${LAST_ANSWER_KEY}:${profileId}`, String(at)); } catch { /* storage unavailable */ }
     },
   });
 
@@ -199,9 +160,7 @@ export function DailyQuestionCard({ answered, profileId }: { answered: string[] 
     );
   }
 
-  const title = evening
-    ? tr("Evening question", "Pregunta de la tarde", "Question du soir")
-    : tr("Morning question", "Pregunta de la mañana", "Question du matin");
+  const title = tr("Quick question", "Pregunta rápida", "Question rapide");
   return (
     <div className="mt-4 rounded-xl border border-[var(--ink)]/16 bg-white px-4 py-3">
       <div className="text-[10px] uppercase tracking-[0.2em] text-[var(--ink)]/78">{title}</div>

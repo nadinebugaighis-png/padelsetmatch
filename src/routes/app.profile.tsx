@@ -25,7 +25,6 @@ import { VenuesSection } from "@/components/VenuesSection";
 import { GearEditor } from "@/components/GearShelf";
 import { MemberGuide, openMemberGuide } from "@/components/MemberGuide";
 import { QaAnswers, QA_TOTAL, useQaAnswers } from "@/components/QaAnswers";
-import { DailyQuestionCard, useQuestionPending } from "@/components/PadelQuestions";
 import { listMyVenues } from "@/lib/venues.functions";
 import { isTelemetryEnabled, setTelemetryEnabled } from "@/lib/telemetry";
 
@@ -212,7 +211,7 @@ function ProfilePage() {
           <VenuesSection />
         </CollapsibleRow>
 
-        <QaRow profileId={p.id} />
+        <QaRow />
 
         <InviteFriendsRow />
 
@@ -577,21 +576,16 @@ function MessagesRow() {
   return <LinkRow to="/app/matches" title={tr("Messages", "Mensajes", "Messages")} meta={meta} dot={unread > 0} />;
 }
 
-function QaRow({ profileId }: { profileId: string }) {
+function QaRow() {
   const tr = useTr();
   const { saved, query } = useQaAnswers();
-  const pending = useQuestionPending(profileId);
   const n = saved.size;
   const count = query.isSuccess ? tr(`${n} of ${QA_TOTAL}`, `${n} de ${QA_TOTAL}`, `${n} sur ${QA_TOTAL}`) : undefined;
   return (
     <CollapsibleRow
       title={tr("Playing style", "Afinidad de juego", "Style de jeu")}
-      dot={pending}
-      meta={pending
-        ? <span><span className="font-semibold text-[var(--ink)]">{tr("New question", "Nueva pregunta", "Nouvelle question")}</span>{count ? <> · {count}</> : null}</span>
-        : count}
+      meta={count}
     >
-      <DailyQuestionCard profileId={profileId} answered={query.data?.map((a: { question: string }) => a.question)} />
       <QaAnswers />
     </CollapsibleRow>
   );

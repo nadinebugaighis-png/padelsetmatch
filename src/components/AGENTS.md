@@ -7,3 +7,5 @@
 - Connect uses private connect-photos attachments and desired-state likes; never store uploaded photo URLs or likes in device storage, so edits, deletion and account cleanup retain ownership.
 
 - Chat seen marks come from chat-seen.ts and SeenMark only: reads are last-opened times per player (match_reads, match_event_reads) written when the chat is on screen, never per-message rows, so receipts stay cheap and private to the chat's players.
+
+- Read receipts render only SeenTick beside message times, never a separate Seen or Seen by line, to keep chats uncluttered.

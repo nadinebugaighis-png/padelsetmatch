@@ -36,8 +36,8 @@ import { genderRuleAllows, genderRuleLabel, matchDuration, matchEndsAt, matchSha
 import { levelRating, playerLevel } from "@/lib/level-label";
 import { isNative, nativeShare as shareNatively, openExternal, openWhatsAppShare } from "@/lib/native";
 import { MessageText } from "@/components/MessageText";
-import { SeenTick, SeenLine } from "@/components/SeenMark";
-import { seenByEveryone, seenNames, type ChatReader } from "@/lib/chat-seen";
+import { SeenTick } from "@/components/SeenMark";
+import { seenByEveryone, type ChatReader } from "@/lib/chat-seen";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { canAddToCalendar } from "@/lib/match-calendar";
 import { Calendar, MapPin, Users, Send, ExternalLink, ArrowLeft, Share2, Pencil, Trash2, X, Check, UserPlus, Plus, Clock, MessageCircle, LogOut } from "lucide-react";
@@ -993,7 +993,6 @@ function EventDetail() {
             {msgsQ.data?.messages.map((m: any) => {
               const mine = !!m.sender_profile_id && m.sender_profile_id === me?.id;
               const readers: ChatReader[] = msgsQ.data?.readers ?? [];
-              const lastMineId = [...(msgsQ.data?.messages ?? [])].reverse().find((x: any) => !!x.sender_profile_id && x.sender_profile_id === me?.id)?.id ?? null;
               const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
               const canModerate = !mine && (me?.iAmHost || isAdmin === true);
               const isEditing = editingId === m.id;
@@ -1060,7 +1059,6 @@ function EventDetail() {
                         </div>
                       )}
                     </HoldMenu>
-                    {mine && m.id === lastMineId && <SeenLine names={seenNames(m.created_at, readers)} group />}
 
                   </div>
                 </div>

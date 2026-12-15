@@ -19,8 +19,8 @@ import {
 } from "@/lib/match-events.functions";
 import { getMyProfile } from "@/lib/app.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { SeenTick, SeenLine } from "@/components/SeenMark";
-import { seenByEveryone, seenNames, type ChatReader } from "@/lib/chat-seen";
+import { SeenTick } from "@/components/SeenMark";
+import { seenByEveryone, type ChatReader } from "@/lib/chat-seen";
 import { MapPin, X, Trash2, Clock, Users, Send, Plus, SlidersHorizontal, ExternalLink } from "lucide-react";
 import { FriendSlot } from "@/components/FriendSlot";
 import { AddToCalendar } from "@/components/AddToCalendar";
@@ -1305,7 +1305,6 @@ function InlineMatchChat({ eventId }: { eventId: string }) {
   const messages = (msgsQ.data as any)?.messages ?? [];
   const myId = (meQ.data as any)?.id;
   const readers: ChatReader[] = msgsQ.data?.readers ?? [];
-  const lastMineId = [...messages].reverse().find((x: any) => myId && x.sender_profile_id === myId)?.id ?? null;
 
   return (
     <div className="rounded-xl border border-[var(--ink)]/26 bg-white overflow-hidden">
@@ -1332,7 +1331,6 @@ function InlineMatchChat({ eventId }: { eventId: string }) {
                   {mine && <SeenTick seen={seenByEveryone(m.created_at, readers)} className="ml-1 [&_svg]:!text-[var(--paper)]" />}
                 </div>
               </div>
-              {mine && m.id === lastMineId && <SeenLine names={seenNames(m.created_at, readers)} group />}
             </div>
           );
         })}

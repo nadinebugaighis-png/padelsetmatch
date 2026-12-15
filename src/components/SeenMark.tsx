@@ -12,13 +12,3 @@ export function SeenTick({ seen, className = "" }: { seen: boolean; className?: 
     </span>
   );
 }
-
-/** Quiet line under my latest message. Pass names for a group chat, none for a private one. */
-export function SeenLine({ names, group }: { names: string[]; group: boolean }) {
-  const tr = useTr();
-  if (group && names.length === 0) return null;
-  const text = group
-    ? `${tr("Seen by", "Visto por", "Vu par")} ${names.join(", ")}`
-    : tr("Seen", "Visto", "Vu");
-  return <div data-testid="chat-seen-line" className="mt-1 px-1 text-serif italic text-[12px] leading-none text-[var(--ink)]/65">{text}</div>;
-}

@@ -1326,6 +1326,8 @@ export type Database = {
           is_class: boolean
           is_private_court: boolean
           joins_on_playtomic: boolean
+          level_hi: number | null
+          level_lo: number | null
           level_max: string
           level_min: string
           note: string | null
@@ -1360,6 +1362,8 @@ export type Database = {
           is_class?: boolean
           is_private_court?: boolean
           joins_on_playtomic?: boolean
+          level_hi?: number | null
+          level_lo?: number | null
           level_max?: string
           level_min?: string
           note?: string | null
@@ -1393,6 +1397,8 @@ export type Database = {
           is_class?: boolean
           is_private_court?: boolean
           joins_on_playtomic?: boolean
+          level_hi?: number | null
+          level_lo?: number | null
           level_max?: string
           level_min?: string
           note?: string | null

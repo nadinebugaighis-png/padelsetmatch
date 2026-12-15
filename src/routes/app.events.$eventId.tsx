@@ -34,7 +34,7 @@ import {
 } from "@/lib/match-events.functions";
 import { toast } from "sonner";
 import { genderRuleAllows, genderRuleLabel, matchDuration, matchEndsAt, matchShareText, playtomicJoinLink } from "@/lib/match-rules";
-import { levelRating, playerLevel } from "@/lib/level-label";
+import { levelRating, matchLevelLabel, playerLevel } from "@/lib/level-label";
 import { isNative, nativeShare as shareNatively, openExternal, openWhatsAppShare } from "@/lib/native";
 import { MessageText } from "@/components/MessageText";
 import { SeenTick } from "@/components/SeenMark";
@@ -529,7 +529,7 @@ function EventDetail() {
                 {event.is_class && (
                   <span className="mr-1.5 inline-flex items-center rounded-full border border-[var(--gold)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ink)]">{tr("Class", "Clase", "Cours")}</span>
                 )}
-                {genderLabel} · {label(event.level_min)} · {ptLink ? tr("On Playtomic", "En Playtomic", "Sur Playtomic") : event.court_booked ? tr("Court booked ✓", "Pista reservada ✓", "Pista réservée ✓") : tr("Court to book", "Falta pista", "Pista à réserver")}
+                {genderLabel} · {event.level_lo != null ? matchLevelLabel(event, tr) : label(event.level_min)} · {ptLink ? tr("On Playtomic", "En Playtomic", "Sur Playtomic") : event.court_booked ? tr("Court booked ✓", "Pista reservada ✓", "Pista réservée ✓") : tr("Court to book", "Falta pista", "Pista à réserver")}
                 {event.free_court && (
                   <span className="ml-1.5 inline-flex items-center rounded-full bg-[var(--court-deep)]/10 px-2 py-0.5 text-[11px] font-semibold text-[var(--court-deep)]">🎾 {tr("Free court", "Pista gratis", "Terrain gratuit")}</span>
                 )}

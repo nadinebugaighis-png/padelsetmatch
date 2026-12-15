@@ -109,6 +109,8 @@ export const guestGetRoom = createServerFn({ method: "GET" })
         gender_rule: string;
         level_min: string;
         level_max: string;
+        level_lo?: number | null;
+        level_hi?: number | null;
         note: string | null;
         status: string;
         filled: number;
@@ -142,6 +144,8 @@ export const listPublicUpcomingMatches = createServerFn({ method: "GET" })
       club_address: string | null;
       level_min: string;
       level_max: string;
+      level_lo?: number | null;
+      level_hi?: number | null;
       gender_rule: string;
       status: string;
       court_booked: boolean | null;

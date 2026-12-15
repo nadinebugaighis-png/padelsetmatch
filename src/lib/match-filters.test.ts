@@ -25,6 +25,13 @@ describe("Play page filters", () => {
     expect(passesFilters(game, { ...NO_FILTERS, myLevel: true }, "casual")).toBe(false);
   });
 
+  it("my level uses the player's own number when the game has an exact range", () => {
+    const exact = { ...game, level_min: "casual", level_max: "intermediate", level_lo: 2.7, level_hi: 3.6 };
+    expect(passesFilters(exact, { ...NO_FILTERS, myLevel: true }, "intermediate", 3.6)).toBe(true);
+    expect(passesFilters(exact, { ...NO_FILTERS, myLevel: true }, "intermediate", 3.8)).toBe(false);
+    expect(passesFilters(exact, { ...NO_FILTERS, myLevel: true }, "intermediate", null)).toBe(true);
+  });
+
   it("counts active filters and ignores bad saved values", () => {
     expect(activeFilterCount({ myLevel: true, time: "evening", spotsLeft: false })).toBe(2);
     expect(restoreFilters("{bad")).toEqual(NO_FILTERS);

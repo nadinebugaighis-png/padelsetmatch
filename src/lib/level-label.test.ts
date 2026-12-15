@@ -61,3 +61,34 @@ describe("Playtomic bands", () => {
     expect(levelRangeWithRating("just starting", "advanced", es)).toBe("Todos los niveles");
   });
 });
+
+import { matchLevelFields, matchLevelLabel, matchLevelStart, ratingInMatch } from "./level-label";
+
+describe("exact match ranges", () => {
+  it("saves the chosen numbers and keeps the bands in step", () => {
+    expect(matchLevelFields(2.7, 3.6)).toEqual({ level_min: "casual", level_max: "intermediate", level_lo: 2.7, level_hi: 3.6 });
+    expect(matchLevelFields(3, 4)).toEqual({ level_min: "casual", level_max: "intermediate", level_lo: 3, level_hi: 4 });
+  });
+  it("treats the whole scale as all levels, with no numbers saved", () => {
+    expect(matchLevelFields(0, 7)).toEqual({ level_min: "just starting", level_max: "competitive", level_lo: null, level_hi: null });
+  });
+  it("shows the exact numbers with Playtomic words", () => {
+    expect(matchLevelLabel({ level_min: "casual", level_max: "intermediate", level_lo: 2.7, level_hi: 3.6 }, en)).toBe("Intermediate to Intermediate High · 2.7–3.6");
+    expect(matchLevelLabel({ level_min: "casual", level_max: "casual", level_lo: "3.0", level_hi: "3.4" }, es)).toBe("Intermedio · 3.0–3.4");
+  });
+  it("keeps older games on their band wording", () => {
+    expect(matchLevelLabel({ level_min: "just starting", level_max: "advanced" }, en)).toBe("All levels");
+    expect(matchLevelLabel({ level_min: "intermediate", level_max: "intermediate" }, en)).toBe("Intermediate High · 3.5–4.4");
+  });
+  it("opens an older game at its band numbers and an all-levels game at the full scale", () => {
+    expect(matchLevelStart({ level_min: "intermediate", level_max: "advanced" })).toEqual([3.5, 5.4]);
+    expect(matchLevelStart({ level_min: "casual", level_max: "advanced" })).toEqual([0, 7]);
+    expect(matchLevelStart({ level_min: "casual", level_max: "intermediate", level_lo: 2.7, level_hi: 3.6 })).toEqual([2.7, 3.6]);
+  });
+  it("checks a player's number against the exact range", () => {
+    const m = { level_lo: 2.7, level_hi: 3.6 };
+    expect(ratingInMatch(m, 3.6)).toBe(true);
+    expect(ratingInMatch(m, 3.7)).toBe(false);
+    expect(ratingInMatch({ level_min: "casual" }, 3)).toBeNull();
+  });
+});

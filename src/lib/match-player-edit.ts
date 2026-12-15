@@ -12,6 +12,8 @@ export const PLAYER_EDITABLE_FIELDS = [
   "country",
   "level_min",
   "level_max",
+  "level_lo",
+  "level_hi",
   "note",
 ] as const;
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { levelRangeLabel, levelRating } from "@/lib/level-label";
+import { matchLevelFields, matchLevelStart } from "@/lib/level-label";
+import { LevelRangeScale } from "@/components/LevelRangeScale";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ChevronDown, ExternalLink, Minus, Plus } from "lucide-react";
 import { clubBookingLink, clubWhatsappBooking } from "@/lib/club-booking";
@@ -25,6 +26,9 @@ export type MatchFormValues = {
   country: string | null;
   level_min: (typeof PADEL_LEVELS)[number];
   level_max: (typeof PADEL_LEVELS)[number];
+  /** Exact range the host chose (e.g. 2.7 to 3.6); null when the match welcomes all levels or only has bands. */
+  level_lo: number | null;
+  level_hi: number | null;
   gender_rule: GenderRule;
   extra_confirmed: number;
   note: string | null;
@@ -114,8 +118,6 @@ function SegButton({
 }
 
 export function MatchForm({ initial, submitLabel, onSubmit, saving, title, backEventId, startMode, startWhen, startClub }: Props) {
-  // Playtomic numbers: the min picker shows where a band starts, the max where it ends.
-  const bandEnd = (l: string, end: "lo" | "hi") => { const r = levelRating(l); const [lo, hi] = r.replace("+", "–7.0").split("–"); return (end === "lo" ? lo : hi) ?? r; };
   const tr = useTr();
   // People already in the lineup (0 when the host stepped out); a new match starts with the host.
   const appPlayersCount = Math.min(5, Math.max(0, initial?.app_players_count ?? 1));
@@ -165,8 +167,9 @@ export function MatchForm({ initial, submitLabel, onSubmit, saving, title, backE
   const classFee = initial?.class_fee ?? "";
   // Students already in (everyone except the coach), the class can't be made smaller than that.
   const minStudents = Math.max(1, appPlayersCount - 1);
-  const [levelMin, setLevelMin] = useState<(typeof PADEL_LEVELS)[number]>(initial?.level_min ?? "casual");
-  const [levelMax, setLevelMax] = useState<(typeof PADEL_LEVELS)[number]>(initial?.level_max ?? "advanced");
+  // Two exact numbers on the 0 to 7 scale. Until the range is moved, the match keeps the level it already had.
+  const [levelRange, setLevelRange] = useState<[number, number]>(() => matchLevelStart(initial ?? {}));
+  const [levelTouched, setLevelTouched] = useState(false);
   const [courtBooked, setCourtBooked] = useState<boolean>(initial?.court_booked ?? false);
   const [isPrivateCourt, setIsPrivateCourt] = useState<boolean>(initial?.is_private_court ?? false);
   const [playtomicLink, setPlaytomicLink] = useState(initial?.playtomic_link ?? "");
@@ -176,7 +179,7 @@ export function MatchForm({ initial, submitLabel, onSubmit, saving, title, backE
   const [showMore, setShowMore] = useState<boolean>(
     !!(initial?.note || (initial?.playtomic_link && !onPlaytomic) || initial?.free_court || initial?.is_private_court ||
       (initial?.gender_rule && initial.gender_rule !== DEFAULT_GENDER_RULE) ||
-      (initial?.level_min && initial.level_min !== "casual") || (initial?.level_max && initial.level_max !== "advanced")),
+      initial?.level_lo != null || matchLevelStart(initial ?? {})[1] - matchLevelStart(initial ?? {})[0] < 7),
   );
 
   const formBooking =
@@ -203,6 +206,14 @@ export function MatchForm({ initial, submitLabel, onSubmit, saving, title, backE
     }
     setPlaytomicError(null);
 
+    const levelValues = (levelTouched
+      ? matchLevelFields(levelRange[0], levelRange[1])
+      : {
+          level_min: initial?.level_min ?? "casual",
+          level_max: initial?.level_max ?? "advanced",
+          level_lo: initial?.level_lo ?? null,
+          level_hi: initial?.level_hi ?? null,
+        }) as Pick<MatchFormValues, "level_min" | "level_max" | "level_lo" | "level_hi">;
     const extraConfirmed = isClass ? 0 : Math.max(0, 4 - appPlayersCount - playersNeeded);
     const classValues = {
       is_class: isClass,
@@ -223,8 +234,7 @@ export function MatchForm({ initial, submitLabel, onSubmit, saving, title, backE
             club_lng: club.lng,
             city: club.city || null,
             country: club.country || null,
-            level_min: levelMin,
-            level_max: levelMax,
+            ...levelValues,
             gender_rule: genderRule,
             extra_confirmed: extraConfirmed,
             note: note || null,
@@ -243,8 +253,7 @@ export function MatchForm({ initial, submitLabel, onSubmit, saving, title, backE
             club_lng: null,
             city: customCity.trim() || null,
             country: null,
-            level_min: levelMin,
-            level_max: levelMax,
+            ...levelValues,
             gender_rule: genderRule,
             extra_confirmed: extraConfirmed,
             note: note || null,
@@ -463,18 +472,12 @@ export function MatchForm({ initial, submitLabel, onSubmit, saving, title, backE
           </p>
         </div>
         <div className={rowDivider} />
-        <div className={rowCls}>
-          <span className={rowLabel}>{tr("Level", "Nivel", "Niveau")}<span className="block mt-0.5 text-[11px] font-normal normal-case tracking-normal text-[var(--ink)]/70">{levelRangeLabel(levelMin, levelMax, tr)}</span></span>
-          <div className="flex items-center gap-1 text-sm text-[var(--ink)]">
-            <select aria-label={tr("Level min", "Nivel mín.", "Niveau min.")} value={levelMin} onChange={(e) => setLevelMin(e.target.value as any)} className={selectCls}>
-              {PADEL_LEVELS.map((l) => <option key={l} value={l}>{bandEnd(l, "lo")}</option>)}
-            </select>
-            <span className="text-[var(--ink)]/70">–</span>
-            <select aria-label={tr("Level max", "Nivel máx.", "Niveau max.")} value={levelMax} onChange={(e) => setLevelMax(e.target.value as any)} className={selectCls}>
-              {PADEL_LEVELS.map((l) => <option key={l} value={l}>{bandEnd(l, "hi")}</option>)}
-            </select>
-          </div>
-        </div>
+        <LevelRangeScale
+          label={tr("Level", "Nivel", "Niveau")}
+          value={levelRange}
+          onChange={(v) => { setLevelRange(v); setLevelTouched(true); }}
+          tr={tr}
+        />
         {!onPlaytomic && (<>
         <div className={rowDivider} />
         <div className={rowCls}>

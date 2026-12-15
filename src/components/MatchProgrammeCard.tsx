@@ -1,4 +1,5 @@
 import { MapPin, Clock, Plus } from "lucide-react";
+import { matchLevelLabel } from "@/lib/level-label";
 import { FriendSlot } from "@/components/FriendSlot";
 import { useI18n, useTr } from "@/lib/i18n";
 import { genderRuleLabel, matchCapacity, matchDuration } from "@/lib/match-rules";
@@ -11,6 +12,8 @@ export type ProgrammeMatch = {
   city?: string | null;
   level_min?: string | null;
   level_max?: string | null;
+  level_lo?: number | null;
+  level_hi?: number | null;
   gender_rule?: string | null;
   court_booked?: boolean | null;
   free_court?: boolean | null;
@@ -134,8 +137,7 @@ export function MatchProgrammeCard({
             )}
             {match.level_min && (
               <span className="font-semibold text-[var(--ink)]/88">
-                {match.level_min}
-                {match.level_max && match.level_min !== match.level_max ? `–${match.level_max}` : ""}
+                {matchLevelLabel(match, tr)}
               </span>
             )}
             {genderLabel && (

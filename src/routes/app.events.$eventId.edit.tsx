@@ -116,6 +116,8 @@ function EditEvent() {
           country: event.country,
           level_min: event.level_min,
           level_max: event.level_max,
+          level_lo: event.level_lo == null ? null : Number(event.level_lo),
+          level_hi: event.level_hi == null ? null : Number(event.level_hi),
           gender_rule: event.gender_rule,
           extra_confirmed: event.extra_confirmed,
           note: event.note,

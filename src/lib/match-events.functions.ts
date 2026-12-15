@@ -243,6 +243,8 @@ const CreateInput = z.object({
   country: z.string().max(120).nullable().optional(),
   level_min: z.enum(PADEL_LEVELS),
   level_max: z.enum(PADEL_LEVELS),
+  level_lo: z.number().min(0).max(7).nullable().optional(),
+  level_hi: z.number().min(0).max(7).nullable().optional(),
   gender_rule: z.enum(GENDER_RULES),
   extra_confirmed: z.number().int().min(0).max(3),
   note: z.string().max(500).nullable().optional(),
@@ -285,6 +287,7 @@ export const createMatchEvent = createServerFn({ method: "POST" })
       .from("match_events")
       .insert({
         ...data,
+        ...exactLevelPatch(data),
         city,
         playtomic_link: playtomicLink,
         ...(shared ? { is_class: false, court_booked: true, free_court: false } : {}),
@@ -703,6 +706,8 @@ export const duplicateMatchEvent = createServerFn({ method: "POST" })
         country: src.country,
         level_min: src.level_min,
         level_max: src.level_max,
+        level_lo: src.level_lo,
+        level_hi: src.level_hi,
         gender_rule: src.gender_rule,
         free_court: src.free_court ?? false,
         is_class: src.is_class ?? false,
@@ -744,6 +749,8 @@ const UpdateInput = z.object({
   country: z.string().max(120).nullable().optional(),
   level_min: z.enum(PADEL_LEVELS).optional(),
   level_max: z.enum(PADEL_LEVELS).optional(),
+  level_lo: z.number().min(0).max(7).nullable().optional(),
+  level_hi: z.number().min(0).max(7).nullable().optional(),
   gender_rule: z.enum(GENDER_RULES).optional(),
   extra_confirmed: z.number().int().min(0).max(3).optional(),
   note: z.string().max(500).nullable().optional(),
@@ -759,6 +766,19 @@ const UpdateInput = z.object({
   joins_on_playtomic: z.boolean().optional(),
 });
 import { nonHostCanEdit, pickPlayerEditable } from "./match-player-edit";
+import { matchLevelFields } from "./level-label";
+
+/**
+ * Exact numbers decide the bands, never the other way round, so a client cannot
+ * save a range whose band disagrees with it. One number without the other, or
+ * an explicit clear, removes the exact range and keeps the bands sent.
+ */
+function exactLevelPatch(d: { level_lo?: number | null | undefined; level_hi?: number | null | undefined }) {
+  if (d.level_lo === undefined && d.level_hi === undefined) return {};
+  if (d.level_lo == null || d.level_hi == null) return { level_lo: null, level_hi: null };
+  const f = matchLevelFields(d.level_lo, d.level_hi);
+  return { ...f, level_min: f.level_min as (typeof PADEL_LEVELS)[number], level_max: f.level_max as (typeof PADEL_LEVELS)[number] };
+}
 export const updateMatchEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: z.infer<typeof UpdateInput>) => UpdateInput.parse(d))
@@ -766,7 +786,8 @@ export const updateMatchEvent = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", userId).maybeSingle();
     if (!profile) throw new Error("No profile");
-    const { id, ...rawPatch } = data;
+    const { id, ...sentPatch } = data;
+    const rawPatch = { ...sentPatch, ...exactLevelPatch(sentPatch) };
     const { data: current } = await supabase
       .from("match_events")
       .select("extra_confirmed, host_profile_id, status, is_class, class_students, joins_on_playtomic")

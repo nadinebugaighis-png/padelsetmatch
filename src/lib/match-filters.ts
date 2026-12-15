@@ -1,3 +1,5 @@
+import { ratingInMatch } from "./level-label";
+
 /** Play page filters: level, time of day and places left. Areas come from feed-areas.ts. */
 export type TimeOfDay = "all" | "morning" | "afternoon" | "evening";
 export type MatchFilters = { myLevel: boolean; time: TimeOfDay; spotsLeft: boolean };
@@ -12,13 +14,15 @@ type FilterableMatch = {
   needs: number;
   level_min?: string | null;
   level_max?: string | null;
+  level_lo?: number | string | null;
+  level_hi?: number | string | null;
 };
 
 export function activeFilterCount(f: MatchFilters): number {
   return Number(f.myLevel) + Number(f.time !== "all") + Number(f.spotsLeft);
 }
 
-export function passesFilters(e: FilterableMatch, f: MatchFilters, myLevel?: string | null): boolean {
+export function passesFilters(e: FilterableMatch, f: MatchFilters, myLevel?: string | null, myRating?: number | null): boolean {
   if (f.spotsLeft && e.needs <= 0) return false;
   // A game with no hour yet suits any time of day.
   if (f.time !== "all" && !e.time_tbd) {
@@ -27,7 +31,10 @@ export function passesFilters(e: FilterableMatch, f: MatchFilters, myLevel?: str
     if (f.time === "afternoon" && (h < 12 || h >= 17)) return false;
     if (f.time === "evening" && h < 17) return false;
   }
-  if (f.myLevel && myLevel && LEVEL_INDEX[myLevel] !== undefined) {
+  // A game with an exact range is judged on the player's own number when they have one.
+  const exact = f.myLevel ? ratingInMatch(e, myRating) : null;
+  if (exact === false) return false;
+  if (exact === null && f.myLevel && myLevel && LEVEL_INDEX[myLevel] !== undefined) {
     const my = LEVEL_INDEX[myLevel]!;
     const lo = LEVEL_INDEX[e.level_min ?? "just starting"] ?? 0;
     const hi = LEVEL_INDEX[e.level_max ?? "competitive"] ?? 4;

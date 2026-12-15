@@ -1,6 +1,6 @@
 import { askForPushAfterMatch } from "@/lib/ask-push";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { levelRangeWithRating, levelRating, playerLevel } from "@/lib/level-label";
+import { matchLevelLabel, levelRating, playerLevel } from "@/lib/level-label";
 import { genderRuleLabel, matchCardAction, matchDuration, playtomicJoinLink } from "@/lib/match-rules";
 import { openExternal } from "@/lib/native";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -96,6 +96,8 @@ type EventLite = {
   gender_rule: string;
   level_min?: string;
   level_max?: string;
+  level_lo?: number | null;
+  level_hi?: number | null;
   note?: string | null;
   tag?: string | null;
   court_booked?: boolean;
@@ -150,6 +152,7 @@ function EventsPage() {
   const myLocations = communityView ? [communityView] : savedLocations;
   const myAreasOnly = myLocations.length > 0;
   const myLevel = (profileQ.data as { level?: string | null } | undefined)?.level ?? null;
+  const myRating = (profileQ.data as { level_rating?: number | null } | undefined)?.level_rating ?? null;
   const areas = useMemo(() => feedAreas(myLocations), [myLocations.join("\n")]);
 
   // Filters: area chips (players with two or more areas) and the Filters sheet.
@@ -253,9 +256,9 @@ function EventsPage() {
       // Hide empty ready-made "pick the time" games: players found them confusing on small phones.
       .filter((e) => !(e.time_tbd && (e.participants ?? []).filter(Boolean).length === 0))
       .filter((e) => chosen.length === 0 || chosen.some((a) => eventInArea(e, a)))
-      .filter((e) => passesFilters(e, filters, myLevel))
+      .filter((e) => passesFilters(e, filters, myLevel, myRating))
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }, [all, areas, areaKeys, filters, myLevel]);
+  }, [all, areas, areaKeys, filters, myLevel, myRating]);
 
   const filtered = useMemo(
     () => listable.filter((e) => selectedDays.has(dayKey(new Date(e.starts_at)))),
@@ -734,7 +737,7 @@ function MatchCard({
     : lvlLo <= 1 ? tr("Casual", "Iniciación", "Loisir")
     : lvlLo === 2 ? tr("Inter.", "Intermedio", "Inter.")
     : lvlName(e.level_min);
-  const levelLabel = levelRangeWithRating(e.level_min, e.level_max, tr);
+  const levelLabel = matchLevelLabel(e, tr);
   const mine = e.iAmHost || e.iAmParticipant;
   // Your own matches are managed only from the Manage button, so a stray tap
   // on the card never takes you somewhere you didn't mean to go.

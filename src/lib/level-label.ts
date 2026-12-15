@@ -146,3 +146,76 @@ export function levelRangeWithRating(min: string | null | undefined, max: string
   const r = levelRangeRating(min, max);
   return r ? `${words} · ${r}` : words;
 }
+
+// ---------- Exact match ranges ("2.7 to 3.6") ----------
+
+/** What a match stores about its level: the five-band pair, plus exact numbers when the host chose them. */
+export type MatchLevel = {
+  level_min?: string | null;
+  level_max?: string | null;
+  level_lo?: number | string | null;
+  level_hi?: number | string | null;
+};
+
+/** The host's exact numbers, or null when the match only has bands. */
+export function exactRange(m: MatchLevel): [number, number] | null {
+  if (m.level_lo == null || m.level_hi == null) return null;
+  const lo = Number(m.level_lo);
+  const hi = Number(m.level_hi);
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return null;
+  return [clampRating(Math.min(lo, hi)), clampRating(Math.max(lo, hi))];
+}
+
+/**
+ * What to save for a chosen range. The whole scale means everyone is welcome,
+ * so it saves no numbers. The bands always follow the numbers, which keeps
+ * alerts, guest joins and filters working for exact ranges.
+ */
+export function matchLevelFields(lo: number, hi: number): {
+  level_min: string; level_max: string; level_lo: number | null; level_hi: number | null;
+} {
+  const a = clampRating(Math.min(lo, hi));
+  const b = clampRating(Math.max(lo, hi));
+  if (a <= RATING_MIN && b >= RATING_MAX) {
+    return { level_min: "just starting", level_max: "competitive", level_lo: null, level_hi: null };
+  }
+  return { level_min: levelFromRating(a), level_max: levelFromRating(b), level_lo: a, level_hi: b };
+}
+
+/** Where the two thumbs start when a match is opened for editing. */
+export function matchLevelStart(m: MatchLevel): [number, number] {
+  const exact = exactRange(m);
+  if (exact) return exact;
+  const lo = m.level_min ? RATING[m.level_min] : undefined;
+  const hi = RATING[m.level_max ?? m.level_min ?? ""];
+  const loIdx = ORDER.indexOf(m.level_min ?? "");
+  const hiIdx = ORDER.indexOf(m.level_max ?? m.level_min ?? "");
+  if (!lo || !hi || (loIdx <= 1 && hiIdx >= 3)) return [RATING_MIN, RATING_MAX];
+  return [lo[0], hi[1] ?? RATING_MAX];
+}
+
+/** Band words for two exact numbers: "Intermediate to Intermediate High". */
+export function rangeWords(lo: number, hi: number, tr: Tr): string {
+  if (lo <= RATING_MIN && hi >= RATING_MAX) return tr("All levels", "Todos los niveles", "Tous niveaux");
+  const a = ratingWord(lo, tr);
+  const b = ratingWord(hi, tr);
+  return a === b ? a : `${a} ${tr("to", "a", "à")} ${b}`;
+}
+
+/** "2.7–3.6" */
+export const rangeNumbers = (lo: number, hi: number) => `${fmtRating(lo)}–${fmtRating(hi)}`;
+
+/** One line for cards and pages: exact numbers when the host chose them, else the band wording. */
+export function matchLevelLabel(m: MatchLevel, tr: Tr): string {
+  const exact = exactRange(m);
+  if (!exact) return levelRangeWithRating(m.level_min, m.level_max, tr);
+  return `${rangeWords(exact[0], exact[1], tr)} · ${rangeNumbers(exact[0], exact[1])}`;
+}
+
+/** Whether a player's own number sits inside a match's exact range (null when either is unknown). */
+export function ratingInMatch(m: MatchLevel, rating: number | null | undefined): boolean | null {
+  const exact = exactRange(m);
+  if (!exact || rating == null || !Number.isFinite(Number(rating))) return null;
+  const r = clampRating(Number(rating));
+  return r >= exact[0] && r <= exact[1];
+}

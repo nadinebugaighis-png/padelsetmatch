@@ -470,6 +470,13 @@
       "when": 1797366783118,
       "tag": "0066_harden_invites_and_connect_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797371009261,
+      "tag": "0067_match_exact_level_range",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { askConfirm } from "@/lib/confirm";
-import { levelName, levelRangeWithRating, levelRating } from "@/lib/level-label";
+import { levelName, matchLevelLabel, levelRating } from "@/lib/level-label";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
@@ -258,7 +258,7 @@ function GuestMatchRoom() {
                 <label className="text-xs uppercase tracking-widest text-[var(--ink)]/82">{tr("Padel level", "Nivel de pádel", "Niveau de padel")}</label>
                 {preview && (
                   <span className="text-[10px] uppercase tracking-widest text-[var(--gold)] font-semibold">
-                    {tr("Match level", "Nivel del partido", "Niveau du match")}: {levelRangeWithRating(preview.level_min, preview.level_max, tr)}
+                    {tr("Match level", "Nivel del partido", "Niveau du match")}: {matchLevelLabel(preview, tr)}
                   </span>
                 )}
               </div>

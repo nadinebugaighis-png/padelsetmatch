@@ -42,3 +42,4 @@
 - Hourly ensure_open_games syncs canonical communities into open_game_slots; open_game_runs prevents repeats and app.house_games skips host seats/alerts. City schedules use empty area keys.
 - Game places come from matchCapacity (match-rules.ts), mirrored by public.match_event_capacity (4, or coach + class_students); a participant insert trigger enforces status, capacity and gender so direct inserts can't bypass them. Never hardcode 4.
 
+- Community photo links are signed by the server only for posts already loaded as the signed-in player; storage rules let a player read just their own uploads. Invitees may only answer a pending match invite (database trigger); hosts alone reopen or move one.

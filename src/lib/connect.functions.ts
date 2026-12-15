@@ -102,7 +102,9 @@ export const listConnectPosts = createServerFn({ method: "GET" })
     });
     const [{ data: likes, error: likesError }, { data: photos, error: photosError }] = await Promise.all([
       postIds.length ? context.supabase.rpc("connect_like_counts", { _ids: postIds }) : Promise.resolve({ data: [], error: null }),
-      posts.some((p) => p.photo_path) ? context.supabase.storage.from(CONNECT_PHOTO_BUCKET).createSignedUrls(posts.flatMap((p) => p.photo_path ? [p.photo_path] : []), 3600) : Promise.resolve({ data: [], error: null }),
+      // Posts above were loaded as the signed-in player, so only photos on posts
+      // they may see are signed here; players cannot read others' files directly.
+      posts.some((p) => p.photo_path) ? (await import("@/integrations/supabase/client.server")).supabaseAdmin.storage.from(CONNECT_PHOTO_BUCKET).createSignedUrls(posts.flatMap((p) => p.photo_path ? [p.photo_path] : []), 3600) : Promise.resolve({ data: [], error: null }),
     ]);
     if (likesError) throw likesError;
     if (photosError) throw photosError;

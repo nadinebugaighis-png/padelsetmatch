@@ -9,3 +9,6 @@
 - Chat seen marks come from chat-seen.ts and SeenMark only: reads are last-opened times per player (match_reads, match_event_reads) written when the chat is on screen, never per-message rows, so receipts stay cheap and private to the chat's players.
 
 - Read receipts render only SeenTick beside message times, never a separate Seen or Seen by line, to keep chats uncluttered.
+
+- Ask yes/no questions with askConfirm (src/lib/confirm.ts, shown by ConfirmHost in the root layout), never window.confirm, and raise notices with sonner's toast; ui/sonner.tsx rewrites technical error text through friendlyError, so players never read database or network wording.
+- Pozo and americana structure comes only from pozo-plan.ts (courts, places, rounds, round times) and renders through PozoBoard; capacity stays courts x 4 and ends_at is start plus the chosen length, so the form, event page and tests agree without extra columns.

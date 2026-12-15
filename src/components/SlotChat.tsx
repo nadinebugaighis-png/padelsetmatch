@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -142,7 +143,7 @@ export function SlotChat({ area, date, slot, canWrite, onJoin, joining }: Props)
                   align="start"
                   hint={tr("Press and hold for options", "Mantén pulsado para opciones", "Appui long pour les options")}
                   copyText={m.body} copyLabel={tr("Copy", "Copiar", "Copier")} copiedLabel={tr("Copied", "Copiado", "Copié")}
-                  items={isAdmin ? [{ label: tr("Delete (admin)", "Borrar (admin)", "Supprimer (admin)"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (confirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) delMut.mutate(m.id); } }] : []}
+                  items={isAdmin ? [{ label: tr("Delete (admin)", "Borrar (admin)", "Supprimer (admin)"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: async () => { if (await askConfirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) delMut.mutate(m.id); } }] : []}
                   className="max-w-[80%] rounded-lg rounded-tl-sm bg-white px-2.5 py-1.5 text-[14.5px] leading-snug text-[var(--ink)] shadow-[0_1px_0.5px_rgba(0,0,0,0.08)]">
                   <div className="text-[12px] font-semibold text-[var(--pitch)]">
                     {m.sender.first_name ?? tr("Player", "Jugador", "Joueur")}

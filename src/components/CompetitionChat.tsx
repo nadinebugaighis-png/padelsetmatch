@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowUp, Check, Pencil, Trash2, X } from "lucide-react";
@@ -86,7 +87,7 @@ export function CompetitionChat({ competitionId, viewerId, canModerate }: {
   }
 
   async function onDelete(messageId: string) {
-    if (!confirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) return;
+    if (!await askConfirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) return;
     try {
       await del({ data: { messageId } });
       if (editingId === messageId) { setEditingId(null); setEditingText(""); }

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { photoSrc } from "@/lib/photo-src";
 import { playerLevel } from "@/lib/level-label";
 import { useServerFn } from "@tanstack/react-start";
@@ -136,8 +137,8 @@ function ChatRoom() {
   const { other, my_profile_id, messages } = q.data;
   const readers: ChatReader[] = [{ profile_id: other.id, first_name: other.first_name, last_read_at: q.data.other_last_read_at }];
 
-  const onBlock = () => {
-    if (!window.confirm(t("disc.blockConfirm", { name: other.first_name }))) return;
+  const onBlock = async () => {
+    if (!await askConfirm(t("disc.blockConfirm", { name: other.first_name }))) return;
     blockM.mutate(other.id);
   };
   const submitReport = () => {
@@ -145,8 +146,8 @@ function ChatRoom() {
     reportM.mutate({ id: other.id, reason: full });
     setReportOpen(false);
   };
-  const onNoShow = () => {
-    if (!window.confirm(tr(`Report that ${other.first_name} didn't show up? Repeat no-shows lead to auto-suspension.`, `¿Reportar que ${other.first_name} no se presentó? Los no-shows repetidos causan suspensión automática.`))) return;
+  const onNoShow = async () => {
+    if (!await askConfirm(tr(`Report that ${other.first_name} didn't show up? Repeat no-shows lead to auto-suspension.`, `¿Reportar que ${other.first_name} no se presentó? Los no-shows repetidos causan suspensión automática.`))) return;
     noShowM.mutate();
   };
 
@@ -294,7 +295,7 @@ function ChatRoom() {
                     hint={tr("Press and hold for options", "Mantén pulsado para opciones", "Appui long pour les options")}
                     items={!mine ? [] : [
                       { label: tr("Edit", "Editar", "Modifier"), icon: <Pencil className="w-4 h-4" />, onSelect: () => { setEditingId(m.id); setEditingText(m.body); } },
-                      { label: tr("Delete", "Borrar", "Supprimer"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (window.confirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) deleteM.mutate(m.id); } },
+                      { label: tr("Delete", "Borrar", "Supprimer"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: async () => { if (await askConfirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) deleteM.mutate(m.id); } },
                     ]}
                     className={`chat-bubble min-w-0 max-w-full [overflow-wrap:anywhere] ${mine ? "chat-bubble-mine" : "chat-bubble-theirs"} ${shape} px-3.5 py-2 text-base leading-snug`}
                   >

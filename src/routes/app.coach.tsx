@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { photoSrc } from "@/lib/photo-src";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -111,7 +112,7 @@ function CoachTimesPage() {
   }
 
   async function remove(s: CoachSlot) {
-    if ((s.student_profile_id || s.match_event_id) && !window.confirm(s.match_event_id
+    if ((s.student_profile_id || s.match_event_id) && !await askConfirm(s.match_event_id
       ? tr("Cancel this group class? Everyone in it will be told.", "¿Cancelar esta clase en grupo? Avisaremos a todos.", "Annuler ce cours collectif ? Tout le monde sera prévenu.")
       : tr("Cancel this lesson? The player will be told.", "¿Cancelar esta clase? Avisaremos al jugador.", "Annuler ce cours ? Le joueur sera prévenu."))) return;
     try {

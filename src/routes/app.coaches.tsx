@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { photoSrc } from "@/lib/photo-src";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -89,7 +90,7 @@ function CoachesPage() {
 
   async function cancelLesson(s: CoachSlot) {
     const leaving = !!s.match_event_id;
-    if (!window.confirm(leaving
+    if (!await askConfirm(leaving
       ? tr("Leave this group class? It stays open for the others.", "¿Salir de esta clase en grupo? Seguirá abierta para los demás.", "Quitter ce cours collectif ? Il reste ouvert pour les autres.")
       : tr("Cancel this lesson?", "¿Cancelar esta clase?", "Annuler ce cours ?"))) return;
     try {

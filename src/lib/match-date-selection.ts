@@ -49,3 +49,14 @@ export function restoreMatchDays(saved: string | null, allKeys: string[]): Set<s
     return null;
   }
 }
+
+// Games on later days than the ones on screen, so a match made for next week is
+// seen (and joined) in advance and the page never looks empty. Nothing is added
+// when every date is already showing.
+export function comingUpAfter<T>(items: T[], selected: Set<string>, allKeys: string[], keyOf: (item: T) => string, limit = 8): T[] {
+  if (selected.size >= allKeys.length) return [];
+  const order = new Map(allKeys.map((key, index) => [key, index]));
+  let last = -1;
+  for (const key of selected) last = Math.max(last, order.get(key) ?? -1);
+  return items.filter((item) => (order.get(keyOf(item)) ?? -1) > last).slice(0, limit);
+}

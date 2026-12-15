@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmHost } from "@/components/ConfirmHost";
 import { I18nProvider } from "@/lib/i18n";
 import { CookieBanner } from "@/components/CookieBanner";
 import { QRShareButton } from "@/components/QRShareButton";
@@ -213,6 +214,7 @@ function RootComponent() {
       <I18nProvider>
         <Outlet />
         <Toaster position="top-center" />
+        <ConfirmHost />
         <CookieBanner />
         <QRShareButton />
         <UpdatePrompt />

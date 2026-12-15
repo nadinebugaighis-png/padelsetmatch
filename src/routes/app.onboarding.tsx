@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { SmallFirstPhoto } from "@/components/SmallFirstPhoto";
 import { levelFromRating, ratingForLevel } from "@/lib/level-label";
 import { LevelScale } from "@/components/LevelScale";
@@ -428,10 +429,10 @@ function Onboarding() {
   };
 
   // Exit: save when the profile is valid, otherwise confirm before discarding.
-  const requestExit = () => {
+  const requestExit = async () => {
     const missing = missingByStepDetailed[0] ?? [];
     if (missing.length === 0) { save.mutate({ destination: "profile" }); return; }
-    const ok = window.confirm(tr(
+    const ok = await askConfirm(tr(
       "Leave without saving? Your changes on this screen will be lost.",
       "¿Salir sin guardar? Se perderán los cambios de esta pantalla.",
       "Quitter sans enregistrer ? Les modifications de cet écran seront perdues.",

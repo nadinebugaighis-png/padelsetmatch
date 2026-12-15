@@ -1,4 +1,5 @@
 import { askForPushAfterMatch } from "@/lib/ask-push";
+import { askConfirm } from "@/lib/confirm";
 import { photoSrc } from "@/lib/photo-src";
 import { useEffect, useRef, useState } from "react";
 import { draftAfterSuccessfulSend } from "@/lib/qa-safety";
@@ -311,7 +312,7 @@ function EventDetail() {
       : me?.iAmHost
       ? tr("Stop playing in this match? Your spot opens up and you stay as organiser.", "¿Dejar de jugar en este partido? Tu plaza quedará libre y seguirás como organizadora.", "Ne plus jouer dans ce match ? Ta place se libère et tu restes organisateur·rice.")
       : tr("Leave this match? Your spot will open up for someone else.", "¿Salir de este partido? Tu plaza quedará libre para otro jugador.", "Quitter ce match ? Ta place sera libérée pour un autre joueur.");
-    if (!confirm(leaveMsg)) return;
+    if (!await askConfirm(leaveMsg)) return;
     try {
       await leave({ data: { id: eventId } });
       toast.success(tr("You left the match. Thanks for letting the group know.", "Has salido del partido. Gracias por avisar al grupo.", "Tu as quitté le match. Merci d'avoir prévenu le groupe."));
@@ -329,14 +330,14 @@ function EventDetail() {
   );
 
   const onCancel = async () => {
-    if (!confirm(tr("Cancel this match? Everyone who joined will be notified.", "¿Cancelar este partido? Avisaremos a todos los que se apuntaron.", "Annuler ce match ? Tous les inscrits seront prévenus."))) return;
+    if (!await askConfirm(tr("Cancel this match? Everyone who joined will be notified.", "¿Cancelar este partido? Avisaremos a todos los que se apuntaron.", "Annuler ce match ? Tous les inscrits seront prévenus."))) return;
     await cancel({ data: { id: eventId } });
     toast.success(tr("Match cancelled", "Partido cancelado", "Match annulé"));
     navigate({ to: "/app/events" });
   };
 
   const onDelete = async () => {
-    if (!confirm(tr("Delete this match permanently? This cannot be undone.", "¿Borrar este partido para siempre? No se puede deshacer.", "Supprimer ce match définitivement ? Irréversible."))) return;
+    if (!await askConfirm(tr("Delete this match permanently? This cannot be undone.", "¿Borrar este partido para siempre? No se puede deshacer.", "Supprimer ce match définitivement ? Irréversible."))) return;
     try {
       await deleteEvent({ data: { id: eventId } });
     } catch (e) {
@@ -376,7 +377,7 @@ function EventDetail() {
   };
 
   const onDeleteMessage = async (messageId: string) => {
-    if (!confirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) return;
+    if (!await askConfirm(tr("Delete this message?", "¿Borrar este mensaje?", "Supprimer ce message ?"))) return;
     try {
       await deleteMsg({ data: { messageId } });
       qc.invalidateQueries({ queryKey: ["event-msgs", eventId] });
@@ -391,7 +392,7 @@ function EventDetail() {
   };
 
   const onTransferHost = async (newHostProfileId: string, name: string) => {
-    if (!confirm(tr(`Pass hosting to ${name}? You'll stay in the match as a player.`, `¿Pasar la organización a ${name}? Seguirás en el partido como jugador.`, `Passer l'organisation à ${name} ? Tu resteras dans le match comme joueur.`))) return;
+    if (!await askConfirm(tr(`Pass hosting to ${name}? You'll stay in the match as a player.`, `¿Pasar la organización a ${name}? Seguirás en el partido como jugador.`, `Passer l'organisation à ${name} ? Tu resteras dans le match comme joueur.`))) return;
     try {
       await transferHost({ data: { id: eventId, new_host_profile_id: newHostProfileId } });
       toast.success(tr("Hosting passed", "Organización traspasada", "Organisation transférée"));

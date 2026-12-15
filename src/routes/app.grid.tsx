@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { tidyHeadline } from "@/lib/clean-headline";
 import { levelName, playerLevel, withRating } from "@/lib/level-label";
 import { photoSrc, prefetchPhoto } from "@/lib/photo-src";
@@ -297,12 +298,14 @@ function Discover() {
     onError: (e) => toast.error(e instanceof Error ? e.message : tr("Could not send report", "No se pudo enviar el reporte", "Impossible d'envoyer le signalement")),
   });
 
-  function handleReport(id: string, name: string) {
-    const isPhoto = window.confirm(
+  async function handleReport(id: string, name: string) {
+    const isPhoto = await askConfirm(
       tr(
-        `Report ${name}'s PHOTO as inappropriate?\n\nOK = report the photo\nCancel = report for another reason`,
-        `¿Reportar la FOTO de ${name} como inapropiada?\n\nAceptar = reportar la foto\nCancelar = reportar por otro motivo`,
+        `Report ${name}? Tell us whether it is the photo or something else.`,
+        `¿Reportar a ${name}? Dinos si es por la foto o por otro motivo.`,
+        `Signaler ${name} ? Dis-nous si c'est la photo ou autre chose.`,
       ),
+      { confirm: tr("The photo", "La foto", "La photo"), cancel: tr("Another reason", "Otro motivo", "Autre raison") },
     );
     if (isPhoto) {
       reportPhotoM.mutate(id);
@@ -310,16 +313,16 @@ function Discover() {
     }
     const reason = window.prompt(t("disc.reportPrompt", { name }));
     if (!reason || reason.trim().length < 3) return;
-    if (!window.confirm(t("disc.reportConfirm", { name }))) return;
+    if (!await askConfirm(t("disc.reportConfirm", { name }))) return;
     reportM.mutate({ id, reason: reason.trim() });
   }
-  function handleHide(id: string, name: string) {
+  async function handleHide(id: string, name: string) {
     const scope = "all";
-    if (!window.confirm(tr(`Hide ${name}? You can restore them from Hidden & blocked.`, `¿Ocultar a ${name}? Puedes recuperarlo desde Ocultos y bloqueados.`, `Masquer ${name} ? Tu peux le rétablir dans Masqué et bloqué.`))) return;
+    if (!await askConfirm(tr(`Hide ${name}? You can restore them from Hidden & blocked.`, `¿Ocultar a ${name}? Puedes recuperarlo desde Ocultos y bloqueados.`, `Masquer ${name} ? Tu peux le rétablir dans Masqué et bloqué.`))) return;
     hideM.mutate({ id, category: scope });
   }
-  function handleBlock(id: string, name: string) {
-    if (!window.confirm(t("disc.blockConfirm", { name }))) return;
+  async function handleBlock(id: string, name: string) {
+    if (!await askConfirm(t("disc.blockConfirm", { name }))) return;
     blockM.mutate(id);
   }
 

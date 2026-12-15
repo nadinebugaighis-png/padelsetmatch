@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { SmallFirstPhoto } from "@/components/SmallFirstPhoto";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -175,14 +176,14 @@ function AdminPage() {
                     {r.reported_photo_url && (
                       <button
                         disabled={clearPhotoM.isPending}
-                        onClick={() => { if (confirm(`Remove ${r.reported_name ?? "user"}'s photo?`)) clearPhotoM.mutate(r.reported_profile_id); }}
+                        onClick={async () => { if (await askConfirm(`Remove ${r.reported_name ?? "user"}'s photo?`)) clearPhotoM.mutate(r.reported_profile_id); }}
                         className="text-xs px-2.5 py-1 rounded-full bg-red-500/20 text-red-200 hover:bg-red-500/30"
                       >Remove photo</button>
                     )}
                     {!r.reported_suspended ? (
                       <button
                         disabled={suspendM.isPending}
-                        onClick={() => { if (confirm(`Suspend ${r.reported_name ?? "user"}?`)) suspendM.mutate({ profileId: r.reported_profile_id, suspend: true }); }}
+                        onClick={async () => { if (await askConfirm(`Suspend ${r.reported_name ?? "user"}?`)) suspendM.mutate({ profileId: r.reported_profile_id, suspend: true }); }}
                         className="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 hover:bg-amber-500/30"
                       >Suspend</button>
                     ) : (
@@ -287,8 +288,8 @@ function AdminPage() {
                         type="button"
                         aria-label={`${u.suspended ? "Reinstate" : "Suspend"} ${u.first_name ?? u.email ?? "member"}`}
                         disabled={suspendM.isPending}
-                        onClick={() => {
-                          if (u.suspended || confirm(`Suspend ${u.first_name ?? u.email ?? "this member"}? They will be hidden from the player directory.`)) {
+                        onClick={async () => {
+                          if (u.suspended || await askConfirm(`Suspend ${u.first_name ?? u.email ?? "this member"}? They will be hidden from the player directory.`)) {
                             suspendM.mutate({ userId: u.user_id, suspend: !u.suspended });
                           }
                         }}
@@ -357,7 +358,7 @@ function ModerateTab() {
     <button
       type="button"
       disabled={del.isPending}
-      onClick={() => { if (confirm(`${label}?`)) del.mutate({ kind, contentId: id }); }}
+      onClick={async () => { if (await askConfirm(`${label}?`)) del.mutate({ kind, contentId: id }); }}
       className="shrink-0 text-xs px-2.5 py-1 rounded-full bg-red-500/20 text-red-500 hover:bg-red-500/30"
     >
       Remove
@@ -514,7 +515,7 @@ function ReportedContent({ reason }: { reason: string }) {
               ) : (
                 <button
                   disabled={del.isPending}
-                  onClick={() => { if (confirm(`Remove this ${kind}?`)) del.mutate(); }}
+                  onClick={async () => { if (await askConfirm(`Remove this ${kind}?`)) del.mutate(); }}
                   className="text-xs px-2.5 py-1 rounded-full bg-red-500/20 text-red-300 hover:bg-red-500/30"
                 >Remove {kind}</button>
               )}

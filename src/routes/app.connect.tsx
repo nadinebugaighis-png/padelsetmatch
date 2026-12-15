@@ -1,4 +1,5 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { photoSrc } from "@/lib/photo-src";
 import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { HoldMenu } from "@/components/HoldMenu";
@@ -392,7 +393,7 @@ function ConnectPage() {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
-                            onSelect={() => { if (confirm(tr("Delete this post?", "¿Eliminar esta publicación?", "Supprimer cette publication ?"))) delMut.mutate(p.id); }}
+                            onSelect={async () => { if (await askConfirm(tr("Delete this post?", "¿Eliminar esta publicación?", "Supprimer cette publication ?"))) delMut.mutate(p.id); }}
                           >
                             <Trash2 className="w-3.5 h-3.5 mr-2" />{tr("Delete", "Eliminar", "Supprimer")}
                           </DropdownMenuItem>
@@ -403,7 +404,7 @@ function ConnectPage() {
                         <ReportContentButton kind="post" contentId={p.id} authorProfileId={p.author_profile_id} size="xs" />
                         {isAdmin && (
                           <button
-                            onClick={() => { if (confirm(tr("Remove this post as admin?", "¿Eliminar esta publicación como admin?", "Supprimer cette publication en tant qu'admin ?"))) adminDelMut.mutate({ kind: "post", id: p.id }); }}
+                            onClick={async () => { if (await askConfirm(tr("Remove this post as admin?", "¿Eliminar esta publicación como admin?", "Supprimer cette publication en tant qu'admin ?"))) adminDelMut.mutate({ kind: "post", id: p.id }); }}
                             className="p-1.5 text-[var(--ink)]/35 hover:text-destructive"
                             aria-label={tr("Remove (admin)", "Eliminar (admin)", "Supprimer (admin)")}
                           >
@@ -463,7 +464,7 @@ function ConnectPage() {
                                 copyText={c.body} copyLabel={tr("Copy", "Copiar", "Copier")} copiedLabel={tr("Copied", "Copiado", "Copié")}
                                 items={[
                                   { label: tr("Edit", "Editar", "Modifier"), icon: <Pencil className="w-4 h-4" />, onSelect: () => setEditingComment({ id: c.id, body: c.body }) },
-                                  { label: tr("Delete", "Eliminar", "Supprimer"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (confirm(tr("Delete this comment?", "¿Eliminar este comentario?", "Supprimer ce commentaire ?"))) delCommentMut.mutate(c.id); } },
+                                  { label: tr("Delete", "Eliminar", "Supprimer"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: async () => { if (await askConfirm(tr("Delete this comment?", "¿Eliminar este comentario?", "Supprimer ce commentaire ?"))) delCommentMut.mutate(c.id); } },
                                 ]}
                               >
                                 <div className="mb-0.5"><CommentName comment={c} /></div>
@@ -476,7 +477,7 @@ function ConnectPage() {
                                   className="flex-1 min-w-0 text-left rounded-md"
                                   hint={tr("Press and hold for options", "Mantén pulsado para opciones", "Appui long pour les options")}
                                   copyText={c.body} copyLabel={tr("Copy", "Copiar", "Copier")} copiedLabel={tr("Copied", "Copiado", "Copié")}
-                                  items={isAdmin ? [{ label: tr("Delete (admin)", "Eliminar (admin)", "Supprimer (admin)"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (confirm(tr("Remove this comment as admin?", "¿Eliminar este comentario como admin?", "Supprimer ce commentaire en tant qu'admin ?"))) adminDelMut.mutate({ kind: "comment", id: c.id }); } }] : []}
+                                  items={isAdmin ? [{ label: tr("Delete (admin)", "Eliminar (admin)", "Supprimer (admin)"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: async () => { if (await askConfirm(tr("Remove this comment as admin?", "¿Eliminar este comentario como admin?", "Supprimer ce commentaire en tant qu'admin ?"))) adminDelMut.mutate({ kind: "comment", id: c.id }); } }] : []}
                                 >
                                   <div className="mb-0.5"><CommentName comment={c} /></div>
                                   <span className="text-[var(--ink)]/84 whitespace-pre-wrap break-words">{c.body}</span>
@@ -783,10 +784,10 @@ function PostThread({ post, myProfileId, isAdmin, onClose }: { post: ConnectPost
                         items={mine
                           ? [
                               { label: tr("Edit", "Editar", "Modifier"), icon: <Pencil className="w-4 h-4" />, onSelect: () => setEditingComment({ id: c.id, body: c.body }) },
-                              { label: tr("Delete", "Eliminar", "Supprimer"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (confirm(tr("Delete this comment?", "¿Eliminar este comentario?", "Supprimer ce commentaire ?"))) delMut.mutate(c.id); } },
+                              { label: tr("Delete", "Eliminar", "Supprimer"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: async () => { if (await askConfirm(tr("Delete this comment?", "¿Eliminar este comentario?", "Supprimer ce commentaire ?"))) delMut.mutate(c.id); } },
                             ]
                           : isAdmin
-                            ? [{ label: tr("Delete (admin)", "Eliminar (admin)", "Supprimer (admin)"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: () => { if (confirm(tr("Remove this comment as admin?", "¿Eliminar este comentario como admin?", "Supprimer ce commentaire en tant qu'admin ?"))) adminDelMut.mutate(c.id); } }]
+                            ? [{ label: tr("Delete (admin)", "Eliminar (admin)", "Supprimer (admin)"), icon: <Trash2 className="w-4 h-4" />, destructive: true, onSelect: async () => { if (await askConfirm(tr("Remove this comment as admin?", "¿Eliminar este comentario como admin?", "Supprimer ce commentaire en tant qu'admin ?"))) adminDelMut.mutate(c.id); } }]
                             : []}
                       >
                         <p className="text-sm text-[var(--ink)]/90 whitespace-pre-wrap break-words">{c.body}</p>

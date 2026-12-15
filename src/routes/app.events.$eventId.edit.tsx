@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -63,7 +64,7 @@ function EditEvent() {
   };
 
   const onCancel = async () => {
-    if (!confirm(tr("Cancel this match? Players will see it as cancelled.", "¿Cancelar este partido? Los jugadores lo verán como cancelado.", "Annuler ce match ? Les joueurs le verront comme annulé."))) return;
+    if (!await askConfirm(tr("Cancel this match? Players will see it as cancelled.", "¿Cancelar este partido? Los jugadores lo verán como cancelado.", "Annuler ce match ? Les joueurs le verront comme annulé."))) return;
     setBusy(true);
     try {
       await cancel({ data: { id: eventId } });
@@ -79,7 +80,7 @@ function EditEvent() {
   };
 
   const onDelete = async () => {
-    if (!confirm(tr("Delete this match permanently? This cannot be undone.", "¿Eliminar este partido permanentemente? Esta acción no se puede deshacer.", "Supprimer ce match définitivement ? Irréversible."))) return;
+    if (!await askConfirm(tr("Delete this match permanently? This cannot be undone.", "¿Eliminar este partido permanentemente? Esta acción no se puede deshacer.", "Supprimer ce match définitivement ? Irréversible."))) return;
     setBusy(true);
     try {
       await deleteEvent({ data: { id: eventId } });

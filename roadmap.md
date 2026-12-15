@@ -200,3 +200,9 @@
 - [x] Spanish versions: /sobre-padelsetmatch, /buscar-jugadores-padel-madrid, /apps-padel-madrid, paired with the English pages.
 - [ ] Off-site mentions (reviews, Reddit replies, club and directory listings): waits on Nadine, cannot be done from the app.
 - [ ] Link Google Search Console so search results can be tracked: waits on Nadine.
+
+## Notices, upcoming games and pozo structure (15 December 2026)
+- [x] Notices: solid deep-green cards, calm wording for technical failures, styled confirmation window replacing every system pop-up.
+- [x] Play page: "Coming up" lists games already made for later days under Today and Tomorrow.
+- [x] Pozos and americanas: organiser picks courts and length; the app shows players, rounds, round times and courts filling four by four.
+- [ ] Pozo on the day (draw, scores, automatic court moves): not built; only as a complete feature if Nadine asks.

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -153,7 +154,7 @@ function CommunitiesPage() {
                       </button>
                       {mine.length > 1 && (
                         <button type="button" disabled={leaveM.isPending}
-                          onClick={() => { if (window.confirm(tr(`Leave ${c.label}?`, `¿Salir de ${c.label}?`, `Quitter ${c.label} ?`))) leaveM.mutate(c); }}
+                          onClick={async () => { if (await askConfirm(tr(`Leave ${c.label}?`, `¿Salir de ${c.label}?`, `Quitter ${c.label} ?`))) leaveM.mutate(c); }}
                           className="mr-4 sm:mr-5 text-serif italic text-[13px] text-[var(--ink)]/70 underline-offset-4 hover:underline disabled:opacity-50">
                           {tr("Leave", "Salir", "Quitter")}
                         </button>

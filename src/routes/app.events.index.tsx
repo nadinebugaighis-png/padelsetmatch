@@ -40,7 +40,7 @@ import { Button } from "@/components/ui/button";
 import { CreateMatchChooser } from "@/components/CreateMatchChooser";
 import { clubVenueFor } from "@/lib/club-venues";
 import { useCompetitionUnread } from "@/lib/use-competition-unread";
-import { defaultMatchDays, groupByDay, toggleMatchDay, MATCH_DAYS_STORAGE_KEY, restoreMatchDays, serializeMatchDays } from "@/lib/match-date-selection";
+import { comingUpAfter, defaultMatchDays, groupByDay, toggleMatchDay, MATCH_DAYS_STORAGE_KEY, restoreMatchDays, serializeMatchDays } from "@/lib/match-date-selection";
 
 export const Route = createFileRoute("/app/events/")({
   head: () => ({
@@ -244,18 +244,30 @@ function EventsPage() {
 
   const all = (eventsQ.data?.events ?? []) as EventLite[];
 
-  const filtered = useMemo(() => {
+  // Everything that may be listed, before the day choice is applied.
+  const listable = useMemo(() => {
     const chosen = areas.filter((a) => areaKeys.has(a.key));
     const nowMs = Date.now();
     return all
       .filter((e) => e.time_tbd || new Date(e.starts_at).getTime() + (e.duration_minutes ?? 90) * 60000 > nowMs)
-      .filter((e) => selectedDays.has(dayKey(new Date(e.starts_at))))
       // Hide empty ready-made "pick the time" games: players found them confusing on small phones.
       .filter((e) => !(e.time_tbd && (e.participants ?? []).filter(Boolean).length === 0))
       .filter((e) => chosen.length === 0 || chosen.some((a) => eventInArea(e, a)))
       .filter((e) => passesFilters(e, filters, myLevel))
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  }, [all, selectedDays, areas, areaKeys, filters, myLevel]);
+  }, [all, areas, areaKeys, filters, myLevel]);
+
+  const filtered = useMemo(
+    () => listable.filter((e) => selectedDays.has(dayKey(new Date(e.starts_at)))),
+    [listable, selectedDays],
+  );
+
+  // Matches already made for later days, shown under the chosen days so players
+  // can plan ahead and the page is never empty while games exist.
+  const comingUp = useMemo(
+    () => comingUpAfter(listable, selectedDays, days.map(dayKey), (e) => dayKey(new Date(e.starts_at))),
+    [listable, selectedDays, days],
+  );
 
 
   const myEvents = useMemo(
@@ -501,7 +513,7 @@ function EventsPage() {
                   </div>
                 ))}
               </div>
-            ) : filtered.length === 0 ? (
+            ) : filtered.length === 0 && comingUp.length === 0 ? (
               <EmptyFeed
                 onClearFilters={filterCount > 0 || areaKeys.size > 0 ? () => { setFilters(NO_FILTERS); setAreaKeys(new Set()); } : undefined}
                 onResetDays={() =>
@@ -523,6 +535,30 @@ function EventsPage() {
                     onManage={(e) => navigate({ to: "/app/events/$eventId", params: { eventId: e.id } })}
                     tr={tr}
                   />
+                )}
+                {comingUp.length > 0 && (
+                  <div className={filtered.length > 0 ? "pt-8" : ""}>
+                    {filtered.length === 0 && (
+                      <p className="mb-6 text-[15px] leading-relaxed text-[var(--ink)]/80">
+                        {tr("Nothing on the days you chose yet. Here is what is already planned.", "Aún no hay nada en los días elegidos. Esto es lo que ya está previsto.", "Rien pour les jours choisis. Voici ce qui est déjà prévu.")}
+                      </p>
+                    )}
+                    <div className="mb-5 flex items-center gap-3">
+                      <span className="text-[10.5px] uppercase tracking-[0.24em] text-[var(--ink)]/86">{tr("Coming up", "Próximamente", "À venir")}</span>
+                      <span aria-hidden className="h-px flex-1 bg-[var(--ink)]/12" />
+                    </div>
+                    <FeedSection
+                      title={tr("Coming up", "Próximamente", "À venir")}
+                      events={comingUp}
+                      daySlots={dayToneSlots}
+                      locale={locale}
+                      pending={pending}
+                      onOpen={(id) => navigate({ to: "/app/events/$eventId", params: { eventId: id } })}
+                      onJoin={instantJoin}
+                      onManage={(e) => navigate({ to: "/app/events/$eventId", params: { eventId: e.id } })}
+                      tr={tr}
+                    />
+                  </div>
                 )}
               </div>
             )}

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { levelName, levelRangeWithRating, levelRating } from "@/lib/level-label";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -193,7 +194,7 @@ function GuestMatchRoom() {
 
   const leaveMatch = async () => {
     if (!token) return;
-    if (!confirm(tr("Leave this match?", "¿Salir del partido?", "Quitter ce match ?"))) return;
+    if (!await askConfirm(tr("Leave this match?", "¿Salir del partido?", "Quitter ce match ?"))) return;
     try {
       await leave({ data: { eventId, token } });
     } catch { toast.error(tr("Could not leave. Please retry.", "No se pudo salir. Reintenta.", "Impossible de quitter. Réessaie.")); return; }

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronRight } from "lucide-react";
@@ -28,7 +29,7 @@ function SettingsPage() {
   const deleteAcct = useServerFn(deleteMyAccount);
 
   const onDelete = async () => {
-    if (!confirm(t("prof.deleteConfirm"))) return;
+    if (!await askConfirm(t("prof.deleteConfirm"))) return;
     try {
       await deleteAcct();
       await supabase.auth.signOut();

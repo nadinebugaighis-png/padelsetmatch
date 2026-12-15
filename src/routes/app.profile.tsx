@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import { SmallFirstPhoto } from "@/components/SmallFirstPhoto";
 import { playerLevel } from "@/lib/level-label";
@@ -103,7 +104,7 @@ function ProfilePage() {
 
 
   const onDelete = async () => {
-    if (!confirm(t("prof.deleteConfirm"))) return;
+    if (!await askConfirm(t("prof.deleteConfirm"))) return;
     try {
       await deleteAcct();
       await supabase.auth.signOut();

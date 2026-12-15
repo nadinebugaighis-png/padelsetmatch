@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -156,7 +157,7 @@ export function AlertsSheet({ open, onClose, seedCity }: Props) {
                       </label>
                       <button
                         onClick={async () => {
-                          if (!confirm(tr("Delete this alert?", "¿Eliminar esta alerta?", "Supprimer cette alerte ?"))) return;
+                          if (!await askConfirm(tr("Delete this alert?", "¿Eliminar esta alerta?", "Supprimer cette alerte ?"))) return;
                           await del({ data: { id: a.id } });
                           qc.invalidateQueries({ queryKey: ["my-match-alerts"] });
                         }}

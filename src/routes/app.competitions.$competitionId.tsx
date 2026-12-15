@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { photoSrc } from "@/lib/photo-src";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -9,6 +10,8 @@ import { ArrowLeft, ArrowUpRight, CalendarDays, Lock, LockOpen, MapPin, Pencil, 
 import { CompetitionForm } from "@/components/CompetitionForm";
 import { CompetitionInviteSheet } from "@/components/CompetitionInviteSheet";
 import { CompetitionChat } from "@/components/CompetitionChat";
+import { PozoBoard } from "@/components/PozoBoard";
+import { eventMinutes, structuredFormat } from "@/lib/pozo-plan";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -77,7 +80,7 @@ function CompetitionDetail() {
   const start = new Date(comp.starts_at);
   const end = comp.ends_at ? new Date(comp.ends_at) : null;
   const when = start.toLocaleString(locale, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
-    + (end ? ` – ${end.toLocaleDateString(locale, { day: "numeric", month: "short" })}` : "");
+    + (end && end.toDateString() !== start.toDateString() ? ` – ${end.toLocaleDateString(locale, { day: "numeric", month: "short" })}` : "");
   const creator = byId.get(comp.creator_profile_id);
   const hosted = canRegisterInApp(comp);
   const signupLink = safeSignupUrl(comp.signup_url);
@@ -85,6 +88,7 @@ function CompetitionDetail() {
   const canEdit = canEditCompetition(comp.creator_profile_id, me, isAdmin === true);
   const closed = competitionSignupsClosed(comp);
   const chatAllowed = canUseCompetitionChat(comp, me, joined);
+  const structured = structuredFormat(comp.format);
 
   if (editing && canEdit) return <CompetitionForm initial={comp} onDone={async () => {
     await Promise.all([
@@ -105,7 +109,7 @@ function CompetitionDetail() {
       } else {
         const { error } = await supabase.from("competition_entries").insert({ competition_id: comp!.id, profile_id: me });
         if (error) throw error;
-        toast.success(tr("You're in", "Estás dentro", "Tu es inscrit·e"));
+        toast.success(tr("You're in", "Estás dentro", "Tu es inscrit·e"), { description: `${comp!.title} · ${start.toLocaleString(locale, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` });
       }
       await qc.invalidateQueries({ queryKey: ["competition", competitionId] });
       qc.invalidateQueries({ queryKey: ["competitions"] });
@@ -138,7 +142,7 @@ function CompetitionDetail() {
   }
 
   async function remove() {
-    if (!confirm(tr("Delete this event?", "¿Eliminar este evento?", "Supprimer cet événement ?"))) return;
+    if (!await askConfirm(tr("Delete this event?", "¿Eliminar este evento?", "Supprimer cet événement ?"))) return;
     try {
       await removeComp({ data: { id: comp!.id } });
     } catch (e) {
@@ -197,6 +201,20 @@ function CompetitionDetail() {
                     ? tr("Re-open sign-ups", "Reabrir inscripciones", "Rouvrir les inscriptions")
                     : tr("Close sign-ups", "Cerrar inscripciones", "Fermer les inscriptions")}
               </Button>
+            )}
+            {structured && (
+              <PozoBoard
+                format={structured}
+                capacity={comp.capacity}
+                signedUp={total}
+                minutes={eventMinutes(comp.starts_at, comp.ends_at)}
+                startsAt={comp.starts_at}
+                locale={locale}
+                players={entries.map((e) => {
+                  const p = byId.get(e.profile_id);
+                  return { id: e.profile_id, name: p?.first_name ?? tr("Player", "Jugador", "Joueur"), photo: p?.photo_url ?? null, me: e.profile_id === me };
+                })}
+              />
             )}
             {(total === 0 || seesNames) && (
               <h2 className="mt-7 mb-2 text-[10px] uppercase tracking-[0.25em] text-foreground/60">{tr("Players", "Jugadores", "Joueurs")}</h2>

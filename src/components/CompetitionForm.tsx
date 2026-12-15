@@ -4,14 +4,16 @@ import { useServerFn } from "@tanstack/react-start";
 import { getIsAdmin } from "@/lib/admin.functions";
 import { Switch } from "@/components/ui/switch";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ImagePlus } from "lucide-react";
+import { ArrowLeft, ImagePlus, Minus, Plus } from "lucide-react";
+import { PozoBoard } from "@/components/PozoBoard";
+import { EVENT_LENGTHS, MAX_COURTS, MIN_COURTS, PLAYERS_PER_COURT, clampCourts, courtsForCapacity, eventMinutes, structuredFormat } from "@/lib/pozo-plan";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MatchDateTimePicker } from "@/components/MatchDateTimePicker";
-import { useTr } from "@/lib/i18n";
+import { useTr, useI18n } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import { COMPETITION_FORMATS, clampCompetitionCapacity, formatLabel, myProfileId, safeSignupUrl, safeWhatsAppUrl } from "@/lib/competitions";
 
@@ -30,6 +32,14 @@ export function CompetitionForm({ initial, onDone }: { initial?: Competition; on
   const [start, setStart] = useState(initial ? formatDate(new Date(initial.starts_at), "yyyy-MM-dd\'T\'HH:mm") : "");
   const [end, setEnd] = useState(initial?.ends_at ? formatDate(new Date(initial.ends_at), "yyyy-MM-dd\'T\'HH:mm") : "");
   const [capacity, setCapacity] = useState(initial?.capacity ?? 16);
+  // Pozos and americanas are planned by courts and length; the app works out the rest.
+  const [courts, setCourts] = useState(initial ? courtsForCapacity(initial.capacity) : 4);
+  const [length, setLength] = useState<number>(() => {
+    const minutes = initial ? eventMinutes(initial.starts_at, initial.ends_at) : 120;
+    return EVENT_LENGTHS.reduce((best, option) => (Math.abs(option - minutes) < Math.abs(best - minutes) ? option : best), 120);
+  });
+  const { lang } = useI18n();
+  const locale = lang === "es" ? "es" : lang === "fr" ? "fr" : "en-GB";
   const [level, setLevel] = useState(initial?.level_note ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [poster, setPoster] = useState<File | null>(null);
@@ -42,6 +52,8 @@ export function CompetitionForm({ initial, onDone }: { initial?: Competition; on
   const { data: isAdmin } = useQuery({ queryKey: ["is-admin"], queryFn: () => checkAdmin(), retry: false });
 
   const takesSignups = inApp || hosted;
+  const structured = structuredFormat(format);
+  const places = courts * PLAYERS_PER_COURT;
 
   async function submit() {
     if (title.trim().length < 2 || !club.trim() || !start) {
@@ -81,8 +93,10 @@ export function CompetitionForm({ initial, onDone }: { initial?: Competition; on
         format,
         club_name: club.trim(),
         starts_at: new Date(start).toISOString(),
-        ends_at: end ? new Date(end).toISOString() : null,
-        capacity: takesSignups ? clampCompetitionCapacity(capacity) : 16,
+        ends_at: structured
+          ? new Date(new Date(start).getTime() + length * 60000).toISOString()
+          : end ? new Date(end).toISOString() : null,
+        capacity: !takesSignups ? 16 : structured ? places : clampCompetitionCapacity(capacity),
         hosted: isAdmin ? hosted : (initial?.hosted ?? false),
         in_app_signup: takesSignups,
         signup_url: takesSignups ? null : link,
@@ -142,10 +156,24 @@ export function CompetitionForm({ initial, onDone }: { initial?: Competition; on
           <div className={label}>{tr("Starts", "Empieza", "Début")}</div>
           <MatchDateTimePicker value={start} onChange={setStart} />
         </div>
-        <div className="space-y-1.5">
-          <div className={label}>{tr("Ends (optional, for leagues)", "Termina (opcional, para ligas)", "Fin (optionnel, pour les ligues)")}</div>
-          <MatchDateTimePicker value={end} onChange={setEnd} />
-        </div>
+        {structured ? (
+          <div className="space-y-1.5">
+            <div className={label}>{tr("How long", "Duración", "Durée")}</div>
+            <div className="grid grid-cols-3 gap-2">
+              {EVENT_LENGTHS.map((minutes) => (
+                <Button variant="outline" key={minutes} type="button" aria-pressed={length === minutes} onClick={() => setLength(minutes)}
+                  className={`h-11 rounded-full border text-sm ${length === minutes ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--cream)] hover:bg-[var(--ink)] hover:text-[var(--cream)]" : "border-[var(--ink)]/20 bg-white text-[var(--ink)]"}`}>
+                  {minutes === 90 ? "1 h 30" : minutes === 120 ? "2 h" : "2 h 30"}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <div className={label}>{tr("Ends (optional, for leagues)", "Termina (opcional, para ligas)", "Fin (optionnel, pour les ligues)")}</div>
+            <MatchDateTimePicker value={end} onChange={setEnd} />
+          </div>
+        )}
         {isAdmin && (
           <label className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--gold)]/45 bg-white px-4 py-3">
             <span>
@@ -162,14 +190,34 @@ export function CompetitionForm({ initial, onDone }: { initial?: Competition; on
           </span>
           <Switch checked={takesSignups} disabled={hosted} onCheckedChange={setInApp} />
         </label>
+        {takesSignups && structured && (
+          <div className="space-y-1.5">
+            <div className={label}>{tr("Courts", "Pistas", "Terrains")}</div>
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--ink)]/16 bg-white px-3 py-2.5">
+              <Button type="button" variant="outline" size="icon" disabled={courts <= MIN_COURTS} onClick={() => setCourts(clampCourts(courts - 1))}
+                aria-label={tr("One court fewer", "Una pista menos", "Un terrain de moins")} className="size-11 shrink-0 rounded-full border-[var(--ink)]/20"><Minus className="size-4" /></Button>
+              <div className="min-w-0 text-center" aria-live="polite">
+                <div className="text-serif text-[24px] leading-none text-[var(--ink)]">{tr(`${courts} courts`, `${courts} pistas`, `${courts} terrains`)}</div>
+                <div className="mt-1 text-[10px] uppercase tracking-[0.2em] text-[var(--ink)]/78">{tr(`${places} players`, `${places} jugadores`, `${places} joueurs`)}</div>
+              </div>
+              <Button type="button" variant="outline" size="icon" disabled={courts >= MAX_COURTS} onClick={() => setCourts(clampCourts(courts + 1))}
+                aria-label={tr("One court more", "Una pista más", "Un terrain de plus")} className="size-11 shrink-0 rounded-full border-[var(--ink)]/20"><Plus className="size-4" /></Button>
+            </div>
+          </div>
+        )}
+        {takesSignups && structured && (
+          <div className="-mt-1">
+            <PozoBoard preview format={structured} capacity={places} signedUp={0} minutes={length} startsAt={start ? new Date(start).toISOString() : null} players={[]} locale={locale} />
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-3">
-          {takesSignups && (
+          {takesSignups && !structured && (
             <div className="space-y-1.5">
               <div className={label}>{tr("Players", "Jugadores", "Joueurs")}</div>
               <Input type="number" inputMode="numeric" min={4} max={128} value={capacity} onChange={(e) => setCapacity(Number(e.target.value) || 0)} onBlur={() => setCapacity(clampCompetitionCapacity(capacity))} />
             </div>
           )}
-          <div className={`space-y-1.5 ${takesSignups ? "" : "col-span-2"}`}>
+          <div className={`space-y-1.5 ${takesSignups && !structured ? "" : "col-span-2"}`}>
             <div className={label}>{tr("Level (optional)", "Nivel (opcional)", "Niveau (optionnel)")}</div>
             <Input value={level} maxLength={60} onChange={(e) => setLevel(e.target.value)} placeholder={tr("All levels", "Todos los niveles", "Tous niveaux")} />
           </div>

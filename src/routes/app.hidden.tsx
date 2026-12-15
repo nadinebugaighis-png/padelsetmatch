@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getHiddenAndBlocked, unhideProfile, unblockProfile } from "@/lib/app.functions";
@@ -125,9 +126,9 @@ function HiddenBlockedPage() {
               </div>
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   const who = r.first_name ?? tr("this player", "este jugador", "ce joueur");
-                  if (window.confirm(tr(`Unblock ${who}? You'll see each other again.`, `¿Desbloquear a ${who}? Volveréis a veros.`, `Débloquer ${who} ? Vous vous verrez de nouveau.`))) {
+                  if (await askConfirm(tr(`Unblock ${who}? You'll see each other again.`, `¿Desbloquear a ${who}? Volveréis a veros.`, `Débloquer ${who} ? Vous vous verrez de nouveau.`))) {
                     unblockM.mutate(r.profile_id);
                   }
                 }}

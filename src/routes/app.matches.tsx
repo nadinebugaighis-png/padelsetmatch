@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { askConfirm } from "@/lib/confirm";
 import { playerLevel } from "@/lib/level-label";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -52,7 +53,7 @@ function Matches() {
       `¿Eliminar toda la conversación con ${name}? No se puede deshacer.`,
       `Supprimer toute la conversation avec ${name} ? Irréversible.`,
     );
-    if (!window.confirm(confirmMsg)) return;
+    if (!await askConfirm(confirmMsg)) return;
     setBusyId(matchId);
     try {
       await deleteThread({ data: { matchId } });

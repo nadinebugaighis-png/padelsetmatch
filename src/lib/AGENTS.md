@@ -19,3 +19,4 @@
 
 - Direct messages have no intro limit or Accept/Ignore gate: send_intro_message opens an accepted thread at once and only blocks stop messaging, because the one-message rule confused players.
 - Compatibility reads use aiCompatibilityQuery only for an open player detail, never feed warming or answer-triggered refresh; submitQaAnswer preserves cached reads and getAiCompatibility reuses current-model/language reads regardless of answer counts, to avoid unsolicited AI costs.
+- Community photo links are signed by the server only for posts already loaded as the signed-in player; storage rules let a player read just their own uploads. Invitees may only answer a pending match invite (database trigger); hosts alone reopen or move one.

@@ -434,7 +434,7 @@ function EventsPage() {
           <div role="tablist" aria-label={tr("Matches", "Partidos", "Matchs")} className="flex min-w-0 items-end gap-4 max-[380px]:gap-3 sm:gap-7">
             {(["find", "mine"] as const).map((value) => (
               <Button key={value} role="tab" aria-selected={mode === value} variant="ghost" onClick={() => setMode(value)}
-                className={`h-11 sm:h-10 shrink-0 whitespace-nowrap rounded-none px-0 text-[13px] max-[380px]:text-[12px] sm:text-[15px] shadow-none border-b-[1.5px] -mb-px hover:bg-transparent ${mode === value ? "font-semibold border-primary text-primary" : "font-normal border-transparent text-muted-foreground"}`}>
+                className={`h-11 sm:h-10 shrink-0 gap-1 whitespace-nowrap rounded-none px-0 text-[13px] max-[380px]:text-[12px] sm:text-[15px] shadow-none border-b-[1.5px] -mb-px hover:bg-transparent ${mode === value ? "font-semibold border-primary text-primary" : "font-normal border-transparent text-muted-foreground"}`}>
                 {value === "find" ? tr("Find a match", "Buscar partido", "Trouver un match") : tr("My matches", "Mis partidos", "Mes matchs")}
                 {value === "mine" && mineCount > 0 && <span className="text-[11px] font-normal text-muted-foreground">{mineCount}</span>}
               </Button>
@@ -541,11 +541,6 @@ function EventsPage() {
                 )}
                 {comingUp.length > 0 && (
                   <div className={filtered.length > 0 ? "pt-8" : ""}>
-                    {filtered.length === 0 && (
-                      <p className="mb-6 text-[15px] leading-relaxed text-[var(--ink)]/80">
-                        {tr("Nothing on the days you chose yet. Here is what is already planned.", "Aún no hay nada en los días elegidos. Esto es lo que ya está previsto.", "Rien pour les jours choisis. Voici ce qui est déjà prévu.")}
-                      </p>
-                    )}
                     <div className="mb-5 flex items-center gap-3">
                       <span className="text-[10.5px] uppercase tracking-[0.24em] text-[var(--ink)]/86">{tr("Coming up", "Próximamente", "À venir")}</span>
                       <span aria-hidden className="h-px flex-1 bg-[var(--ink)]/12" />

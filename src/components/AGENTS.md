@@ -3,3 +3,5 @@
 - Render chat bodies through MessageText: safe web links isolate their tap events from message menus, use the existing native external opener, and wrap anywhere so long invitations stay inside bubbles.
 
 - Keep the shared AuthScreen signup and sign-in modes in one component with inline agreement and a bottom mode link, so native and web entry pages stay consistent without duplicating authentication flows.
+
+- Connect uses private connect-photos attachments and desired-state likes; never store uploaded photo URLs or likes in device storage, so edits, deletion and account cleanup retain ownership.

@@ -20,7 +20,7 @@ const max = { id: "max", first_name: "Max v.T", photo_url: "saved-photo", zone: 
 let authors: typeof max[];
 let authorError: null | { message: string };
 const profileIds = vi.fn();
-const context = { supabase: { from: (table: string) => {
+const context = { supabase: { rpc: async () => ({ data: [], error: null }), from: (table: string) => {
   let ids: string[] = [];
   const query: any = {
     select: () => query, order: () => query, limit: () => query, eq: () => query,

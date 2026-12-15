@@ -578,6 +578,40 @@ export type Database = {
           },
         ]
       }
+      connect_post_likes: {
+        Row: {
+          created_at: string
+          post_id: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          post_id: string
+          profile_id: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connect_post_likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "connect_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connect_post_likes_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       connect_posts: {
         Row: {
           author_profile_id: string | null
@@ -587,6 +621,7 @@ export type Database = {
           created_at: string
           expires_at: string | null
           id: string
+          photo_path: string | null
           title: string
           updated_at: string
         }
@@ -599,6 +634,7 @@ export type Database = {
           created_at?: string
           expires_at?: string | null
           id?: string
+          photo_path?: string | null
           title: string
           updated_at?: string
         }
@@ -610,6 +646,7 @@ export type Database = {
           created_at?: string
           expires_at?: string | null
           id?: string
+          photo_path?: string | null
           title?: string
           updated_at?: string
         }
@@ -2506,6 +2543,14 @@ export type Database = {
         }[]
       }
       connect_area_param: { Args: { _key: string }; Returns: string }
+      connect_like_counts: {
+        Args: { _ids: string[] }
+        Returns: {
+          like_count: number
+          liked_by_me: boolean
+          post_id: string
+        }[]
+      }
       current_user_is_adult: {
         Args: Record<PropertyKey, never>
         Returns: boolean

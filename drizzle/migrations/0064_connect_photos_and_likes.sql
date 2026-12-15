@@ -1,0 +1,17 @@
+ALTER TABLE public.connect_posts ADD COLUMN photo_path text;
+CREATE FUNCTION public.guard_connect_photo() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$ BEGIN IF NEW.photo_path IS NOT NULL AND (TG_OP = 'INSERT' OR NEW.photo_path IS DISTINCT FROM OLD.photo_path) THEN IF NEW.photo_path !~ ('^' || auth.uid()::text || '/[a-f0-9-]+\.(jpg|png|webp)$') THEN RAISE EXCEPTION 'Photo must belong to the posting player'; END IF; END IF; RETURN NEW; END $$;
+CREATE TRIGGER guard_connect_photo BEFORE INSERT OR UPDATE ON public.connect_posts FOR EACH ROW EXECUTE FUNCTION public.guard_connect_photo();
+CREATE TABLE public.connect_post_likes (post_id uuid NOT NULL REFERENCES public.connect_posts(id) ON DELETE CASCADE, profile_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(post_id, profile_id));
+CREATE INDEX connect_post_likes_profile_idx ON public.connect_post_likes(profile_id);
+GRANT SELECT, INSERT, DELETE ON public.connect_post_likes TO authenticated;
+GRANT ALL ON public.connect_post_likes TO service_role;
+ALTER TABLE public.connect_post_likes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Community players read likes" ON public.connect_post_likes FOR SELECT TO authenticated USING ((select public.current_user_is_adult()) AND EXISTS (SELECT 1 FROM public.connect_posts p WHERE p.id = post_id));
+CREATE POLICY "Players add own like" ON public.connect_post_likes FOR INSERT TO authenticated WITH CHECK (profile_id = (select public.my_profile_id()) AND (select public.current_user_is_adult()) AND EXISTS (SELECT 1 FROM public.connect_posts p WHERE p.id = post_id));
+CREATE POLICY "Players remove own like" ON public.connect_post_likes FOR DELETE TO authenticated USING (profile_id = (select public.my_profile_id()));
+CREATE FUNCTION public.connect_like_counts(_ids uuid[]) RETURNS TABLE(post_id uuid, like_count bigint, liked_by_me boolean) LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$ SELECT l.post_id, count(*), bool_or(l.profile_id = (select public.my_profile_id())) FROM public.connect_post_likes l WHERE l.post_id = ANY(_ids) GROUP BY l.post_id $$;
+REVOKE ALL ON FUNCTION public.connect_like_counts(uuid[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.connect_like_counts(uuid[]) TO authenticated, service_role;
+CREATE POLICY "Players upload community photos" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'connect-photos' AND (storage.foldername(name))[1] = (select auth.uid())::text AND (select public.current_user_is_adult()));
+CREATE POLICY "Players read visible community photos" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'connect-photos' AND ((storage.foldername(name))[1] = (select auth.uid())::text OR EXISTS (SELECT 1 FROM public.connect_posts p WHERE p.photo_path = name)));
+CREATE POLICY "Players remove own community photos" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'connect-photos' AND (storage.foldername(name))[1] = (select auth.uid())::text);

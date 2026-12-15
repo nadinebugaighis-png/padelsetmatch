@@ -449,6 +449,13 @@
       "when": 1796211914561,
       "tag": "0063_remove_one_message_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797316310222,
+      "tag": "0064_connect_photos_and_likes",
+      "breakpoints": true
     }
   ]
 }

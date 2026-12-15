@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { decodeLocation } from "./types";
+import { CONNECT_PHOTO_BUCKET, connectPhotoPath, ownedConnectPhoto } from "./connect-media";
 
 type ConnectAuthor = { first_name: string | null; photo_url: string | null; city: string | null };
 type AuthorRow = { id: string; first_name: string | null; photo_url: string | null; zone: string | null; locations: string[] | null };
@@ -27,6 +28,10 @@ export type ConnectPost = {
   author: ConnectAuthor | null;
   comment_count: number;
   latest_comments: ConnectComment[];
+  photo_path: string | null;
+  photo_url: string | null;
+  like_count: number;
+  liked_by_me: boolean;
 };
 
 export type ConnectComment = {
@@ -95,11 +100,22 @@ export const listConnectPosts = createServerFn({ method: "GET" })
         ]);
       }
     });
+    const [{ data: likes, error: likesError }, { data: photos, error: photosError }] = await Promise.all([
+      postIds.length ? context.supabase.rpc("connect_like_counts", { _ids: postIds }) : Promise.resolve({ data: [], error: null }),
+      posts.some((p) => p.photo_path) ? context.supabase.storage.from(CONNECT_PHOTO_BUCKET).createSignedUrls(posts.flatMap((p) => p.photo_path ? [p.photo_path] : []), 3600) : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (likesError) throw likesError;
+    if (photosError) throw photosError;
+    const likeMap = new Map((likes ?? []).map((l) => [l.post_id, l]));
+    const photoMap = new Map((photos ?? []).map((p) => [p.path, p.signedUrl]));
     return posts.map<ConnectPost>((p) => {
       const author = p.author_profile_id ? authorMap.get(p.author_profile_id) ?? null : null;
       return {
         ...p,
         author,
+        photo_url: p.photo_path ? photoMap.get(p.photo_path) ?? null : null,
+        like_count: Number(likeMap.get(p.id)?.like_count ?? 0),
+        liked_by_me: likeMap.get(p.id)?.liked_by_me ?? false,
         comment_count: countMap.get(p.id) ?? 0,
         latest_comments: (latestMap.get(p.id) ?? []).reverse(),
       };
@@ -113,11 +129,13 @@ export const createConnectPost = createServerFn({ method: "POST" })
       category: z.enum(CATEGORIES),
       city: z.string().max(80).optional().nullable(),
       title: z.string().min(3).max(120),
-      body: z.string().min(3).max(2000),
+      body: z.string().trim().min(3).max(2000),
+      photoPath: connectPhotoPath,
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
     const myId = await myProfileId(context.supabase, context.userId);
+    if (data.photoPath && !ownedConnectPhoto(data.photoPath, context.userId)) throw new Error("Photo must belong to you");
     const { data: row, error } = await context.supabase
       .from("connect_posts")
       .insert({
@@ -126,6 +144,7 @@ export const createConnectPost = createServerFn({ method: "POST" })
         city: data.city?.trim() || null,
         title: data.title.trim(),
         body: data.body.trim(),
+        photo_path: data.photoPath ?? null,
       })
       .select("id")
       .single();
@@ -137,8 +156,14 @@ export const deleteConnectPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("connect_posts").delete().eq("id", data.id);
+    const { data: gone, error } = await context.supabase.from("connect_posts").delete().eq("id", data.id).select("id, photo_path");
     if (error) throw error;
+    if (!gone?.length) throw new Error("You cannot delete this post");
+    if (gone[0].photo_path) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error: cleanupError } = await supabaseAdmin.storage.from(CONNECT_PHOTO_BUCKET).remove([gone[0].photo_path]);
+      if (cleanupError) throw new Error("Post deleted, but photo cleanup failed");
+    }
     return { ok: true };
   });
 
@@ -150,20 +175,30 @@ export const updateConnectPost = createServerFn({ method: "POST" })
       category: z.enum(CATEGORIES),
       city: z.string().max(80).optional().nullable(),
       title: z.string().min(3).max(120),
-      body: z.string().min(3).max(2000),
+      body: z.string().trim().min(3).max(2000),
+      photoPath: connectPhotoPath,
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
+    if (data.photoPath && !ownedConnectPhoto(data.photoPath, context.userId)) throw new Error("Photo must belong to you");
+    const { data: previous, error: readError } = await context.supabase.from("connect_posts").select("photo_path").eq("id", data.id).single();
+    if (readError) throw readError;
+    const { data: updated, error } = await context.supabase
       .from("connect_posts")
       .update({
         category: data.category,
         city: data.city?.trim() || null,
         title: data.title.trim(),
         body: data.body.trim(),
+        ...(data.photoPath !== undefined ? { photo_path: data.photoPath } : {}),
       })
-      .eq("id", data.id);
+      .eq("id", data.id).select("id");
     if (error) throw error;
+    if (!updated?.length) throw new Error("You cannot edit this post");
+    if (previous.photo_path && data.photoPath !== undefined && previous.photo_path !== data.photoPath) {
+      const { error: cleanupError } = await context.supabase.storage.from(CONNECT_PHOTO_BUCKET).remove([previous.photo_path]);
+      if (cleanupError) throw new Error("Post saved, but old photo cleanup failed");
+    }
     return { ok: true };
   });
 
@@ -261,3 +296,17 @@ export const markConnectSeen = createServerFn({ method: "POST" })
     return { seenAt };
   });
 
+
+/** Explicit desired state makes retries safe and the primary key prevents duplicate likes. */
+export const setConnectPostLike = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ postId: z.string().uuid(), liked: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const profileId = await myProfileId(context.supabase, context.userId);
+    const query = context.supabase.from("connect_post_likes");
+    const { error } = data.liked
+      ? await query.upsert({ post_id: data.postId, profile_id: profileId }, { onConflict: "post_id,profile_id", ignoreDuplicates: true })
+      : await query.delete().eq("post_id", data.postId).eq("profile_id", profileId);
+    if (error) throw error;
+    return { liked: data.liked };
+  });

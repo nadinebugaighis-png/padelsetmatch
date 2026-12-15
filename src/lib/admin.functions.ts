@@ -213,6 +213,9 @@ export const adminDeleteContent = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: postPhoto } = data.kind === "post"
+      ? await supabaseAdmin.from("connect_posts").select("photo_path").eq("id", data.contentId).maybeSingle()
+      : { data: null };
     const { data: photo } = data.kind === "photo"
       ? await supabaseAdmin.from("profiles").select("photo_url, user_id").eq("id", data.contentId).maybeSingle()
       : { data: null };
@@ -221,6 +224,10 @@ export const adminDeleteContent = createServerFn({ method: "POST" })
       _id: data.contentId,
     });
     if (error) throw new Error(error.message);
+    if (postPhoto?.photo_path) {
+      const { error: cleanupError } = await supabaseAdmin.storage.from("connect-photos").remove([postPhoto.photo_path]);
+      if (cleanupError) throw new Error("Post removed, but photo cleanup failed");
+    }
     if (photo) {
       const { removeWithdrawnPhoto } = await import("./photo-cleanup.server");
       await removeWithdrawnPhoto(photo.photo_url, photo.user_id);

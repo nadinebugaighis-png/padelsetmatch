@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Community feed upgrade
+- [x] Add optional private photo uploads and persistent one-tap post likes.
+- [x] Keep the refined text-first feed, comments and moderation.
+- [x] 22 focused tests passed. Signed-in browser checks verified photo posting, persistent likes/unlikes, comments, photo removal/re-attachment, deletion and 393px layout. Temporary posts, likes and photos removed; physical iPhone remains untested.
+
 ## Retire How it works
 - [x] Replace the old page with a permanent About redirect and update English/Spanish navigation and search listings.
 - [x] Verified the 301 redirect, signup About navigation, English/Spanish public pages, phone layout and removal from sitemap and AI page listings.

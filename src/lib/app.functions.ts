@@ -954,6 +954,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
           }
         };
         await removeFolder(context.userId);
+        await removeFolder(context.userId, supabaseAdmin.storage.from("connect-photos"));
         const { THUMB_BUCKET } = await import("./photo-thumbs");
         await removeFolder(context.userId, supabaseAdmin.storage.from(THUMB_BUCKET));
       },

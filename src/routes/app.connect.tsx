@@ -4,11 +4,12 @@ import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { HoldMenu } from "@/components/HoldMenu";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { MapPin, MessageCircle, MoreHorizontal, Pencil, Plus, SendHorizontal, ShieldAlert, Trash2, X } from "lucide-react";
+import { Heart, ImagePlus, MapPin, MessageCircle, MoreHorizontal, Pencil, Plus, SendHorizontal, ShieldAlert, Trash2, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
+  setConnectPostLike,
   addConnectComment,
   createConnectPost,
   deleteConnectComment,
@@ -31,6 +32,9 @@ import { PLAY_SLOTS } from "@/lib/who-can-play";
 import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { shrinkPhoto } from "@/lib/shrink-photo";
+import { CONNECT_PHOTO_BUCKET } from "@/lib/connect-media";
 
 const searchSchema = z.object({
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
@@ -90,6 +94,34 @@ function CommentPhoto({ comment }: { comment: ConnectComment }) {
   return comment.author?.photo_url
     ? <PlayerPhoto src={photoSrc(comment.author.photo_url, 240)} seed={comment.author_profile_id} alt={name} width={28} height={28} loading="lazy" className="w-7 h-7 rounded-full object-cover shrink-0" />
     : <div className="w-7 h-7 rounded-full bg-[var(--ink)]/8 shrink-0 grid place-items-center text-serif text-[var(--ink)]/78">{name.charAt(0).toUpperCase()}</div>;
+}
+
+function PostLike({ post }: { post: ConnectPost }) {
+  const tr = useTr();
+  const qc = useQueryClient();
+  const save = useServerFn(setConnectPostLike);
+  const [liked, setLiked] = useState(post.liked_by_me);
+  const [count, setCount] = useState(post.like_count);
+  useEffect(() => { setLiked(post.liked_by_me); setCount(post.like_count); }, [post.liked_by_me, post.like_count]);
+  const mutation = useMutation({
+    mutationFn: (next: boolean) => save({ data: { postId: post.id, liked: next } }),
+    onMutate: (next) => { setLiked(next); setCount((c) => c + (next ? 1 : -1)); },
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["connect-posts"] }); },
+    onError: () => { setLiked(post.liked_by_me); setCount(post.like_count); toast.error(tr("Could not save your like. Please try again.", "No se pudo guardar. Inténtalo de nuevo.", "Impossible d’enregistrer. Réessayez.")); },
+  });
+  return <button type="button" aria-pressed={liked} aria-label={liked ? tr("Unlike post", "Quitar me gusta", "Retirer le j’aime") : tr("Like post", "Me gusta", "J’aime")} disabled={mutation.isPending}
+    onClick={() => mutation.mutate(!liked)} className="inline-flex min-h-10 items-center gap-2 text-[var(--ink)]/80 disabled:opacity-60">
+    <Heart className="w-4 h-4" strokeWidth={1.5} fill={liked ? "currentColor" : "none"} />
+    <span className="text-xs tabular-nums">{count || tr("Like", "Me gusta", "J’aime")}</span>
+  </button>;
+}
+
+function PostPhoto({ post }: { post: ConnectPost }) {
+  const tr = useTr();
+  return post.photo_path ? <div className="mt-4 overflow-hidden rounded-xl bg-[var(--ink)]/5 aspect-[4/3]">
+    {post.photo_url ? <img src={post.photo_url} alt={tr("Photo attached to", "Foto de", "Photo de") + " " + post.title} width={1200} height={900} loading="lazy" className="w-full h-full object-contain" />
+      : <div className="h-full grid place-items-center text-sm text-[var(--ink)]/80">{tr("Photo unavailable", "Foto no disponible", "Photo indisponible")}</div>}
+  </div> : null;
 }
 
 function ConnectPage() {
@@ -315,7 +347,7 @@ function ConnectPage() {
               </li>
             ))}
           </ul>
-        ) : (postsQ.data ?? []).length === 0 ? (
+        ) : postsQ.isError ? <p role="alert" className="py-6 text-sm text-[var(--ink)]">{tr("Could not load posts.", "No se pudieron cargar las publicaciones.", "Impossible de charger les publications.")} <button className="underline" onClick={() => postsQ.refetch()}>{tr("Try again", "Reintentar", "Réessayer")}</button></p> : (postsQ.data ?? []).length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-serif italic text-[18px] sm:text-[22px] text-[var(--ink)]/88">{tr("Nothing here yet", "Aún no hay nada", "Rien pour l'instant")}</p>
             <button
@@ -331,11 +363,11 @@ function ConnectPage() {
             {(postsQ.data ?? []).map((p) => {
               const mine = myProfileId === p.author_profile_id;
               return (
-                <li key={p.id} className="lazy-row py-7 first:lg:pt-1">
+                <li key={p.id} data-testid={`connect-post-${p.id}`} className="lazy-row min-w-0 py-7 first:lg:pt-1">
                   {/* Author */}
                   <div className="flex items-center gap-2.5">
                     {p.author?.photo_url ? (
-                      <img src={photoSrc(p.author.photo_url, 240)} alt="" className="w-9 h-9 rounded-full object-cover shrink-0 ring-1 ring-[var(--ink)]/10" />
+                      <PlayerPhoto src={photoSrc(p.author.photo_url, 240)} seed={p.author_profile_id} alt={p.author.first_name ?? ""} width={36} height={36} loading="lazy" className="w-9 h-9 rounded-full object-cover shrink-0 ring-1 ring-[var(--ink)]/10" />
                     ) : (
                       <div className="w-9 h-9 rounded-full bg-[var(--ink)]/8 shrink-0 grid place-items-center text-serif text-[var(--ink)]/78 text-sm">
                         {(p.author?.first_name ?? "?").charAt(0).toUpperCase()}
@@ -344,7 +376,7 @@ function ConnectPage() {
                     <div className="min-w-0 flex-1 leading-tight">
                       <div className="text-[13.5px] font-medium text-[var(--ink)] truncate">{p.author?.first_name ?? tr("Someone", "Alguien", "Quelqu'un")}</div>
                       <div className="text-[10px] uppercase tracking-[0.18em] text-[var(--ink)]/72 truncate mt-1">
-                        {catLabel(p.category)}{p.city ? ` · ${p.city}` : ""} · {timeAgo(p.created_at, tr, locale)}
+                        {catLabel(p.category)}{p.city || p.author?.city ? ` · ${p.city || p.author?.city}` : ""} · {timeAgo(p.created_at, tr, locale)}
                       </div>
                     </div>
                     {mine ? (
@@ -384,7 +416,14 @@ function ConnectPage() {
 
                   {/* Post */}
                   <h3 className="text-serif text-[20px] sm:text-[24px] text-[var(--ink)] mt-4 leading-tight">{p.title}</h3>
-                  <p className="text-[15px] text-[var(--ink)]/80 mt-2 whitespace-pre-wrap break-words leading-relaxed">{p.body}</p>
+                  <p className="text-[15px] text-[var(--ink)]/80 mt-2 whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed">{p.body}</p>
+                  <PostPhoto post={p} />
+                  <div className="mt-3 flex items-center gap-7 border-b border-[var(--ink)]/12 pb-2">
+                    <PostLike post={p} />
+                    <button type="button" onClick={() => setOpenPost(p)} aria-label={tr("View comments", "Ver comentarios", "Voir les commentaires")} className="inline-flex min-h-10 items-center gap-2 text-xs text-[var(--ink)]/80">
+                      <MessageCircle className="w-4 h-4" strokeWidth={1.5} />{p.comment_count}
+                    </button>
+                  </div>
 
                   {/* Latest comments */}
                   {p.latest_comments.length > 0 && (
@@ -513,11 +552,42 @@ function Composer({ post, onClose }: { post: ConnectPost | null; onClose: () => 
   const [city, setCity] = useState(post?.city ?? "");
   const [title, setTitle] = useState(post?.title ?? "");
   const [body, setBody] = useState(post?.body ?? "");
+  const [file, setFile] = useState<File | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file) { setPreview(null); return; }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   const mut = useMutation({
     mutationFn: async () => {
-      if (isEdit) return await update({ data: { id: post!.id, category, city: city || null, title, body } });
-      return await create({ data: { category, city: city || null, title, body } });
+      let uploaded: string | null = null;
+      let photoPath = removePhoto ? null : post?.photo_path ?? null;
+      try {
+        if (file) {
+          const prepared = await shrinkPhoto(file, { maxSide: 1600, minBytes: 0, name: "community-photo.jpg" });
+          if (prepared.size > 8 * 1024 * 1024) throw new Error(tr("Choose a photo smaller than 8 MB", "Elige una foto de menos de 8 MB", "Choisissez une photo de moins de 8 Mo"));
+          const { data: auth } = await supabase.auth.getUser();
+          if (!auth.user) throw new Error("Please sign in again");
+          const path = `${auth.user.id}/${crypto.randomUUID()}.jpg`;
+          const { error } = await supabase.storage.from(CONNECT_PHOTO_BUCKET).upload(path, prepared, { contentType: "image/jpeg", upsert: false });
+          if (error) throw error;
+          uploaded = path;
+          photoPath = path;
+        }
+        if (isEdit) return await update({ data: { id: post!.id, category, city: city || null, title, body, photoPath } });
+        return await create({ data: { category, city: city || null, title, body, photoPath } });
+      } catch (error) {
+        // Only discard an unattached upload. A saved row may survive a later cleanup error.
+        if (uploaded) {
+          const { data: attached, error: readError } = await supabase.from("connect_posts").select("id").eq("photo_path", uploaded).limit(1);
+          if (!readError && !attached?.length) await supabase.storage.from(CONNECT_PHOTO_BUCKET).remove([uploaded]);
+        }
+        throw error;
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["connect-posts"] });
@@ -529,7 +599,7 @@ function Composer({ post, onClose }: { post: ConnectPost | null; onClose: () => 
 
   return (
     <div className="fixed inset-0 z-50 bg-[var(--ink)]/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-6" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-lg bg-[var(--paper)] rounded-t-3xl sm:rounded-3xl border border-[var(--ink)]/16 max-h-[min(92vh,92%)] overflow-y-auto shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label={post?.title ?? tr("New post", "Nueva publicación", "Nouvelle publication")} onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-lg bg-[var(--paper)] rounded-t-3xl sm:rounded-3xl border border-[var(--ink)]/16 max-h-[min(92vh,92%)] overflow-y-auto shadow-2xl">
         <div className="sm:hidden mx-auto mt-2 mb-1 h-1 w-10 rounded-full bg-[var(--ink)]/15" />
         <div className="sticky top-0 bg-[var(--paper)]/95 backdrop-blur border-b border-[var(--ink)]/16 px-5 py-3 flex items-center justify-between">
           <h2 className="text-serif text-xl text-[var(--ink)]">
@@ -562,12 +632,24 @@ function Composer({ post, onClose }: { post: ConnectPost | null; onClose: () => 
           </div>
           <div>
             <label className="text-[10px] uppercase tracking-[0.2em] text-[var(--ink)]/78">{tr("Title", "Título", "Titre")}</label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className="mt-2 bg-white" />
+            <Input aria-label={tr("Title", "Título", "Titre")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className="mt-2 bg-white" />
           </div>
           <div>
             <label className="text-[10px] uppercase tracking-[0.2em] text-[var(--ink)]/78">{tr("Message", "Mensaje", "Message")}</label>
-            <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} maxLength={2000} className="mt-2 bg-white" />
+            <Textarea aria-label={tr("Message", "Mensaje", "Message")} value={body} onChange={(e) => setBody(e.target.value)} rows={5} maxLength={2000} className="mt-2 bg-white" />
             <p className="text-[10px] text-[var(--ink)]/76 mt-1">{tr("Posts auto-expire after 30 days.", "Las publicaciones caducan a los 30 días.", "Les publications expirent après 30 jours.")}</p>
+          </div>
+          <div>
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm text-[var(--ink)]">
+              <ImagePlus className="w-4 h-4" strokeWidth={1.5} />{tr("Add photo", "Añadir foto", "Ajouter une photo")}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" aria-label={tr("Add photo", "Añadir foto", "Ajouter une photo")} className="sr-only" disabled={mut.isPending}
+                onChange={(e) => { const next = e.target.files?.[0]; if (next) { setFile(next); setRemovePhoto(false); } }} />
+            </label>
+            {(preview || (!removePhoto && post?.photo_url)) && <div className="relative mt-2">
+              <img src={preview || post?.photo_url || ""} alt={tr("Photo preview", "Vista previa", "Aperçu de la photo")} width={600} height={450} className="aspect-[4/3] w-full object-contain rounded-xl bg-[var(--ink)]/5" />
+              <button type="button" disabled={mut.isPending} onClick={() => { setFile(null); setRemovePhoto(true); }} aria-label={tr("Remove photo", "Eliminar foto", "Supprimer la photo")} className="absolute top-2 right-2 w-9 h-9 grid place-items-center rounded-full bg-[var(--paper)] text-[var(--ink)]"><X className="w-4 h-4" /></button>
+            </div>}
+            <p className="mt-1 text-[11px] text-[var(--ink)]/80">{tr("Optional. Share photos you have permission to post.", "Opcional. Comparte fotos que tengas permiso para publicar.", "Facultatif. Partagez des photos que vous avez le droit de publier.")}</p>
           </div>
           <Button
             disabled={mut.isPending || title.trim().length < 3 || body.trim().length < 3}
@@ -638,14 +720,16 @@ function PostThread({ post, myProfileId, isAdmin, onClose }: { post: ConnectPost
 
   return (
     <div className="fixed inset-0 z-50 bg-[var(--ink)]/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-6" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-lg bg-[var(--paper)] rounded-t-3xl sm:rounded-3xl border border-[var(--ink)]/16 max-h-[min(92vh,92%)] flex flex-col shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label={post?.title ?? tr("New post", "Nueva publicación", "Nouvelle publication")} onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-lg bg-[var(--paper)] rounded-t-3xl sm:rounded-3xl border border-[var(--ink)]/16 max-h-[min(92vh,92%)] flex flex-col shadow-2xl">
         <div className="sm:hidden mx-auto mt-2 mb-1 h-1 w-10 rounded-full bg-[var(--ink)]/15" />
         <div className="sticky top-0 bg-[var(--paper)]/95 backdrop-blur border-b border-[var(--ink)]/16 px-5 py-3 flex items-center justify-between">
           <h2 className="text-serif text-lg text-[var(--ink)] truncate">{post.title}</h2>
           <button onClick={onClose} className="p-1 rounded-full hover:bg-[var(--ink)]/5"><X className="w-5 h-5 text-[var(--ink)]/82" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          <p className="text-sm text-[var(--ink)]/90 whitespace-pre-wrap leading-relaxed">{post.body}</p>
+          <p className="text-sm text-[var(--ink)]/90 whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed">{post.body}</p>
+          <PostPhoto post={post} />
+          <PostLike post={post} />
           <div className="pt-3 border-t border-[var(--ink)]/16 space-y-3">
             {(q.data ?? []).length === 0 && !q.isLoading && (
               <p className="text-xs text-[var(--ink)]/76 italic">{tr("No comments yet.", "Aún no hay comentarios.", "Aucun commentaire.")}</p>

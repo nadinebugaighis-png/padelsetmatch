@@ -212,3 +212,6 @@
 - [x] Play page: "Coming up" lists games already made for later days under Today and Tomorrow.
 - [x] Pozos and americanas: organiser picks courts and length; the app shows players, rounds, round times and courts filling four by four.
 - [ ] Pozo on the day (draw, scores, automatic court moves): not built; only as a complete feature if Nadine asks.
+
+## Club members into their new communities
+- [ ] Add the 5 players who saved El Estudiante (Toño, Sofie, Vero, David Jadot) or La Moraleja tenis club (Antonela Tuca) as a private club to those communities. Waits on Nadine confirming it may become visible.

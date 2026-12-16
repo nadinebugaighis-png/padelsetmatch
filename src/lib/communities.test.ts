@@ -166,6 +166,9 @@ describe("Madrid clubs and university", () => {
       ["Club El Estudiante", "club-el-estudiante-logo.png"],
       ["Club de Tenis La Moraleja", "club-de-tenis-la-moraleja-logo.png"],
       ["IE University", "ie-university-logo.webp"],
+      ["Universidad de Alcalá (UAH)", "universidad-de-alcala-logo.png"],
+      ["Universidad Europea de Madrid", "universidad-europea-logo.png"],
+      ["Universidad Rey Juan Carlos (URJC)", "urjc-logo.png"],
     ]);
     for (const [label, artwork] of expected) {
       const matches = madrid?.communities.filter((c) => c.label === label) ?? [];

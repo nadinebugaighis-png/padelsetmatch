@@ -37,6 +37,16 @@ describe("community directory", () => {
   it("orders countries by members", () => {
     expect(d.countries[0]?.country).toBe("Spain");
   });
+  it("attaches an uploaded logo to its canonical community", () => {
+    const key = communityOf("Spain | Madrid | El Soto")!.key;
+    const withLogo = buildDirectory(members, [], { [key]: "https://signed.example/logo.png" });
+    expect(find(withLogo, "La Moraleja")?.logo).toBe("https://signed.example/logo.png");
+  });
+  it("keeps official artwork ahead of an uploaded image for the same community", () => {
+    const key = communityOf("Spain | Madrid | Club El Estudiante")!.key;
+    const withLogo = buildDirectory([], [], { [key]: "https://signed.example/unofficial.png" });
+    expect(find(withLogo, "Club El Estudiante")?.logo).toMatch(/club-el-estudiante-logo\.png$/);
+  });
 });
 
 describe("starting a community", () => {
@@ -106,7 +116,7 @@ describe("visiting another community", () => {
 import { publicDirectory } from "./communities";
 describe("publicDirectory", () => {
   const c = (country: string, city: string, label: string, members: number, mine = false, logo?: string) =>
-    ({ key: `${country}|${city}|${label}`, location: "", country, city, area: label, label, members, mine, ...(logo ? { logo } : {}) });
+    ({ key: `${country}|${city}|${label}`.toLowerCase(), location: "", country, city, area: label, label, members, mine, ...(logo ? { logo } : {}) });
   const dir = {
     mine: [c("Spain", "Madrid", "La Moraleja", 58, true)],
     total: 0,
@@ -142,6 +152,10 @@ describe("publicDirectory", () => {
   it("keeps branded communities even before members join", () => {
     const labels = publicDirectory(dir).countries.flatMap((co) => co.cities.flatMap((ci) => ci.communities.map((x) => x.label)));
     expect(labels).toContain("Padelodontics");
+  });
+  it("does not publish an empty community just because an upload exists", () => {
+    const empty = { ...dir, countries: [{ country: "Italy", members: 0, cities: [{ city: "Milan", members: 0, communities: [c("Italy", "Milan", "Brera", 0, false, "signed-logo.png")] }] }] };
+    expect(publicDirectory(empty).countries).toEqual([]);
   });
   it("lists the whole world with my country first", () => {
     const flipped = { ...dir, countries: [...dir.countries].reverse() };

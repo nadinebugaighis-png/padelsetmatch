@@ -8,9 +8,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { getMyProfile, upsertMyProfile } from "@/lib/app.functions";
-import { getCommunityDirectory } from "@/lib/communities.functions";
+import { getCommunityDirectory, joinCommunity } from "@/lib/communities.functions";
 import { CommunityDirectoryList } from "@/components/CommunityDirectory";
-import { communityLabel, communityOf, type Community } from "@/lib/communities";
+import { CommunityLogoPicker } from "@/components/CommunityLogoPicker";
+import { communityLabel, communityOf, newCommunityLocation, type Community } from "@/lib/communities";
+import { removeCommunityLogoFile, uploadCommunityLogo } from "@/lib/community-logo";
 import { locationsFromChoices, removeCommunityLocation, selectedCommunityKeys, toggleCommunityLocation } from "@/lib/community-selection";
 import { bracketForMidpoint, type AgeBracket } from "@/lib/age-bracket";
 import {
@@ -71,6 +73,7 @@ function Onboarding() {
   const upsert = useServerFn(upsertMyProfile);
   const setCoach = useServerFn(setCoachFlag);
   const getDirectory = useServerFn(getCommunityDirectory);
+  const joinWithLogo = useServerFn(joinCommunity);
   const [newCoach, setNewCoach] = useState(false);
   const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => getProfile(), retry: 3, retryDelay: 500 });
   const search = Route.useSearch();
@@ -90,6 +93,8 @@ function Onboarding() {
   const [nationality2, setNationality2] = useState("");
   const [locations, setLocations] = useState<string[]>([]);
   const [customBlock, setCustomBlock] = useState<LocBlock>(emptyBlock());
+  const [customLogos, setCustomLogos] = useState<Record<string, File>>({});
+  const [pendingLogos, setPendingLogos] = useState<Record<string, { location: string; file: File }>>({});
   const [languages, setLanguages] = useState<string[]>([]);
   const [showSecondNat, setShowSecondNat] = useState(false);
   const [langQuery, setLangQuery] = useState("");
@@ -265,10 +270,15 @@ function Onboarding() {
       toast.error(tr("You can choose up to 15 places", "Puedes elegir hasta 15 lugares", "Tu peux choisir jusqu'à 15 lieux"));
       return;
     }
+    if (already && key) setPendingLogos((current) => { const next = { ...current }; delete next[key]; return next; });
     setLocations((current) => toggleCommunityLocation(current, community.location));
   };
 
-  const removeLocation = (location: string) => setLocations((current) => removeCommunityLocation(current, location));
+  const removeLocation = (location: string) => {
+    const key = communityOf(location)?.key;
+    if (key) setPendingLogos((current) => { const next = { ...current }; delete next[key]; return next; });
+    setLocations((current) => removeCommunityLocation(current, location));
+  };
 
   const addCustomPlace = () => {
     if (!isReal(customBlock.country) || !isReal(customBlock.city)) {
@@ -287,7 +297,20 @@ function Onboarding() {
       return true;
     }).slice(0, Math.max(0, 15 - locations.length));
     if (fresh.length) setLocations((current) => [...current, ...fresh]);
+    const withLogos = candidates.flatMap((location) => {
+      const file = customLogos[location];
+      const key = communityOf(location)?.key;
+      return file && key ? [{ key, location, file }] : [];
+    });
+    if (withLogos.length) {
+      setPendingLogos((current) => {
+        const next = { ...current };
+        for (const item of withLogos) next[item.key] = { location: item.location, file: item.file };
+        return next;
+      });
+    }
     setCustomBlock(emptyBlock());
+    setCustomLogos({});
     setSheet(null);
   };
 
@@ -389,7 +412,23 @@ function Onboarding() {
         personal_traits: personalTraits,
         padel_style: padelStyle,
       },
-    });    if (newCoach && !profileQ.data) await setCoach({ data: { is_coach: true } });
+    });
+    if (newCoach && !profileQ.data) await setCoach({ data: { is_coach: true } });
+
+    for (const [key, pending] of Object.entries(pendingLogos)) {
+      if (!locations.some((location) => communityOf(location)?.key === key)) continue;
+      const logoPath = await uploadCommunityLogo(pending.file);
+      const result = await joinWithLogo({ data: { location: pending.location, logoPath } });
+      if (result.logoFileUsed === false) await removeCommunityLogoFile(logoPath);
+      if (result.logoSaved !== true) {
+        throw new Error(tr(
+          "Your profile was saved, but the logo could not be added. Save again to retry.",
+          "Tu perfil se guardó, pero no se pudo añadir el logo. Guarda de nuevo para reintentarlo.",
+          "Ton profil est enregistré, mais le logo n'a pas pu être ajouté. Enregistre à nouveau pour réessayer.",
+        ));
+      }
+      setPendingLogos((current) => { const next = { ...current }; delete next[key]; return next; });
+    }
   };
 
   const save = useMutation({
@@ -523,6 +562,15 @@ function Onboarding() {
     const cities = citiesFor(countryInList ? b.country : "");
     const cityInList = !b.city || cities.some((c) => c.name === b.city);
     const areaOpts = areasFor(countryInList ? b.country : "", cityInList ? b.city : "");
+    const namedAreas = [...new Set(b.areas.map((area) => area.trim()).filter((area) => area && area !== CUSTOM))];
+    const logoPlaces = new Map<string, { location: string; place: string }>();
+    if (isReal(b.country) && isReal(b.city)) {
+      for (const area of namedAreas.length ? namedAreas : [""]) {
+        const location = newCommunityLocation(b.country, b.city, area);
+        const key = location ? communityOf(location)?.key : null;
+        if (location && key) logoPlaces.set(key, { location, place: area || b.city });
+      }
+    }
     return (
       <div className="space-y-3">
         <div>
@@ -595,6 +643,23 @@ function Onboarding() {
                 );
               })}
             </div>
+          </div>
+        )}
+        {logoPlaces.size > 0 && (
+          <div className="space-y-2 pt-1">
+            {[...logoPlaces.entries()].map(([key, item]) => (
+              <CommunityLogoPicker
+                key={key}
+                place={item.place}
+                file={customLogos[item.location] ?? null}
+                onChange={(file) => setCustomLogos((current) => {
+                  const next = { ...current };
+                  if (file) next[item.location] = file;
+                  else delete next[item.location];
+                  return next;
+                })}
+              />
+            ))}
           </div>
         )}
       </div>

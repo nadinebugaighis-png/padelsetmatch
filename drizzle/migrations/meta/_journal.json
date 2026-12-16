@@ -477,6 +477,13 @@
       "when": 1797371009261,
       "tag": "0067_match_exact_level_range",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797413060411,
+      "tag": "0068_community_logo_uploads",
+      "breakpoints": true
     }
   ]
 }

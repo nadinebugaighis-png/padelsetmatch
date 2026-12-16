@@ -78,7 +78,7 @@ export function communityLabel(location: string | null | undefined): string | nu
 
 type Member = { locations?: string[] | null };
 
-export function buildDirectory(members: Member[], myLocations: string[] | null | undefined): Directory {
+export function buildDirectory(members: Member[], myLocations: string[] | null | undefined, uploadedLogos: Readonly<Record<string, string>> = {}): Directory {
   const areaMembers = new Map<string, number>();
   const cityMembers = new Map<string, number>();
   const info = new Map<string, Parsed & { spellings: Map<string, number> }>();
@@ -122,7 +122,8 @@ export function buildDirectory(members: Member[], myLocations: string[] | null |
     const best = [...i.spellings.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? i.label;
     const area = i.area ? best : undefined;
     const label = i.area ? best : i.city;
-    return { key, location: communityLocation({ country: i.country, city: i.city, area }), country: i.country, city: i.city, area, label, members: countOf(i), mine: mineKeys.has(key), ...(communityLogo(key) ? { logo: communityLogo(key) } : {}) };
+    const logo = communityLogo(key) ?? uploadedLogos[key];
+    return { key, location: communityLocation({ country: i.country, city: i.city, area }), country: i.country, city: i.city, area, label, members: countOf(i), mine: mineKeys.has(key), ...(logo ? { logo } : {}) };
   };
 
   // A whole-city entry is listed only where it is the community (city-wide
@@ -184,7 +185,7 @@ export function newCommunityLocation(country: string, city: string, area: string
  * every country with my home country first. Own and branded entries stay visible.
  */
 export function publicDirectory(dir: Directory): { countries: DirectoryCountry[]; homeCountry: string | null } {
-  const visible = (c: Community) => c.mine || !!c.logo || c.members >= 1;
+  const visible = (c: Community) => c.mine || !!communityLogo(c.key) || c.members >= 1;
   const countries = dir.countries
     .map((co) => {
       const cities = co.cities

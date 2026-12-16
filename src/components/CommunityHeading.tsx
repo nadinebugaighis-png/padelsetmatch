@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown } from "lucide-react";
 import { communityLogo, communityOf } from "@/lib/communities";
+import { getCommunityDirectory } from "@/lib/communities.functions";
 import { CommunitySeal } from "@/components/CommunityDirectory";
 import { setCommunityView } from "@/lib/community-view";
 import { useTr } from "@/lib/i18n";
@@ -43,7 +46,20 @@ export function CommunityHeading({ view, locations, world, fallbackTitle, subtit
   const visiting = !!viewing && !mine.some((c) => c.key === viewing.key);
   const label = viewing?.label ?? (world || mine.length === 0 ? fallbackTitle : mine[0]!.label);
   const others = !viewing && !world ? mine.slice(1) : [];
-  const logo = viewing ? communityLogo(viewing.key) : !world && mine[0] ? communityLogo(mine[0].key) : undefined;
+  const activeKey = viewing?.key ?? (!world ? mine[0]?.key : undefined);
+  const officialLogo = communityLogo(activeKey);
+  const getDirectory = useServerFn(getCommunityDirectory);
+  const dirQ = useQuery({
+    queryKey: ["community-directory"],
+    queryFn: () => getDirectory(),
+    staleTime: 60_000,
+    enabled: !!activeKey && !officialLogo,
+  });
+  const uploadedLogo = activeKey && dirQ.data
+    ? [...dirQ.data.mine, ...dirQ.data.countries.flatMap((country) => country.cities.flatMap((city) => city.communities))]
+      .find((community) => community.key === activeKey)?.logo
+    : undefined;
+  const logo = officialLogo ?? uploadedLogo;
 
   return (
     <div>

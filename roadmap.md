@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Optional logos for new communities
+- [x] Add an optional, permission-aware logo picker to both add-place forms, one per entered place in Edit profile.
+- [x] Show uploaded artwork in the directory and Home heading through private signed-in access, preserving official artwork and deleting owned files with the account.
+- [x] Thirty-five focused tests pass. A real phone-sized upload appeared in both views, contrast was rechecked, and the disposable profile, registration and image file were confirmed removed.
+
 ## Simple community choices and official Madrid logos
 - [x] Let new players choose several clubs, universities or neighbourhoods before continuing.
 - [x] Show the supplied El Estudiante, Club de Tenis La Moraleja and IE University logos inside Madrid; remove the duplicate club card.

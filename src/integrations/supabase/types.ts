@@ -235,6 +235,36 @@ export type Database = {
           },
         ]
       }
+      community_logos: {
+        Row: {
+          community_key: string
+          created_at: string
+          logo_path: string
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_key: string
+          created_at?: string
+          logo_path: string
+          uploaded_by: string
+        }
+        Update: {
+          community_key?: string
+          created_at?: string
+          logo_path?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_logos_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       compatibility_feedback: {
         Row: {
           created_at: string

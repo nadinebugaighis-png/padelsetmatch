@@ -12,6 +12,8 @@ import { communityOf, type Community } from "@/lib/communities";
 import { setCommunityView, useCommunityView } from "@/lib/community-view";
 import { COUNTRY_NAMES, areasFor, citiesFor } from "@/lib/locations";
 import { useTr } from "@/lib/i18n";
+import { CommunityLogoPicker } from "@/components/CommunityLogoPicker";
+import { removeCommunityLogoFile, uploadCommunityLogo } from "@/lib/community-logo";
 
 export const Route = createFileRoute("/app/communities")({
   head: () => ({
@@ -177,26 +179,42 @@ function StartCommunitySheet({ open, onOpenChange, onStarted }: { open: boolean;
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
   const [area, setArea] = useState("");
+  const [logo, setLogo] = useState<File | null>(null);
   const [started, setStarted] = useState<{ location: string; label: string; existed: boolean } | null>(null);
   const cities = citiesFor(country.trim()).map((c) => c.name);
   const areas = areasFor(country.trim(), city.trim());
 
   const startM = useMutation({
-    mutationFn: () => join({ data: { country, city, area } }),
-    onSuccess: (r) => setStarted({ location: r.location, label: communityOf(r.location)?.label ?? city, existed: r.alreadyMember }),
+    mutationFn: async () => {
+      let logoPath: string | null = null;
+      try {
+        if (logo) logoPath = await uploadCommunityLogo(logo);
+        const result = await join({ data: { country, city, area, ...(logoPath ? { logoPath } : {}) } });
+        return { result, logoPath };
+      } catch (error) {
+        if (logoPath) await removeCommunityLogoFile(logoPath);
+        throw error;
+      }
+    },
+    onSuccess: ({ result: r, logoPath }) => {
+      setStarted({ location: r.location, label: communityOf(r.location)?.label ?? city, existed: r.alreadyMember });
+      if (r.logoSaved === true) toast.success(tr("Logo added", "Logo añadido", "Logo ajouté"));
+      if (r.logoSaved === false) toast.error(tr("Your place was added, but its logo could not be saved.", "Tu lugar se añadió, pero no se pudo guardar el logo.", "Ton lieu a été ajouté, mais son logo n'a pas pu être enregistré."));
+      if (r.logoFileUsed === false && logoPath) void removeCommunityLogoFile(logoPath);
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const close = (v: boolean) => {
     onOpenChange(v);
-    if (!v) { setStarted(null); setCountry(""); setCity(""); setArea(""); }
+    if (!v) { setStarted(null); setCountry(""); setCity(""); setArea(""); setLogo(null); }
   };
   const field = "mt-1.5 w-full h-11 border-b border-[var(--ink)]/25 bg-transparent text-[16px] text-[var(--ink)] placeholder:text-[var(--ink)]/50 placeholder:italic outline-none focus:border-[var(--ink)]/55 transition";
   const label = "block text-[10px] uppercase tracking-[0.22em] text-[var(--ink)]/76";
 
   return (
     <Drawer open={open} onOpenChange={close}>
-      <DrawerContent className="bg-[var(--paper)] border-[var(--ink)]/16">
+      <DrawerContent className="programme-page max-h-[92vh] overflow-y-auto bg-[var(--paper)] border-[var(--ink)]/16">
         <div className="mx-auto w-full max-w-md px-6 pt-4 pb-8">
           {started ? (
             <>
@@ -236,6 +254,7 @@ function StartCommunitySheet({ open, onOpenChange, onStarted }: { open: boolean;
                   <input className={field} list="psm-areas" value={area} onChange={(e) => setArea(e.target.value)} maxLength={60} autoComplete="off" placeholder={tr("Brera", "Brera", "Brera")} />
                   <datalist id="psm-areas">{areas.map((a) => <option key={a} value={a} />)}</datalist>
                 </label>
+                <CommunityLogoPicker file={logo} onChange={setLogo} disabled={startM.isPending} />
               </div>
               <button type="submit" disabled={startM.isPending || !country.trim() || !city.trim()}
                 className="mt-7 mx-auto w-full max-w-[260px] h-10 px-6 rounded-full bg-[var(--ink)] text-[var(--paper)] font-medium uppercase tracking-[0.16em] text-[11px] flex items-center justify-center transition active:scale-[0.98] disabled:opacity-45">

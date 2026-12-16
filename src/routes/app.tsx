@@ -2,6 +2,7 @@ import { createFileRoute, isRedirect, Link, Outlet, redirect, useNavigate, useRo
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { ensurePhotoPass } from "@/lib/photo-pass";
 import { getMyMatches, getMyProfile, getDiscoverFeed } from "@/lib/app.functions";
 import { getIsAdmin } from "@/lib/admin.functions";
 import { listMyPendingInvites, listOpenEvents } from "@/lib/match-events.functions";
@@ -50,12 +51,15 @@ export const Route = createFileRoute("/app")({
         // The auth client refreshes on its own; only explicit Sign out ends a session.
         void status;
         // Network hiccup: trust the stored session and let the app load.
+        await ensurePhotoPass(sessionData.session.user.id);
         return { user: sessionData.session.user };
       }
+      await ensurePhotoPass(data.user.id);
       return { user: data.user };
     } catch (err) {
       if (isRedirect(err)) throw err;
       // getUser() itself threw (offline, DNS failure, ...), same rule: stay signed in.
+      await ensurePhotoPass(sessionData.session.user.id);
       return { user: sessionData.session.user };
     }
   },

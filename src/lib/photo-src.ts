@@ -2,10 +2,16 @@
 // that isn't a signed player photo.
 export type PhotoWidth = 240 | 480 | 800;
 
+// The signed-in player's viewing pass (src/lib/photo-pass.ts). Without it the
+// photo endpoint refuses the request.
+let viewerPass: string | null = null;
+export function setPhotoPass(pass: string | null) { viewerPass = pass; }
+
 export function photoSrc(url: string | null | undefined, w: PhotoWidth): string | undefined {
   if (!url) return undefined;
   if (!url.includes("/storage/v1/object/sign/padel-photos/")) return url;
-  return `/api/public/photo?w=${w}&u=${encodeURIComponent(url)}`;
+  const pass = viewerPass ? `&v=${encodeURIComponent(viewerPass)}` : "";
+  return `/api/public/photo?w=${w}&u=${encodeURIComponent(url)}${pass}`;
 }
 
 // Retry only through the same privacy-checking endpoint, bypassing a cached

@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { THUMB_WIDTHS } from "@/lib/photo-thumbs";
+import { readPhotoPass } from "@/lib/photo-pass.server";
 import { checkedThumbnail, loadThumbnail, photoCacheKey, photoEdgeCache, PHOTO_DEVICE_CACHE } from "@/lib/photo-delivery.server";
 
-// Resized player photos. The caller must pass the exact photo address saved on
+// Resized player photos, for signed-in players only: every request carries the
+// viewer's pass (src/lib/photo-pass.server.ts), and players who blocked each
+// other never get each other's pictures. The caller must also pass the exact photo address saved on
 // a current, eligible player profile; anything else is refused.
 //
 // The resized picture is returned directly (not as a redirect to a freshly
@@ -23,6 +26,8 @@ export const Route = createFileRoute("/api/public/photo")({
     handlers: {
       GET: async ({ request }) => {
         const q = new URL(request.url).searchParams;
+        const viewerUserId = await readPhotoPass(q.get("v"));
+        if (!viewerUserId) return new Response("Sign in required", { status: 401, headers: { "Cache-Control": "no-store" } });
         const w = Number(q.get("w"));
         const raw = q.get("u") ?? "";
         let src: URL;
@@ -45,19 +50,35 @@ export const Route = createFileRoute("/api/public/photo")({
         // Only a picture currently saved on an eligible profile may be resized:
         // either the player's own photo or one of their kit items. Withdrawn,
         // replaced or rejected photos never match.
-        const eligibleOwner = async (column: "photo_url" | "id", value: string) => {
+        const eligibleOwner = async (column: "photo_url" | "id", value: string): Promise<string | null> => {
           const { data, error } = await supabaseAdmin.from("profiles")
             .select("id").eq(column, value).is("suspended_at", null).neq("photo_moderation_status", "rejected")
             .limit(1).maybeSingle();
-          return !error && !!data;
+          return !error && data ? data.id : null;
         };
-        const isAllowed = async () => {
-          if (await eligibleOwner("photo_url", raw)) return true;
+        const ownerOf = async (): Promise<string | null> => {
+          const direct = await eligibleOwner("photo_url", raw);
+          if (direct) return direct;
           // Kit photos live on their own rows; the item must still belong to an
           // eligible player before its picture can be served.
           const { data: item, error: gearError } = await supabaseAdmin.from("profile_gear")
             .select("profile_id").eq("image_url", raw).limit(1).maybeSingle();
-          return !gearError && !!item?.profile_id && (await eligibleOwner("id", item.profile_id));
+          return !gearError && item?.profile_id ? eligibleOwner("id", item.profile_id) : null;
+        };
+        const isAllowed = async () => {
+          const [ownerId, viewer] = await Promise.all([
+            ownerOf(),
+            supabaseAdmin.from("profiles").select("id, suspended_at").eq("user_id", viewerUserId).limit(1).maybeSingle(),
+          ]);
+          if (!ownerId || viewer.error) return false;
+          // A player still setting up their profile has no blocks yet.
+          if (!viewer.data) return true;
+          if (viewer.data.suspended_at) return false;
+          if (viewer.data.id === ownerId) return true;
+          const { data: blocked, error: blockError } = await supabaseAdmin.from("blocks").select("id")
+            .or(`and(blocker_profile_id.eq.${viewer.data.id},blocked_profile_id.eq.${ownerId}),and(blocker_profile_id.eq.${ownerId},blocked_profile_id.eq.${viewer.data.id})`)
+            .limit(1);
+          return !blockError && !blocked?.length;
         };
         const key = await photoCacheKey(new URL(request.url).origin, raw, w);
         const thumbnail = await checkedThumbnail(isAllowed, () => loadThumbnail(path, w).catch(() => null), key, photoEdgeCache(), request, q.has("retry"));

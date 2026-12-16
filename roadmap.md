@@ -214,4 +214,4 @@
 - [ ] Pozo on the day (draw, scores, automatic court moves): not built; only as a complete feature if Nadine asks.
 
 ## Club members into their new communities
-- [ ] Add the 5 players who saved El Estudiante (Toño, Sofie, Vero, David Jadot) or La Moraleja tenis club (Antonela Tuca) as a private club to those communities. Waits on Nadine confirming it may become visible.
+- [x] With Nadine’s approval, add Toño, Sofie, Vero and David Jadot to Club El Estudiante, and Antonela Tuca to Club de Tenis La Moraleja. Confirmed all five saved memberships, preserving existing communities and private club settings.

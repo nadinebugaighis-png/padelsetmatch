@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { communityShareUrl, isCityOnly, publicDirectory, type Community, type Directory } from "@/lib/communities";
 import { nativeShare, openExternal, openMailTo } from "@/lib/native";
 import { useTr } from "@/lib/i18n";
-import laMoralejaLogo from "@/assets/la-moraleja-club-logo.jpeg.asset.json";
 
 export const CONCIERGE_WHATSAPP = "34620296060";
 export const CONCIERGE_EMAIL = "Nadine@padelsetmatch.com";
@@ -22,10 +21,10 @@ export function useMembersLabel() {
         : tr(`${n} members`, `${n} miembros`, `${n} membres`);
 }
 
-/** Small round seal for communities that have their own logo. */
-export function CommunitySeal({ logo, className = "size-9" }: { logo?: string; className?: string }) {
+/** Official community artwork, contained in full so no lettering or seal is cropped. */
+export function CommunitySeal({ logo, className = "size-10" }: { logo?: string; className?: string }) {
   if (!logo) return null;
-  return <img src={logo} alt="" aria-hidden loading="lazy" decoding="async" draggable={false} className={`${className} shrink-0 ${logo === laMoralejaLogo.url ? "object-contain" : "rounded-full object-cover shadow-[0_1px_3px_rgba(0,0,0,0.18)]"}`} />;
+  return <img src={logo} alt="" aria-hidden width={96} height={96} loading="lazy" decoding="async" draggable={false} className={`${className} shrink-0 rounded-lg bg-[var(--card)] object-contain p-0.5 shadow-[0_1px_3px_rgba(0,0,0,0.12)]`} />;
 }
 
 type ShareTarget = (c: Community) => void;
@@ -128,7 +127,7 @@ export function useCommunityShare() {
 /** Classes that stop the phone's own text-selection menu on a long press. */
 export const holdable = "select-none [-webkit-touch-callout:none]";
 
-export function CommunityRow({ c, label, onOpen, onJoin, joining, current }: {
+export function CommunityRow({ c, label, onOpen, onJoin, joining, current, selected }: {
   c: Community;
   /** Display name when it should differ from the community's own name. */
   label?: string;
@@ -136,23 +135,31 @@ export function CommunityRow({ c, label, onOpen, onJoin, joining, current }: {
   onJoin?: (c: Community) => void;
   joining?: boolean;
   current?: boolean;
+  /** Set in multi-choice pickers; ordinary directory rows leave it undefined. */
+  selected?: boolean;
 }) {
   const tr = useTr();
   const members = useMembersLabel();
   const hold = useCommunityShare();
   return (
     <li className="flex items-center">
-      <button type="button" onClick={() => onOpen(c)} {...hold(c)}
-        className={`group min-w-0 flex-1 flex items-center gap-3 px-4 sm:px-5 py-3.5 text-left transition active:bg-[var(--ink)]/[0.04] hover:bg-[var(--ink)]/[0.02] ${holdable}`}>
+      <button type="button" onClick={() => onOpen(c)} {...hold(c)} aria-pressed={selected !== undefined ? selected : undefined}
+        className={`group min-w-0 flex-1 flex items-center gap-3 px-4 sm:px-5 py-3.5 text-left transition active:bg-[var(--ink)]/[0.04] hover:bg-[var(--ink)]/[0.02] ${selected ? "bg-[var(--ink)]/[0.045]" : ""} ${holdable}`}>
         <CommunitySeal logo={c.logo} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-serif text-[17px] sm:text-[19px] leading-tight text-[var(--ink)]">{label ?? c.label}</span>
+          <span className="block break-words text-serif text-[17px] sm:text-[19px] leading-tight text-[var(--ink)]">{label ?? c.label}</span>
           <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-[var(--ink)]/72">
             {members(c.members)}
             {current && <> · {tr("Viewing", "Viendo", "Affichée")}</>}
           </span>
         </span>
-        {!onJoin && <ChevronRight className="size-4 shrink-0 text-[var(--ink)]/45 group-active:translate-x-0.5 transition" strokeWidth={1.5} aria-hidden />}
+        {selected !== undefined ? (
+          <span className={`grid size-6 shrink-0 place-items-center rounded-full border ${selected ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]" : "border-[var(--ink)]/25 text-transparent"}`} aria-hidden>
+            <Check className="size-3.5" strokeWidth={2} />
+          </span>
+        ) : !onJoin ? (
+          <ChevronRight className="size-4 shrink-0 text-[var(--ink)]/45 group-active:translate-x-0.5 transition" strokeWidth={1.5} aria-hidden />
+        ) : null}
       </button>
       {onJoin && (
         c.mine ? (
@@ -171,13 +178,15 @@ export function CommunityRow({ c, label, onOpen, onJoin, joining, current }: {
 }
 
 /** All communities grouped by country and city, biggest first. */
-export function CommunityDirectoryList({ directory, onOpen, onJoin, joiningKey, onStart, startLabel }: {
+export function CommunityDirectoryList({ directory, onOpen, onJoin, joiningKey, onStart, startLabel, selectedKeys, showConcierge = true }: {
   directory: Directory;
   onOpen: (c: Community) => void;
   onJoin?: (c: Community) => void;
   joiningKey?: string | null;
   onStart: () => void;
   startLabel: string;
+  selectedKeys?: ReadonlySet<string>;
+  showConcierge?: boolean;
 }) {
   const tr = useTr();
   const { countries } = publicDirectory(directory);
@@ -202,7 +211,7 @@ export function CommunityDirectoryList({ directory, onOpen, onJoin, joiningKey, 
                   <ul className="mt-2 overflow-hidden rounded-2xl card-pop divide-y divide-[var(--ink)]/[0.07]">
                     {ci.communities.map((c) => (
                       <CommunityRow key={c.key} c={c} label={c.area ? undefined : tr(`All of ${c.city}`, `Todo ${c.city}`, `Tout ${c.city}`)}
-                        onOpen={onOpen} onJoin={onJoin} joining={joiningKey === c.key} />
+                        onOpen={onOpen} onJoin={onJoin} joining={joiningKey === c.key} selected={selectedKeys ? selectedKeys.has(c.key) : undefined} />
                     ))}
                   </ul>
                 </div>
@@ -211,7 +220,7 @@ export function CommunityDirectoryList({ directory, onOpen, onJoin, joiningKey, 
               {co.cities.some(isCityOnly) && (
                 <ul className="overflow-hidden rounded-2xl card-pop divide-y divide-[var(--ink)]/[0.07]">
                   {co.cities.filter(isCityOnly).map((ci) => (
-                    <CommunityRow key={ci.communities[0]!.key} c={ci.communities[0]!} onOpen={onOpen} onJoin={onJoin} joining={joiningKey === ci.communities[0]!.key} />
+                    <CommunityRow key={ci.communities[0]!.key} c={ci.communities[0]!} onOpen={onOpen} onJoin={onJoin} joining={joiningKey === ci.communities[0]!.key} selected={selectedKeys ? selectedKeys.has(ci.communities[0]!.key) : undefined} />
                   ))}
                 </ul>
               )}
@@ -230,7 +239,7 @@ export function CommunityDirectoryList({ directory, onOpen, onJoin, joiningKey, 
         </span>
       </button>
 
-      <ConciergeNote />
+      {showConcierge && <ConciergeNote />}
     </div>
   );
 }

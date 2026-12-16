@@ -8,6 +8,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { getMyProfile, upsertMyProfile } from "@/lib/app.functions";
+import { getCommunityDirectory } from "@/lib/communities.functions";
+import { CommunityDirectoryList } from "@/components/CommunityDirectory";
+import { communityLabel, communityOf, type Community } from "@/lib/communities";
+import { locationsFromChoices, removeCommunityLocation, selectedCommunityKeys, toggleCommunityLocation } from "@/lib/community-selection";
 import { bracketForMidpoint, type AgeBracket } from "@/lib/age-bracket";
 import {
   AUDIENCE_OPTIONS, AVAILABILITY_SLOTS, COURT_SIDES, HONEST_EDGES, LANGUAGES, LOOKING_FOR, NATIONALITIES,
@@ -23,7 +27,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { presetByKey } from "@/lib/location-presets";
 import { COUNTRY_NAMES, citiesFor, areasFor } from "@/lib/locations";
 import { toast } from "sonner";
 import { Camera, Check, GraduationCap, ChevronLeft, ChevronRight, Lock, Plus, X } from "lucide-react";
@@ -47,11 +50,13 @@ export const Route = createFileRoute("/app/onboarding")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { step?: number; loc?: string } => {
-    const out: { step?: number; loc?: string } = {};
+  validateSearch: (search: Record<string, unknown>): { step?: number; loc?: string | string[]; custom?: boolean } => {
+    const out: { step?: number; loc?: string | string[]; custom?: boolean } = {};
     const raw = Number(search.step);
     if (Number.isFinite(raw)) out.step = Math.max(0, Math.min(0, Math.floor(raw)));
     if (typeof search.loc === "string") out.loc = search.loc;
+    if (Array.isArray(search.loc)) out.loc = search.loc.filter((l): l is string => typeof l === "string").slice(0, 15);
+    if (search.custom === true || search.custom === "true") out.custom = true;
     return out;
   },
   component: Onboarding,
@@ -65,6 +70,7 @@ function Onboarding() {
   const getProfile = useServerFn(getMyProfile);
   const upsert = useServerFn(upsertMyProfile);
   const setCoach = useServerFn(setCoachFlag);
+  const getDirectory = useServerFn(getCommunityDirectory);
   const [newCoach, setNewCoach] = useState(false);
   const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => getProfile(), retry: 3, retryDelay: 500 });
   const search = Route.useSearch();
@@ -82,7 +88,8 @@ function Onboarding() {
   const [age_max, setAgeMax] = useState<number | null>(null);
   const [nationality, setNationality] = useState("__none__");
   const [nationality2, setNationality2] = useState("");
-  const [locBlocks, setLocBlocks] = useState<LocBlock[]>([emptyBlock()]);
+  const [locations, setLocations] = useState<string[]>([]);
+  const [customBlock, setCustomBlock] = useState<LocBlock>(emptyBlock());
   const [languages, setLanguages] = useState<string[]>([]);
   const [showSecondNat, setShowSecondNat] = useState(false);
   const [langQuery, setLangQuery] = useState("");
@@ -107,7 +114,8 @@ function Onboarding() {
   const [personalTraits, setPersonalTraits] = useState<string[]>([]);
   const [padelStyle, setPadelStyle] = useState<string[]>([]);
   const [showStepHelp, setShowStepHelp] = useState(false);
-  const [sheet, setSheet] = useState<{ kind: "loc"; i: number } | { kind: "nat" } | { kind: "lang" } | { kind: "style" } | null>(null);
+  const [sheet, setSheet] = useState<{ kind: "locations" } | { kind: "customLoc" } | { kind: "nat" } | { kind: "lang" } | { kind: "style" } | null>(search.custom ? { kind: "customLoc" } : null);
+  const dirQ = useQuery({ queryKey: ["community-directory"], queryFn: () => getDirectory(), staleTime: 60_000, enabled: sheet?.kind === "locations" });
 
 
   // Hydrate the form from the saved profile exactly ONCE. Without this guard a
@@ -153,22 +161,9 @@ function Onboarding() {
       setBio(p.bio ?? ""); setPhotoUrl(p.photo_url ?? null);
       if (p.languages?.length) setLanguages(p.languages);
       if (p.locations?.length) {
-        const byKey = new Map<string, LocBlock>();
-        for (const s of p.locations) {
-          const { country, city, area } = decodeLocation(s);
-          if (!country && !city) continue;
-          const key = `${country}|${city}`;
-          if (!byKey.has(key)) byKey.set(key, { country, city, areas: ["", "", ""] });
-          const b = byKey.get(key)!;
-          if (area) {
-            const idx = b.areas.findIndex((x) => !x);
-            if (idx >= 0) b.areas[idx] = area;
-          }
-        }
-        const blocks = Array.from(byKey.values());
-        if (blocks.length) setLocBlocks(blocks);
+        setLocations(p.locations);
       } else if (p.zone) {
-        setLocBlocks([{ country: p.nationality || "", city: p.zone, areas: ["", "", ""] }]);
+        setLocations([encodeLocation({ country: p.nationality || "", city: p.zone })]);
       }
 
       if (p.availability?.length) setAvailability(p.availability);
@@ -194,11 +189,10 @@ function Onboarding() {
         toast.success("We pre-filled your answers from the preview.");
       }
     }
-    // Brand-new player: pre-fill from the "Choose your location" page.
+    // Brand-new player: pre-fill every place chosen on the directory screen.
     if (!p || (!p.locations?.length && !p.zone)) {
-      // `loc` is a preset key, or a community location picked from the directory.
-      const preset = search.loc?.includes("|") ? decodeLocation(search.loc) : presetByKey(search.loc);
-      if (preset?.country && preset.city) setLocBlocks([{ country: preset.country, city: preset.city, areas: [preset.area ?? "", "", ""] }]);
+      const prefill = locationsFromChoices(search.loc);
+      if (prefill.length) setLocations(prefill);
     }
   }, [profileQ.data]);
 
@@ -258,23 +252,44 @@ function Onboarding() {
 
   const toggleAvail = (s: string) => setAvailability((cur) => cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]);
 
-  const updateBlock = (i: number, patch: Partial<LocBlock>) =>
-    setLocBlocks((cur) => cur.map((b, j) => (j === i ? { ...b, ...patch } : b)));
-  const updateArea = (i: number, ai: number, val: string) =>
-    setLocBlocks((cur) => cur.map((b, j) => j === i ? { ...b, areas: b.areas.map((a, k) => k === ai ? val : a) } : b));
-  const addBlock = () => {
-    if (locBlocks.length >= 5) { toast.error(tr("Up to 5 countries", "Hasta 5 países", "Jusqu'à 5 pays")); return; }
-    setLocBlocks((cur) => [...cur, emptyBlock()]);
-  };
-  const removeBlock = (i: number) => setLocBlocks((cur) => cur.length === 1 ? cur : cur.filter((_, j) => j !== i));
+  const isReal = (s: string) => !!s.trim() && s !== "__custom__";
+  const updateBlock = (patch: Partial<LocBlock>) => setCustomBlock((current) => ({ ...current, ...patch }));
+  const updateArea = (ai: number, val: string) =>
+    setCustomBlock((current) => ({ ...current, areas: current.areas.map((a, i) => i === ai ? val : a) }));
+  const selectedKeys = selectedCommunityKeys(locations);
 
-  const isReal = (s: string) => s.trim() && s !== "__custom__";
-  const validBlocks = locBlocks.filter((b) => isReal(b.country) && isReal(b.city));
-  const encodedLocations: string[] = validBlocks.flatMap((b) => {
-    const areas = b.areas.map((a) => a.trim()).filter((a) => a && a !== "__custom__");
-    if (!areas.length) return [encodeLocation({ country: b.country.trim(), city: b.city.trim() })];
-    return areas.map((a) => encodeLocation({ country: b.country.trim(), city: b.city.trim(), area: a }));
-  });
+  const toggleCommunity = (community: Community) => {
+    const key = communityOf(community.location)?.key;
+    const already = key ? selectedKeys.has(key) : locations.includes(community.location);
+    if (!already && locations.length >= 15) {
+      toast.error(tr("You can choose up to 15 places", "Puedes elegir hasta 15 lugares", "Tu peux choisir jusqu'à 15 lieux"));
+      return;
+    }
+    setLocations((current) => toggleCommunityLocation(current, community.location));
+  };
+
+  const removeLocation = (location: string) => setLocations((current) => removeCommunityLocation(current, location));
+
+  const addCustomPlace = () => {
+    if (!isReal(customBlock.country) || !isReal(customBlock.city)) {
+      toast.error(tr("Add a country and a city", "Añade un país y una ciudad", "Ajoute un pays et une ville"));
+      return;
+    }
+    const areas = customBlock.areas.map((a) => a.trim()).filter((a) => a && a !== "__custom__");
+    const candidates = areas.length
+      ? areas.map((area) => encodeLocation({ country: customBlock.country.trim(), city: customBlock.city.trim(), area }))
+      : [encodeLocation({ country: customBlock.country.trim(), city: customBlock.city.trim() })];
+    const taken = new Set(selectedKeys);
+    const fresh = candidates.filter((location) => {
+      const key = communityOf(location)?.key ?? location;
+      if (taken.has(key)) return false;
+      taken.add(key);
+      return true;
+    }).slice(0, Math.max(0, 15 - locations.length));
+    if (fresh.length) setLocations((current) => [...current, ...fresh]);
+    setCustomBlock(emptyBlock());
+    setSheet(null);
+  };
 
   const toggleLanguage = (l: string) => {
     if (!languages.includes(l) && languages.length >= 10) { toast.error(tr("Up to 10 languages", "Hasta 10 idiomas", "Jusqu’à 10 langues")); return; }
@@ -350,7 +365,7 @@ function Onboarding() {
     const friendAud: string[] = [];
     const legacy = interested_in;
 
-    const first = validBlocks[0];
+    const first = locations[0] ? decodeLocation(locations[0]) : null;
     if (!level) {
       throw new Error(tr("Please complete all required fields", "Completa todos los campos obligatorios", "Complète tous les champs obligatoires"));
     }
@@ -363,8 +378,8 @@ function Onboarding() {
         age_min: 18, age_max: 99, nationality: nationality === "__none__" ? "" : nationality,
         // A second nationality only counts alongside a real first one.
         nationality_2: nationality !== "__none__" && nationality !== "" && nationality !== "Other" && nationality2 !== nationality ? nationality2 : "",
-        zone: first ? first.city : "",
-        locations: encodedLocations, languages,
+        zone: first?.city ?? "",
+        locations, languages,
         level, level_rating: levelRatingValue, priorities, looking_for: derivedLookingFor, intents: derivedIntents,
         bio: bio || null, photo_url: photoUrl,
         availability, court_side: courtSide || "both",
@@ -401,7 +416,7 @@ function Onboarding() {
       !first_name.trim() ? { key: "first_name", label: tr("first name", "nombre", "prénom") } : null,
       null,
       null,
-      validBlocks.length === 0 ? { key: "locations", label: tr("where you play", "dónde juegas", "où tu joues") } : null,
+      locations.length === 0 ? { key: "locations", label: tr("where you play", "dónde juegas", "où tu joues") } : null,
       !level ? { key: "level", label: tr("padel level", "nivel de pádel", "niveau de padel") } : null,
     ].filter(Boolean) as Array<{ key: string; label: string }>),
     [],
@@ -501,8 +516,8 @@ function Onboarding() {
       : [nationality === "Other" ? tr("Other", "Otro", "Autre") : nationality, realNat(nationality) && nationality2 && nationality2 !== nationality ? nationality2 : ""].filter(Boolean).join(" ");
   const langSummary = languages.map((l) => ((LANGUAGES as readonly string[]).includes(l) ? label(l) : l)).join(", ");
 
-  const renderLocEditor = (i: number) => {
-    const b = locBlocks[i];
+  const renderLocEditor = () => {
+    const b = customBlock;
     if (!b) return null;
     const countryInList = !b.country || COUNTRY_NAMES.includes(b.country);
     const cities = citiesFor(countryInList ? b.country : "");
@@ -518,7 +533,7 @@ function Onboarding() {
               const v = e.target.value;
               const nextCountry = v === CUSTOM ? CUSTOM : v;
               const firstCity = nextCountry && nextCountry !== CUSTOM ? (citiesFor(nextCountry)[0]?.name ?? "") : "";
-              updateBlock(i, { country: nextCountry, city: firstCity, areas: ["", "", ""] });
+              updateBlock({ country: nextCountry, city: firstCity, areas: ["", "", ""] });
             }}
             className={SEL}
           >
@@ -527,7 +542,7 @@ function Onboarding() {
             <option value={CUSTOM}>{tr("+ Other (type your own)", "+ Otro (escribe el tuyo)", "+ Autre (saisis le tien)")}</option>
           </select>
           {!countryInList && (
-            <Input className="mt-2 h-11 rounded-xl" maxLength={60} value={b.country === CUSTOM ? "" : b.country} onChange={(e) => updateBlock(i, { country: e.target.value })} placeholder={tr("Type country name", "Escribe el país", "Saisis le nom du pays")} />
+            <Input className="mt-2 h-11 rounded-xl" maxLength={60} value={b.country === CUSTOM ? "" : b.country} onChange={(e) => updateBlock({ country: e.target.value })} placeholder={tr("Type country name", "Escribe el país", "Saisis le nom du pays")} />
           )}
         </div>
         {isReal(b.country) && (
@@ -538,7 +553,7 @@ function Onboarding() {
                 value={cityInList ? b.city : CUSTOM}
                 onChange={(e) => {
                   const v = e.target.value;
-                  updateBlock(i, { city: v === CUSTOM ? CUSTOM : v, areas: ["", "", ""] });
+                  updateBlock({ city: v === CUSTOM ? CUSTOM : v, areas: ["", "", ""] });
                 }}
                 className={SEL}
               >
@@ -548,20 +563,20 @@ function Onboarding() {
               </select>
             )}
             {(cities.length === 0 || !cityInList) && (
-              <Input className="mt-2 h-11 rounded-xl" maxLength={60} value={b.city === CUSTOM ? "" : b.city} onChange={(e) => updateBlock(i, { city: e.target.value })} placeholder={tr("Type city name", "Escribe la ciudad", "Saisis le nom de la ville")} />
+              <Input className="mt-2 h-11 rounded-xl" maxLength={60} value={b.city === CUSTOM ? "" : b.city} onChange={(e) => updateBlock({ city: e.target.value })} placeholder={tr("Type city name", "Escribe la ciudad", "Saisis le nom de la ville")} />
             )}
           </div>
         )}
         {isReal(b.city) && (
           <div>
-            <FieldLabel>{tr("Areas, up to 3 (optional)", "Zonas, hasta 3 (opcional)", "Zones, jusqu'à 3 (optionnel)")}</FieldLabel>
+            <FieldLabel>{tr("Neighbourhood, club or university, up to 3 (optional)", "Barrio, club o universidad, hasta 3 (opcional)", "Quartier, club ou université, jusqu'à 3 (facultatif)")}</FieldLabel>
             <div className="space-y-2">
               {b.areas.map((a, ai) => {
                 const areaInList = !a || areaOpts.includes(a);
                 const taken = new Set(b.areas.filter((x, k) => k !== ai && x && x !== CUSTOM));
                 if (areaOpts.length > 0 && areaInList) {
                   return (
-                    <select key={ai} value={a || "__none__"} onChange={(e) => updateArea(i, ai, e.target.value === "__none__" ? "" : e.target.value)} className={SEL}>
+                    <select key={ai} value={a || "__none__"} onChange={(e) => updateArea(ai, e.target.value === "__none__" ? "" : e.target.value)} className={SEL}>
                       <option value="__none__">{tr("Area", "Zona", "Zone")} {ai + 1}</option>
                       {areaOpts.filter((o) => !taken.has(o)).map((o) => <option key={o} value={o}>{o}</option>)}
                       <option value={CUSTOM}>{tr("+ Other (type your own)", "+ Otro (escribe el tuyo)", "+ Autre (saisis le tien)")}</option>
@@ -570,9 +585,9 @@ function Onboarding() {
                 }
                 return (
                   <div key={ai} className="flex gap-2">
-                    <Input className="h-11 rounded-xl" maxLength={80} value={a === CUSTOM ? "" : a} onChange={(e) => updateArea(i, ai, e.target.value)} placeholder={`${tr("Area", "Zona", "Zone")} ${ai + 1}`} />
+                    <Input className="h-11 rounded-xl" maxLength={80} value={a === CUSTOM ? "" : a} onChange={(e) => updateArea(ai, e.target.value)} placeholder={`${tr("Area", "Zona", "Zone")} ${ai + 1}`} />
                     {a && (
-                      <button type="button" onClick={() => updateArea(i, ai, "")} aria-label={tr("Clear this area", "Borrar esta zona", "Effacer cette zone")} className="px-2 text-[var(--ink)]/82">
+                      <button type="button" onClick={() => updateArea(ai, "")} aria-label={tr("Clear this area", "Borrar esta zona", "Effacer cette zone")} className="px-2 text-[var(--ink)]/82">
                         <X className="w-4 h-4" />
                       </button>
                     )}
@@ -581,11 +596,6 @@ function Onboarding() {
               })}
             </div>
           </div>
-        )}
-        {locBlocks.length > 1 && (
-          <button type="button" onClick={() => { removeBlock(i); setSheet(null); }} className="w-full pt-3 text-center text-[13px] text-[var(--destructive)]">
-            {tr("Remove this place", "Quitar este lugar", "Retirer ce lieu")}
-          </button>
         )}
       </div>
     );
@@ -708,7 +718,8 @@ function Onboarding() {
   );
 
   const sheetTitle = !sheet ? "" :
-    sheet.kind === "loc" ? tr("Where you play", "Dónde juegas", "Où tu joues") :
+    sheet.kind === "locations" ? tr("Where do you play?", "¿Dónde juegas?", "Où joues-tu ?") :
+    sheet.kind === "customLoc" ? tr("Add your place", "Añade tu lugar", "Ajoute ton lieu") :
     sheet.kind === "nat" ? t("ob.nat") :
     sheet.kind === "lang" ? t("ob.langs") :
     tr("Your style, up to 3", "Tu estilo, hasta 3", "Ton style, jusqu'à 3");
@@ -823,23 +834,23 @@ function Onboarding() {
       </Section>
 
       {/* Where you play */}
-      <Section title={tr("Where you play", "Dónde juegas", "Où tu joues")} sub={tr("Home, work, summer house or travel.", "Casa, trabajo, verano o viajes.", "Maison, travail, été ou voyage.")}>
-        <div data-field="locations" className={fieldCls("locations")}>
-          {locBlocks.map((b, i) => {
-            const areas = b.areas.filter((a) => a && a !== CUSTOM);
-            const head = [isReal(b.country) ? b.country : "", isReal(b.city) ? b.city : ""].filter(Boolean).join(" · ");
+      <Section title={tr("Where you play", "Dónde juegas", "Où tu joues")} sub={tr("Your clubs, university, neighbourhoods or cities.", "Tus clubes, universidad, barrios o ciudades.", "Tes clubs, ton université, tes quartiers ou tes villes.")}>
+        <div data-field="locations" className={`flex flex-wrap gap-2 py-2 ${fieldCls("locations")}`}>
+          {locations.map((location) => {
+            const label = communityLabel(location) ?? decodeLocation(location).city ?? location;
             return (
-              <SummaryRow
-                key={i}
-                label={head || tr("New place", "Nuevo lugar", "Nouveau lieu")}
-                value={areas.length ? areas.join(", ") : isReal(b.city) ? b.city : ""}
-                onClick={() => setSheet({ kind: "loc", i })}
-              />
+              <span key={location} className="inline-flex max-w-full min-h-10 items-center gap-1.5 rounded-full border border-[var(--ink)]/20 bg-[var(--card)] py-1.5 pl-4 pr-1.5 text-[13px] text-[var(--ink)]">
+                <span className="min-w-0 break-words">{label}</span>
+                <button type="button" onClick={() => removeLocation(location)} aria-label={tr(`Remove ${label}`, `Quitar ${label}`, `Retirer ${label}`)} className="grid size-7 shrink-0 place-items-center rounded-full text-[var(--ink)]/70 active:bg-[var(--ink)]/10">
+                  <X className="size-3.5" strokeWidth={1.7} aria-hidden />
+                </button>
+              </span>
             );
           })}
+          {locations.length === 0 && <p className="py-2 text-[14px] text-[var(--ink)]/65">{tr("Choose one or more places.", "Elige uno o varios lugares.", "Choisis un ou plusieurs lieux.")}</p>}
         </div>
-        <button type="button" onClick={() => { const n = locBlocks.length; addBlock(); if (n < 5) setSheet({ kind: "loc", i: n }); }} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[14px] text-[var(--ink)]/84">
-          <Plus className="w-4 h-4" /> {tr("Add another place", "Añadir otro lugar", "Ajouter un autre lieu")}
+        <button type="button" onClick={() => setSheet({ kind: "locations" })} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-left text-[14px] text-[var(--ink)]/84">
+          <Plus className="w-4 h-4 shrink-0" /> {tr("Add a club, university or city", "Añade un club, universidad o ciudad", "Ajoute un club, une université ou une ville")}
         </button>
       </Section>
 
@@ -887,7 +898,32 @@ function Onboarding() {
               {tr("Done", "Listo", "OK")}
             </button>
           </div>
-          {sheet?.kind === "loc" && renderLocEditor(sheet.i)}
+          {sheet?.kind === "locations" && (
+            dirQ.data ? (
+              <CommunityDirectoryList
+                directory={dirQ.data}
+                onOpen={toggleCommunity}
+                selectedKeys={selectedKeys}
+                showConcierge={false}
+                onStart={() => { setCustomBlock(emptyBlock()); setSheet({ kind: "customLoc" }); }}
+                startLabel={tr("Add your own place", "Añade tu propio lugar", "Ajoute ton propre lieu")}
+              />
+            ) : dirQ.isError ? (
+              <div className="py-8 text-center">
+                <button type="button" onClick={() => dirQ.refetch()} className="h-10 rounded-full border border-[var(--ink)]/30 px-5 text-[10.5px] uppercase tracking-[0.2em]">{tr("Try again", "Reintentar", "Réessayer")}</button>
+              </div>
+            ) : (
+              <div className="space-y-3" aria-busy>{[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-[var(--ink)]/[0.05]" />)}</div>
+            )
+          )}
+          {sheet?.kind === "customLoc" && (
+            <>
+              {renderLocEditor()}
+              <button type="button" onClick={addCustomPlace} className="mt-6 h-11 w-full rounded-full bg-[var(--ink)] text-[11px] uppercase tracking-[0.16em] text-[var(--paper)]">
+                {tr("Add this place", "Añadir este lugar", "Ajouter ce lieu")}
+              </button>
+            </>
+          )}
           {sheet?.kind === "nat" && nationalityEditor}
           {sheet?.kind === "lang" && languagesEditor}
           {sheet?.kind === "style" && styleEditor}

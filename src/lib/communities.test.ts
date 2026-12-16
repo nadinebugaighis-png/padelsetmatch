@@ -156,3 +156,21 @@ describe("Club de Pádel La Moraleja", () => {
     expect(communityOf("Spain | Madrid | Club de Pádel La Moraleja")?.key).not.toBe(communityOf("Spain | Madrid | La Moraleja")?.key);
   });
 });
+
+describe("Madrid clubs and university", () => {
+  it("lists each official community once under Madrid with its supplied artwork", () => {
+    const d = buildDirectory([], []);
+    const madrid = d.countries.find((c) => c.country === "Spain")?.cities.find((c) => c.city === "Madrid");
+    const expected = new Map([
+      ["Club de Pádel La Moraleja", "la-moraleja-club-logo.jpeg"],
+      ["Club El Estudiante", "club-el-estudiante-logo.png"],
+      ["Club de Tenis La Moraleja", "club-de-tenis-la-moraleja-logo.png"],
+      ["IE University", "ie-university-logo.webp"],
+    ]);
+    for (const [label, artwork] of expected) {
+      const matches = madrid?.communities.filter((c) => c.label === label) ?? [];
+      expect(matches).toHaveLength(1);
+      expect(matches[0]?.logo).toMatch(new RegExp(`${artwork.replace(".", "\\.")}$`));
+    }
+  });
+});

@@ -8,7 +8,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { deleteMyAccount, getMyMatches, getMyProfile, setAwayStatus, setMyAvailability, submitFeedback, updateMyPhoto } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { decodeLocation } from "@/lib/types";
 import { formatNationalities } from "@/lib/affinity";
 import { Camera, ChevronRight, Mail, MessageCircle } from "lucide-react";
 import { nativeShare, openExternal, openMailTo } from "@/lib/native";
@@ -126,13 +125,10 @@ function ProfilePage() {
       </main>
     );
   }
-  const firstArea = (() => {
-    const first = ((p as any).locations ?? [])[0] as string | undefined;
-    if (!first) return "";
-    const l = decodeLocation(first);
-    return l.area || l.city || "";
-  })();
-  const metaLine = [playerLevel(p.level, p.level_rating, tr), formatNationalities(p), firstArea].filter(Boolean).join(" · ");
+  const communityNames = [...new Set((((p as any).locations ?? []) as string[]).map((location) => communityLabel(location)).filter((name): name is string => !!name))];
+  const visibleCommunities = communityNames.slice(0, 3);
+  if (communityNames.length > 3) visibleCommunities.push(`+${communityNames.length - 3}`);
+  const metaLine = [playerLevel(p.level, p.level_rating, tr), formatNationalities(p), ...visibleCommunities].filter(Boolean).join(" · ");
 
   return (
     <main className="programme-page px-5 sm:px-8 pt-4 sm:pt-8 pb-10 max-w-md sm:max-w-xl lg:max-w-2xl mx-auto min-h-[calc(100vh-4rem)]">
@@ -175,7 +171,7 @@ function ProfilePage() {
 
         <h1 className="mt-5 text-serif text-[28px] sm:text-[40px] leading-none text-[var(--ink)]">{p.first_name}</h1>
         {metaLine && (
-          <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-[var(--ink)]/82">{metaLine}</p>
+          <p className="mt-3 max-w-sm text-[11px] uppercase leading-relaxed tracking-[0.16em] text-[var(--ink)]/82">{metaLine}</p>
         )}
         {p.bio && (
           <p className="mt-4 max-w-sm text-serif italic text-[15px] sm:text-[17px] leading-snug text-[var(--ink)]/88">

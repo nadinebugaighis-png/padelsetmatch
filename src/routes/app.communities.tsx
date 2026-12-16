@@ -12,7 +12,6 @@ import { communityOf, type Community } from "@/lib/communities";
 import { setCommunityView, useCommunityView } from "@/lib/community-view";
 import { COUNTRY_NAMES, areasFor, citiesFor } from "@/lib/locations";
 import { useTr } from "@/lib/i18n";
-import laMoralejaLogo from "@/assets/la-moraleja-club-logo.jpeg.asset.json";
 
 export const Route = createFileRoute("/app/communities")({
   head: () => ({
@@ -121,21 +120,6 @@ function CommunitiesPage() {
               </section>
             )}
 
-            <section className="mt-7">
-              <h2 className={smallCaps}>{tr("Clubs", "Clubes", "Clubs")}</h2>
-              <ul className="mt-3 overflow-hidden rounded-2xl card-pop">
-                <li>
-                  <a href="/club/la-moraleja" className="flex items-center gap-3 px-4 sm:px-5 py-3.5 transition active:bg-[var(--ink)]/[0.04]">
-                    <CommunitySeal logo={laMoralejaLogo.url} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-serif text-[17px] sm:text-[19px] leading-tight text-[var(--ink)]">Club de Pádel La Moraleja</span>
-                      <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-[var(--ink)]/72">Madrid · {tr("Club page", "Página del club", "Page du club")}</span>
-                    </span>
-                  </a>
-                </li>
-              </ul>
-            </section>
-
             {mine.length > 0 && (
               <section className="mt-7">
                 <h2 className={smallCaps}>{tr("Your communities", "Tus comunidades", "Tes communautés")}</h2>
@@ -173,7 +157,7 @@ function CommunitiesPage() {
                   onJoin={(c) => joinM.mutate(c)}
                   joiningKey={joinM.isPending ? joinM.variables?.key ?? null : null}
                   onStart={() => setStartOpen(true)}
-                  startLabel={tr("Start a community", "Crea una comunidad", "Lance une communauté")}
+                  startLabel={tr("Add a club, university or city", "Añade un club, universidad o ciudad", "Ajoute un club, une université ou une ville")}
                 />
               </div>
             </section>
@@ -233,9 +217,9 @@ function StartCommunitySheet({ open, onOpenChange, onStarted }: { open: boolean;
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); startM.mutate(); }}>
               <DrawerTitle asChild>
-                <div className="text-serif text-[24px] leading-tight text-[var(--ink)] font-normal text-center">{tr("Start a community", "Crea una comunidad", "Lance une communauté")}</div>
+                <div className="text-serif text-[24px] leading-tight text-[var(--ink)] font-normal text-center">{tr("Add your place", "Añade tu lugar", "Ajoute ton lieu")}</div>
               </DrawerTitle>
-              <DrawerDescription className="sr-only">{tr("Start a community", "Crea una comunidad", "Lance une communauté")}</DrawerDescription>
+              <DrawerDescription className="sr-only">{tr("Add a club, university, neighbourhood or city", "Añade un club, universidad, barrio o ciudad", "Ajoute un club, une université, un quartier ou une ville")}</DrawerDescription>
               <div className="mt-6 space-y-5">
                 <label className="block">
                   <span className={label}>{tr("Country", "País", "Pays")}</span>
@@ -248,7 +232,7 @@ function StartCommunitySheet({ open, onOpenChange, onStarted }: { open: boolean;
                   <datalist id="psm-cities">{cities.map((c) => <option key={c} value={c} />)}</datalist>
                 </label>
                 <label className="block">
-                  <span className={label}>{tr("Neighbourhood or club (optional)", "Barrio o club (opcional)", "Quartier ou club (facultatif)")}</span>
+                  <span className={label}>{tr("Neighbourhood, club or university (optional)", "Barrio, club o universidad (opcional)", "Quartier, club ou université (facultatif)")}</span>
                   <input className={field} list="psm-areas" value={area} onChange={(e) => setArea(e.target.value)} maxLength={60} autoComplete="off" placeholder={tr("Brera", "Brera", "Brera")} />
                   <datalist id="psm-areas">{areas.map((a) => <option key={a} value={a} />)}</datalist>
                 </label>

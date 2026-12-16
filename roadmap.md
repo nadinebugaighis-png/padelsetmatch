@@ -1,5 +1,11 @@
 # iPhone sign-in and notifications
 
+## Simple community choices and official Madrid logos
+- [x] Let new players choose several clubs, universities or neighbourhoods before continuing.
+- [x] Show the supplied El Estudiante, Club de Tenis La Moraleja and IE University logos inside Madrid; remove the duplicate club card.
+- [x] Simplify profile place editing and show up to three chosen communities on the profile.
+- [x] Thirty-nine focused tests pass; directory, multi-choice editor, removable tags, custom-place route and saved profile checked at phone size without changing real profiles. A fresh account's final Continue navigation remains unverified because the existing-account redirect could not be isolated.
+
 ## Seen marks and calmer community feed (15 December 2026)
 - [x] Seen ticks and a quiet "Seen" line in private conversations and match chats.
 - [x] Remove the line under Like/Comment and the line beside comments; soften the line between posts.

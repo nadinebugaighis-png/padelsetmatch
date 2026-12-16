@@ -1,19 +1,20 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { getMyProfile } from "@/lib/app.functions";
 import { getCommunityDirectory } from "@/lib/communities.functions";
 import { CommunityDirectoryList } from "@/components/CommunityDirectory";
 import { useTr } from "@/lib/i18n";
+import type { Community } from "@/lib/communities";
 
 export const Route = createFileRoute("/app/choose-location")({
   head: () => ({
     meta: [
-      { title: "Choose your community · PadelSetMatch" },
-      { name: "description", content: "Pick your padel community by country and city, see how many members each has, or start your own." },
-      { property: "og:title", content: "Choose your community · PadelSetMatch" },
-      { property: "og:description", content: "Pick your padel community by country and city, see how many members each has, or start your own." },
+      { title: "Where do you play? · PadelSetMatch" },
+      { name: "description", content: "Choose one or more padel clubs, universities, neighbourhoods or cities." },
+      { property: "og:title", content: "Where do you play? · PadelSetMatch" },
+      { property: "og:description", content: "Choose one or more padel clubs, universities, neighbourhoods or cities." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -29,6 +30,8 @@ function ChooseLocation() {
   const getDirectory = useServerFn(getCommunityDirectory);
   const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => getProfile(), retry: 2 });
   const dirQ = useQuery({ queryKey: ["community-directory"], queryFn: () => getDirectory(), staleTime: 60_000, retry: 2 });
+  const [selected, setSelected] = useState<Community[]>([]);
+  const selectedKeys = new Set(selected.map((c) => c.key));
 
   // Players who already have a profile with a location never see this page.
   useEffect(() => {
@@ -36,24 +39,36 @@ function ChooseLocation() {
     if (p && (p.locations?.length || p.zone)) navigate({ to: "/app/grid", replace: true });
   }, [profileQ.data, navigate]);
 
+  const toggle = (community: Community) => {
+    setSelected((current) => current.some((c) => c.key === community.key)
+      ? current.filter((c) => c.key !== community.key)
+      : [...current, community]);
+  };
+
   return (
-    <div className="programme-page min-h-screen bg-[var(--paper)] text-[var(--ink)] px-6 pt-16 pb-12">
+    <div className="programme-page min-h-screen bg-[var(--paper)] px-6 pt-10 pb-36 text-[var(--ink)]">
       <div className="mx-auto w-full max-w-md">
         <p className="text-center text-[11px] uppercase tracking-[0.28em] text-[var(--ink)]/78">PadelSetMatch</p>
-        <h1 className="mt-4 font-serif text-[2rem] leading-tight text-center">
-          {tr("Choose your community", "Elige tu comunidad", "Choisis ta communauté")}
+        <h1 className="mt-4 text-center font-serif text-[2rem] leading-tight">
+          {tr("Where do you play?", "¿Dónde juegas?", "Où joues-tu ?")}
         </h1>
-        <p className="mt-2 font-serif italic text-[15px] text-[var(--ink)]/82 text-center">
-          {tr("Where you live, play and connect", "Donde vives, juegas y conectas", "Là où tu vis, joues et te connectes")}
+        <p className="mx-auto mt-3 max-w-xs text-center text-[14px] leading-relaxed text-[var(--ink)]/82">
+          {tr(
+            "Choose your club, university or neighbourhood. You can pick more than one.",
+            "Elige tu club, universidad o barrio. Puedes elegir más de uno.",
+            "Choisis ton club, ton université ou ton quartier. Tu peux en choisir plusieurs.",
+          )}
         </p>
 
-        <div className="mt-10">
+        <div className="mt-8">
           {dirQ.data ? (
             <CommunityDirectoryList
               directory={dirQ.data}
-              onOpen={(c) => navigate({ to: "/app/onboarding", search: { loc: c.location } })}
-              onStart={() => navigate({ to: "/app/onboarding", search: {} })}
-              startLabel={tr("Start your community", "Crea tu comunidad", "Lance ta communauté")}
+              onOpen={toggle}
+              selectedKeys={selectedKeys}
+              showConcierge={false}
+              onStart={() => navigate({ to: "/app/onboarding", search: { loc: [], custom: true } })}
+              startLabel={tr("Add a club, university or city", "Añade un club, universidad o ciudad", "Ajoute un club, une université ou une ville")}
             />
           ) : dirQ.isError ? (
             <div className="text-center">
@@ -63,10 +78,22 @@ function ChooseLocation() {
             </div>
           ) : (
             <div className="space-y-3" aria-busy>
-              {[0, 1, 2, 3].map((i) => <div key={i} className="h-16 rounded-2xl bg-[var(--ink)]/[0.05] animate-pulse" />)}
+              {[0, 1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-[var(--ink)]/[0.05]" />)}
             </div>
           )}
         </div>
+      </div>
+
+      <div data-bottom-ui className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--ink)]/[0.08] bg-[var(--paper)]/95 px-6 pt-3 backdrop-blur" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.9rem)" }}>
+        <button
+          type="button"
+          disabled={selected.length === 0}
+          onClick={() => navigate({ to: "/app/onboarding", search: { loc: selected.map((c) => c.location) } })}
+          className="mx-auto flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[13px] tracking-[0.08em] text-[var(--paper)] transition active:scale-[0.99] disabled:opacity-40"
+        >
+          {tr("Continue", "Continuar", "Continuer")}
+          {selected.length > 0 && <span className="rounded-full bg-[var(--paper)]/15 px-2 py-0.5 text-[11px]">{selected.length}</span>}
+        </button>
       </div>
     </div>
   );

@@ -226,3 +226,8 @@
 - [x] Add editable privacy-safe phone illustrations with sample names, posts and game details, and blurred illustrative photos.
 - [x] Replace illustrations with Nadine’s actual player-grid and availability screenshots, crop out account controls, blur full photos, retain first names and omit the empty games page. Both new 11-slide v3 decks validated and visually reviewed.
 - [x] Both 11-slide PowerPoints pass file validation, text and numbering checks, and visual review of all 22 slides. Corrected brand spelling after first review. New versions saved in Files; app code unchanged.
+
+## Welcome kit suggestions and silver phones
+- [x] Add sourced potential Spanish welcome-kit partners and the proposed first kit to both editable decks, without implying sponsor agreements.
+- [x] Use silver iPhone Air style frames for the supplied blurred app screenshots, preserving their proportions and omitting the empty games page.
+- [x] Validate both 13-slide v4 decks, review all slides, shorten overflowing kit copy and verify the corrected slides. Save new PowerPoints in Files; app unchanged.

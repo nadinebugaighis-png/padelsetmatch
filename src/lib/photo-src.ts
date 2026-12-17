@@ -6,19 +6,20 @@ export type PhotoWidth = 240 | 480 | 800;
 // photo endpoint refuses the request.
 let viewerPass: string | null = null;
 export function setPhotoPass(pass: string | null) { viewerPass = pass; }
+const passParam = () => (viewerPass ? `&v=${encodeURIComponent(viewerPass)}` : "");
 
 export function photoSrc(url: string | null | undefined, w: PhotoWidth): string | undefined {
   if (!url) return undefined;
   if (!url.includes("/storage/v1/object/sign/padel-photos/")) return url;
-  const pass = viewerPass ? `&v=${encodeURIComponent(viewerPass)}` : "";
-  return `/api/public/photo?w=${w}&u=${encodeURIComponent(url)}${pass}`;
+  return `/api/public/photo?w=${w}&u=${encodeURIComponent(url)}${passParam()}`;
 }
 
 // Retry only through the same privacy-checking endpoint, bypassing a cached
 // failed redirect. Never fall back to an unchecked original storage URL.
 export function photoRetrySrc(src: string, attempt: number): string | undefined {
   if (!src.startsWith("/api/public/photo?") || attempt < 1 || attempt > 2) return undefined;
-  return `${src}&retry=${attempt}`;
+  // Carry the newest pass: the first try may have gone out before one arrived.
+  return `${src.replace(/&v=[^&]*/, "")}${passParam()}&retry=${attempt}`;
 }
 
 const warmed = new Set<string>();

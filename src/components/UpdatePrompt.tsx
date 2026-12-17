@@ -48,7 +48,30 @@ export function UpdatePrompt() {
 
     let cancelled = false;
 
-    const check = async () => {
+    // An app left in the background keeps running the old version, which the
+    // server may no longer serve fully (photos were refused). After a long
+    // pause, with nothing open or being typed, load the new version quietly.
+    let hiddenAt: number | null = null;
+    const reload = () => {
+      if ("caches" in window) {
+        caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).finally(() => location.reload());
+      } else {
+        location.reload();
+      }
+    };
+    const canReloadQuietly = (id: string) => {
+      const active = document.activeElement;
+      const typing = active instanceof HTMLElement && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName));
+      if (typing || document.querySelector('[role="dialog"]')) return false;
+      try {
+        // Once per version, so a failed reload can never loop.
+        if (sessionStorage.getItem("psm.auto-reload") === id) return false;
+        sessionStorage.setItem("psm.auto-reload", id);
+        return true;
+      } catch { return false; }
+    };
+
+    const check = async (afterLongPause = false) => {
       if (cancelled || notifiedRef.current || document.hidden) return;
       const id = await fetchBuildId();
       if (!id) return;
@@ -58,27 +81,27 @@ export function UpdatePrompt() {
       }
       if (id !== baselineRef.current) {
         notifiedRef.current = true;
+        if (afterLongPause && canReloadQuietly(id)) { reload(); return; }
         toast.message(copy.title, {
           description: copy.desc,
           duration: Infinity,
           action: {
             label: copy.reload,
-            onClick: () => {
-              if ("caches" in window) {
-                caches.keys().then((keys) => keys.forEach((k) => caches.delete(k))).finally(() => location.reload());
-              } else {
-                location.reload();
-              }
-            },
+            onClick: reload,
           },
         });
       }
     };
 
     // Establish baseline soon after mount, then poll.
-    const boot = setTimeout(check, 3000);
-    const interval = setInterval(check, 60_000);
-    const onVis = () => { if (!document.hidden) check(); };
+    const boot = setTimeout(() => { void check(); }, 3000);
+    const interval = setInterval(() => { void check(); }, 60_000);
+    const onVis = () => {
+      if (document.hidden) { hiddenAt ??= Date.now(); return; }
+      const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
+      hiddenAt = null;
+      void check(away >= 5 * 60_000);
+    };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("focus", onVis);
 

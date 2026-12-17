@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { photoRetrySrc } from "@/lib/photo-src";
+import { renewPhotoPass } from "@/lib/photo-pass";
 import { CourtViewCard } from "@/components/CourtViewCard";
 
 type Props = Omit<ComponentProps<"img">, "onError"> & {
@@ -18,7 +19,11 @@ function RetryingPhoto({ src, alt, seed, ...props }: Props) {
   const [failed, setFailed] = useState(false);
   const attempts = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => { clearTimeout(timer.current); }, []);
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => { gone.current = true; clearTimeout(timer.current); };
+  }, []);
 
   if (failed || !current) {
     return <CourtViewCard role="img" seed={seed ?? alt} name={alt} className={props.className ?? ""} />;
@@ -26,9 +31,15 @@ function RetryingPhoto({ src, alt, seed, ...props }: Props) {
 
   return <img {...props} src={current} alt={alt} onError={() => {
     const attempt = ++attempts.current;
-    const retry = typeof src === "string" ? photoRetrySrc(src, attempt) : undefined;
-    if (!retry) { setFailed(true); return; }
+    if (typeof src !== "string" || !photoRetrySrc(src, attempt)) { setFailed(true); return; }
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCurrent(retry), attempt * 500);
+    const started = Date.now();
+    // A photo refused for want of a viewing pass gets a new pass before the retry.
+    void renewPhotoPass().then(() => {
+      if (gone.current) return;
+      const retry = photoRetrySrc(src, attempt);
+      if (!retry) { setFailed(true); return; }
+      timer.current = setTimeout(() => setCurrent(retry), Math.max(0, attempt * 500 - (Date.now() - started)));
+    });
   }} />;
 }

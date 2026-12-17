@@ -220,3 +220,9 @@
 
 ## Club members into their new communities
 - [x] With Nadine’s approval, add Toño, Sofie, Vero and David Jadot to Club El Estudiante, and Antonela Tuca to Club de Tenis La Moraleja. Confirmed all five saved memberships, preserving existing communities and private club settings.
+
+## Expanded editable presentations
+- [x] Add ecosystem, academy partnerships, brand activations, circuit and pilot slides to both decks, separating proposals from existing features.
+- [x] Add editable privacy-safe phone illustrations with sample names, posts and game details, and blurred illustrative photos.
+- [ ] Replace illustrated screens with real app screenshots (waiting for Nadine’s uploads).
+- [x] Both 11-slide PowerPoints pass file validation, text and numbering checks, and visual review of all 22 slides. Corrected brand spelling after first review. New versions saved in Files; app code unchanged.

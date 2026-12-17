@@ -959,7 +959,7 @@ function Onboarding() {
         <SheetContent side="bottom" className="programme-page rounded-t-3xl max-h-[88vh] overflow-y-auto px-5 pt-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] [&>button:first-of-type]:hidden">
           <div className="flex items-center justify-between gap-3 mb-4">
             <SheetTitle style={{ fontFamily: "var(--font-serif)" }} className="text-[22px] font-normal normal-case tracking-normal text-[var(--ink)]">{sheetTitle}</SheetTitle>
-            <button type="button" onClick={() => setSheet(null)} className="min-h-10 px-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ink)]">
+            <button type="button" onClick={() => sheet?.kind === "customLoc" ? addCustomPlace() : setSheet(null)} className="min-h-10 px-2 text-[11px] uppercase tracking-[0.2em] text-[var(--ink)]">
               {tr("Done", "Listo", "OK")}
             </button>
           </div>

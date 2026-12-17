@@ -224,5 +224,5 @@
 ## Expanded editable presentations
 - [x] Add ecosystem, academy partnerships, brand activations, circuit and pilot slides to both decks, separating proposals from existing features.
 - [x] Add editable privacy-safe phone illustrations with sample names, posts and game details, and blurred illustrative photos.
-- [ ] Replace illustrated screens with real app screenshots (waiting for Nadine’s uploads).
+- [x] Replace illustrations with Nadine’s actual player-grid and availability screenshots, crop out account controls, blur full photos, retain first names and omit the empty games page. Both new 11-slide v3 decks validated and visually reviewed.
 - [x] Both 11-slide PowerPoints pass file validation, text and numbering checks, and visual review of all 22 slides. Corrected brand spelling after first review. New versions saved in Files; app code unchanged.

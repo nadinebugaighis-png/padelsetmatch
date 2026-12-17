@@ -1,4 +1,5 @@
 import { photoSrc } from "@/lib/photo-src";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { useTr } from "@/lib/i18n";
 import { pozoPlan, roundStarts, seatsByCourt, type StructuredFormat } from "@/lib/pozo-plan";
 
@@ -82,7 +83,7 @@ export function PozoBoard({ format, capacity, signedUp, minutes, startsAt, playe
                               : "bg-[var(--ink)] text-[var(--cream)]"}`}>
                         {seat && seat !== "taken"
                           ? seat.photo
-                            ? <img src={photoSrc(seat.photo, 240)} alt={seat.name} className="h-full w-full object-cover" />
+                            ? <PlayerPhoto fallback={seat.name.slice(0, 1).toUpperCase()} src={photoSrc(seat.photo, 240)} alt={seat.name} className="h-full w-full object-cover" />
                             : seat.name.slice(0, 1).toUpperCase()
                           : null}
                       </span>

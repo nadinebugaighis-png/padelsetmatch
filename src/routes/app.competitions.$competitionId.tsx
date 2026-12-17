@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { askConfirm } from "@/lib/confirm";
 import { photoSrc } from "@/lib/photo-src";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -229,7 +230,7 @@ function CompetitionDetail() {
                   const p = byId.get(e.profile_id);
                   return (
                     <div key={e.profile_id} className="flex items-center gap-2 rounded-full border border-[var(--ink)]/16 bg-white pl-1 pr-3 py-1">
-                      <div className="size-7 overflow-hidden rounded-full bg-[var(--paper-2)]">{p?.photo_url && <img src={photoSrc(p.photo_url, 240)} alt="" className="h-full w-full object-cover" />}</div>
+                      <div className="size-7 overflow-hidden rounded-full bg-[var(--paper-2)]">{p?.photo_url && <PlayerPhoto fallback={null} src={photoSrc(p.photo_url, 240)} alt="" className="h-full w-full object-cover" />}</div>
                       <span className="text-xs text-[var(--ink)]">{p?.first_name ?? tr("Player", "Jugador", "Joueur")}{e.profile_id === me ? tr(" (you)", " (tú)", " (toi)") : ""}</span>
                     </div>
                   );

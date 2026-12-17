@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useTr } from "@/lib/i18n";
 import { photoRetrySrc, photoSrc } from "@/lib/photo-src";
+import { renewPhotoPass } from "@/lib/photo-pass";
 import { ExternalLink, Loader2, Plus, X } from "lucide-react";
 import {
   DndContext,
@@ -81,13 +82,16 @@ function GearThumb({ url, kind, alt, fallback }: {
       className="w-full h-full object-cover pointer-events-none"
       onError={() => {
         const attempt = ++attempts.current;
-        const retry = photoRetrySrc(base, attempt);
-        if (!retry) {
+        if (!photoRetrySrc(base, attempt)) {
           setFailed(true);
           return;
         }
         clearTimeout(timer.current);
-        timer.current = setTimeout(() => setSrc(retry), attempt * 500);
+        // A refused thumbnail gets a new viewing pass before it is asked for again.
+        void renewPhotoPass().then(() => {
+          const retry = photoRetrySrc(base, attempt);
+          if (retry) timer.current = setTimeout(() => setSrc(retry), attempt * 500);
+        });
       }}
     />
   );

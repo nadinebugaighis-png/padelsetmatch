@@ -9,6 +9,7 @@ import { competitionInviteText } from "@/lib/competitions";
 import { useTr } from "@/lib/i18n";
 import { openWhatsAppShare } from "@/lib/native";
 import { photoSrc } from "@/lib/photo-src";
+import { PlayerPhoto } from "@/components/PlayerPhoto";
 import { playerLevel } from "@/lib/level-label";
 
 type Props = { competitionId: string; title: string; club: string; onClose: () => void };
@@ -88,7 +89,7 @@ export function CompetitionInviteSheet({ competitionId, title, club, onClose }: 
                     return (
                       <button key={p.id} type="button" disabled={done} onClick={() => toggle(p.id)}
                         className={`relative flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center ${done ? "opacity-55 border-[var(--ink)]/14" : sel ? "border-[var(--ink)] bg-[var(--ink)]/5" : "border-[var(--ink)]/16 bg-white"}`}>
-                        <div className="size-12 overflow-hidden rounded-full bg-[var(--paper-2)]">{p.photo_url && <img src={photoSrc(p.photo_url, 240)} alt="" className="h-full w-full object-cover" />}</div>
+                        <div className="size-12 overflow-hidden rounded-full bg-[var(--paper-2)]">{p.photo_url && <PlayerPhoto fallback={null} src={photoSrc(p.photo_url, 240)} alt="" className="h-full w-full object-cover" />}</div>
                         <span className="text-xs text-[var(--ink)] truncate w-full">{p.first_name}</span>
                         <span className="text-[10px] text-[var(--ink)]/70">{p.joined ? tr("In", "Dentro", "Inscrit") : p.invited ? tr("Invited", "Invitado", "Invité") : (p.level_rating != null ? playerLevel(null, p.level_rating, tr) : "")}</span>
                         {sel && <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-[var(--ink)] text-[var(--cream)]"><Check className="size-3" /></span>}

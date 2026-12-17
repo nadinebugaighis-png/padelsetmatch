@@ -11,6 +11,7 @@ import { useI18n, useTr } from "@/lib/i18n";
 import { matchLevelLabel } from "@/lib/level-label";
 import { genderRuleLabel, matchDuration, matchPreviewMeta, playtomicJoinLink } from "@/lib/match-rules";
 import { openExternal } from "@/lib/native";
+import { mapLinks, openInMaps } from "@/lib/maps";
 
 
 const OG_IMAGE = "https://padelmatchapp.lovable.app/__l5e/assets-v1/dbc7c0f5-88b1-4692-9b4e-c13975074410/padel-share-logo.jpg";
@@ -330,7 +331,8 @@ function PublicMatchPage() {
             {/* Venue map link */}
             {match.club_address && (
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(match.club_address)}`}
+                href={mapLinks({ query: match.club_address }).web}
+                onClick={(e) => { if (openInMaps({ query: match.club_address ?? "" })) e.preventDefault(); }}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-[var(--ink)]/16 bg-white px-4 py-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--paper-2)] transition"

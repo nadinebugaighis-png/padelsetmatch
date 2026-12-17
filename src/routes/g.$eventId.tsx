@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { MapPin, Send, LogOut, Link2 } from "lucide-react";
+import { mapLinks, openInMaps } from "@/lib/maps";
 import { toast } from "sonner";
 import { useTr } from "@/lib/i18n";
 import { PADEL_LEVELS } from "@/lib/types";
@@ -228,7 +229,8 @@ function GuestMatchRoom() {
 
           {preview?.club_address && (
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(preview.club_address)}`}
+              href={mapLinks({ query: preview.club_address }).web}
+                onClick={(e) => { if (openInMaps({ query: preview.club_address ?? "" })) e.preventDefault(); }}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-[var(--ink)]/16 bg-white px-4 py-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--paper-2)] transition"

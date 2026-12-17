@@ -36,6 +36,7 @@ import {
 import { toast } from "sonner";
 import { genderRuleAllows, genderRuleLabel, matchDuration, matchEndsAt, matchShareText, playtomicJoinLink } from "@/lib/match-rules";
 import { levelRating, matchLevelLabel, playerLevel } from "@/lib/level-label";
+import { mapLinks, openInMaps } from "@/lib/maps";
 import { isNative, nativeShare as shareNatively, openExternal, openWhatsAppShare } from "@/lib/native";
 import { MessageText } from "@/components/MessageText";
 import { SeenTick } from "@/components/SeenMark";
@@ -234,9 +235,11 @@ function EventDetail() {
   const me = eventQ.data?.me;
   if (!event) return <div className="p-6 text-center text-[var(--ink)]/82">{tr("Match not found", "Partido no encontrado", "Match introuvable")}</div>;
 
-  const mapsUrl = event.club_place_id
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.club_name)}&query_place_id=${event.club_place_id}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.club_name + " " + (event.city ?? ""))}`;
+  const mapPlace = {
+    query: [event.club_name, event.club_address || event.city].filter(Boolean).join(" "),
+    placeId: event.club_place_id as string | null,
+  };
+  const mapsUrl = mapLinks(mapPlace).web;
   const shareWhen = event.time_tbd
     ? new Date(event.starts_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })
     : fmtWhen(event.starts_at);
@@ -537,7 +540,7 @@ function EventDetail() {
               </div>
             </div>
             <div className="flex divide-x divide-[var(--ink)]/16 border-t border-[var(--ink)]/16 text-[13px]">
-              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="flex-1 h-10 inline-flex items-center justify-center gap-1.5 text-[var(--ink)] hover:bg-[var(--ink)]/5">
+              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => { if (openInMaps(mapPlace)) e.preventDefault(); }} className="flex-1 h-10 inline-flex items-center justify-center gap-1.5 text-[var(--ink)] hover:bg-[var(--ink)]/5">
                 <MapPin className="w-3.5 h-3.5" /> {tr("Directions", "Cómo llegar", "Itinéraire")}
               </a>
               {(me?.iAmParticipant || iHost) && canAddToCalendar(event) && (

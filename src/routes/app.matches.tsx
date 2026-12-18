@@ -74,7 +74,6 @@ function Matches() {
     <main className="programme-page px-4 sm:px-6 lg:px-10 py-5 sm:py-8 min-h-[calc(100vh-4rem)]">
       <div className="max-w-md sm:max-w-2xl lg:max-w-5xl xl:max-w-6xl mx-auto">
         <h1 className="text-serif text-4xl sm:text-5xl lg:text-6xl text-[var(--ink)]">{t("ml.h1")}</h1>
-        <p className="text-sm sm:text-base text-[var(--ink)]/80 mt-1 sm:mt-2">{t("ml.sub")}</p>
 
         {q.isLoading && !q.data ? (
           <ul className="mt-6 grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">

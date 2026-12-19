@@ -231,3 +231,8 @@
 - [x] Add sourced potential Spanish welcome-kit partners and the proposed first kit to both editable decks, without implying sponsor agreements.
 - [x] Use silver iPhone Air style frames for the supplied blurred app screenshots, preserving their proportions and omitting the empty games page.
 - [x] Validate both 13-slide v4 decks, review all slides, shorten overflowing kit copy and verify the corrected slides. Save new PowerPoints in Files; app unchanged.
+
+## Global investor presentation and curated lifestyle
+- [x] Apply the uploaded corrections, check source consistency and preserve the real blurred app screens in silver phone frames.
+- [x] Add proposed curated membership, city hosts, premium partner standards and an ongoing weekly/monthly/annual rhythm.
+- [x] Validate editable PowerPoint and PDF, review every slide and deliver new versions.

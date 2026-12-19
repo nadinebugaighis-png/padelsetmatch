@@ -182,7 +182,7 @@ function isRecoverableHydrationError(message: string): boolean {
  * requests, extension injections and rejections with no reason at all. These
  * arrive with an empty/"undefined" message and must never raise a crash alert.
  */
-function isNoiseError(err: Error): boolean {
+export function isNoiseError(err: Error): boolean {
   const m = (err.message ?? "").trim().toLowerCase();
   if (!m || m === "undefined" || m === "null" || m === "[object object]") return true;
   return (
@@ -193,7 +193,10 @@ function isNoiseError(err: Error): boolean {
     m.includes("networkerror when attempting to fetch") ||
     m.includes("the operation was aborted") ||
     m.includes("cancelled") ||
-    m.includes("resizeobserver loop")
+    m.includes("resizeobserver loop") ||
+    // Link-scanning bots (email and search preview crawlers) reject with this
+    // text on any page they open; no real visitor ever sees it.
+    m.includes("object not found matching id")
   );
 }
 

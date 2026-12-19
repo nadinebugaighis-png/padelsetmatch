@@ -239,4 +239,4 @@
 
 ## Photos that sometimes don't appear (19 December 2026)
 - [x] Photos refused for a missing viewing pass (seen live tonight) now wait for the pass and recover when the app returns or signal comes back; recovery checked in the preview, 9 photo tests pass. Real iPhone check after publishing.
-- [ ] Facebook and Instagram ads: reopen the Meta ad account connection (paused while photos are fixed); budget and area questions to ask again.
+- [x] Reopened the Meta ad account connection; Nadine declined. No connection or campaign created. Area and budget remain provisional until she resumes.

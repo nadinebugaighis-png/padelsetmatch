@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { photoRetrySrc } from "@/lib/photo-src";
+import { hasPhotoPass, isProxiedPhoto, onPhotoRetry, photoRetrySrc, photoRoundSrc, withCurrentPass } from "@/lib/photo-src";
 import { renewPhotoPass } from "@/lib/photo-pass";
 import { CourtViewCard } from "@/components/CourtViewCard";
 
@@ -17,15 +17,51 @@ export function PlayerPhoto(props: Props) {
 }
 
 function RetryingPhoto({ src, alt, seed, fallback, ...props }: Props) {
-  const [current, setCurrent] = useState(src);
+  const proxied = isProxiedPhoto(src);
+  // A protected photo is only asked for once the viewing pass is ready;
+  // without it the request is sure to be refused.
+  const [current, setCurrent] = useState<string | undefined>(() =>
+    proxied ? (hasPhotoPass() ? withCurrentPass(src) : undefined) : src);
   const [failed, setFailed] = useState(false);
+  const [waiting, setWaiting] = useState(() => proxied && !hasPhotoPass());
   const attempts = useRef(0);
+  const round = useRef(0);
+  const failedRef = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const gone = useRef(false);
+  const shown = useRef(current);
+  shown.current = current;
+
   useEffect(() => {
     gone.current = false;
-    return () => { gone.current = true; clearTimeout(timer.current); };
-  }, []);
+    if (!proxied) return () => { gone.current = true; clearTimeout(timer.current); };
+    const freshRound = () => {
+      if (gone.current || !hasPhotoPass()) return;
+      // Only photos still waiting or already given up start again.
+      if (!failedRef.current && shown.current !== undefined) return;
+      round.current += 1;
+      attempts.current = 0;
+      failedRef.current = false;
+      setFailed(false);
+      setWaiting(false);
+      setCurrent(photoRoundSrc(src, round.current));
+    };
+    const stop = onPhotoRetry(freshRound);
+    if (!hasPhotoPass()) {
+      void renewPhotoPass().then(() => {
+        if (gone.current) return;
+        if (hasPhotoPass()) { setWaiting(false); setCurrent((c) => c ?? withCurrentPass(src)); }
+        else { setWaiting(false); failedRef.current = true; setFailed(true); }
+      });
+    }
+    return () => { gone.current = true; stop(); clearTimeout(timer.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, proxied]);
+
+  if (waiting) {
+    // Quiet blank tile of the same size while the pass arrives.
+    return <span aria-hidden className={`${props.className ?? ""} block bg-[var(--ink)]/5`} />;
+  }
 
   if (failed || !current) {
     if (fallback !== undefined) return <>{fallback}</>;
@@ -34,15 +70,16 @@ function RetryingPhoto({ src, alt, seed, fallback, ...props }: Props) {
 
   return <img {...props} src={current} alt={alt} onError={() => {
     const attempt = ++attempts.current;
-    if (typeof src !== "string" || !photoRetrySrc(src, attempt)) { setFailed(true); return; }
+    const giveUp = () => { failedRef.current = true; setFailed(true); };
+    if (typeof src !== "string" || !photoRetrySrc(src, attempt, round.current)) { giveUp(); return; }
     clearTimeout(timer.current);
     const started = Date.now();
     // A photo refused for want of a viewing pass gets a new pass before the retry.
     void renewPhotoPass().then(() => {
       if (gone.current) return;
-      const retry = photoRetrySrc(src, attempt);
-      if (!retry) { setFailed(true); return; }
-      timer.current = setTimeout(() => setCurrent(retry), Math.max(0, attempt * 500 - (Date.now() - started)));
+      const retry = photoRetrySrc(src, attempt, round.current);
+      if (!retry) { giveUp(); return; }
+      timer.current = setTimeout(() => setCurrent(retry), Math.max(0, attempt * 800 - (Date.now() - started)));
     });
   }} />;
 }

@@ -10,3 +10,4 @@
 - Public guide pages (/about, /find-padel-partners-madrid, /padel-apps-madrid and their Spanish twins /sobre-padelsetmatch, /buscar-jugadores-padel-madrid, /apps-padel-madrid) share GuideShell and state only facts the app really offers; when communities, price, stores or languages change, update them together with public/llms.txt so search and AI answers stay accurate.
 
 - Keep /how-it-works as a permanent redirect to /about; public navigation links directly to the English or Spanish About page, so old bookmarks work without advertising retired content.
+- Withdraw photo access before cleanup and delete replaced/removed owned objects; the resize endpoint serves only the exact photo URL saved on a current eligible profile, never withdrawn ones, and streams the resized bytes under its own stable URL with a private device cache, because per-request signed redirects made every visit re-download every photo.

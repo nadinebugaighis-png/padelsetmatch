@@ -250,3 +250,5 @@
 - [x] Full-screen pop-up with the league as headline, one vote, X closes it for good, only a week after joining, app-only voting.
 - [x] "Welcome, player" notice once per account.
 - [x] Checked at phone size: a same-day player is not asked, an older player sees it, X closes it, a vote saves and it stays away after reload. Not exercised: the saved "closed" state after X, and a fresh signup's single welcome.
+
+- [ ] First Instagram ad campaign (North Madrid downloads): EUR 5 a day, EUR 60 maximum, Instagram only; save Meta account, then images, copy, approvals, paused creation

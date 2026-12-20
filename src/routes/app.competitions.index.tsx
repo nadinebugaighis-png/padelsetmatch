@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import leagueCourt from "@/assets/league-court-sketch.webp.asset.json";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -103,26 +104,28 @@ function CompetitionsPage() {
         </div>
 
         <div className="px-4 sm:px-6 lg:px-10 pt-4">
-          <section aria-label={tr("Amateur League 2027", "Liga amateur 2027", "Ligue amateur 2027")} className="league-announcement relative mb-7 overflow-hidden px-6 py-6 text-center sm:px-10 sm:py-8">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-2 border border-[var(--gold)]/35" />
-            <div className="relative flex items-center justify-between gap-3 text-[9px] uppercase tracking-[0.16em] text-[var(--paper)]/90 sm:text-[10px]">
-              <span>PadelSetMatch</span>
-              <span>{tr("Coming soon", "Próximamente", "Bientôt")}</span>
+          <section aria-label={tr("Amateur League 2027", "Liga amateur 2027", "Ligue amateur 2027")} className="league-announcement relative mb-7 overflow-hidden px-6 pb-7 pt-6 sm:px-10 sm:pb-9 sm:pt-8">
+            <div className="flex items-start justify-between gap-3 text-[var(--paper)]">
+              <span className="text-serif text-[15px] leading-none tracking-[0.02em]">PadelSetMatch</span>
+              <span className="text-right text-[10px] leading-[1.35] tracking-[0.04em] text-[var(--paper)]/90">{tr("Season I", "Temporada I", "Saison I")}<br />2027</span>
             </div>
-            <p className="mt-6 text-[10px] uppercase tracking-[0.26em] text-[var(--gold)]">{tr("The first edition", "Primera edición", "Première édition")}</p>
-            <h2 className="mx-auto mt-2 max-w-lg text-serif text-[38px] leading-[1.04] text-[var(--paper)] sm:text-[56px]">{tr("Amateur League", "Liga amateur", "Ligue amateur")}</h2>
-            <p className="mt-2 text-serif text-[32px] leading-none text-[var(--gold)] sm:text-[40px]">2027</p>
-            <svg aria-hidden="true" viewBox="0 0 360 140" fill="none" className="mx-auto my-3 h-[100px] w-full max-w-[320px] text-[var(--paper)]/85 sm:h-[120px]" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M43 92 190 56 319 90 166 132Z M43 92V36L190 9l129 30v51 M190 9v47 M166 132V70L43 36 M166 70l153-31 M83 26v56 M126 18v54 M230 19v48 M273 29v49 M43 63l123 37 153-35 M105 77l129 34 M111 115l147-40" />
-              <path d="m41 89 124 36 155-38 M41 89v-9m124 45v-11m155-27V76" strokeDasharray="2 3" />
-              <path d="M25 106V17m-6 0h12 M337 106V26m-6 0h12 M10 117l17-5 19 8 M316 123l17-8 16 4" />
-            </svg>
-            <p className="text-serif text-[25px] leading-tight text-[var(--paper)] sm:text-[30px]">La Moraleja</p>
-            <p className="mx-auto mt-3 max-w-[280px] text-[13px] leading-relaxed text-[var(--paper)]/90 sm:max-w-none">{tr("One match a week. Three months. One great final.", "Un partido a la semana. Tres meses. Una gran final.", "Un match par semaine. Trois mois. Une grande finale.")}</p>
-            <button type="button" onClick={() => setLeagueOpen(true)} className="relative mt-5 inline-flex min-h-11 items-center justify-center border border-[var(--gold)] bg-[var(--gold)] px-6 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink)] transition-colors hover:bg-[var(--paper)] focus-visible:outline-2 focus-visible:outline-offset-4">
-              {tr("Discover the league", "Descubre la liga", "Découvrir la ligue")}
-            </button>
-            <p className="mt-4 text-[10px] leading-relaxed text-[var(--paper)]/80">{tr("In planning · Dates and venue to be confirmed", "En proyecto · Fechas y sede por confirmar", "En projet · Dates et lieu à confirmer")}</p>
+            <div className="mt-8 text-center sm:mt-10">
+              <p className="text-serif text-[17px] italic leading-none text-[var(--gold)]">{tr("The first", "La primera", "La première")}</p>
+              <h2 className="mt-3 whitespace-nowrap text-serif text-[clamp(26px,7.4vw,54px)] font-normal uppercase leading-none tracking-[0.07em] text-[var(--gold)]">{tr("Amateur League", "Liga amateur", "Ligue amateur")}</h2>
+              <p className="mt-4 text-[10px] uppercase tracking-[0.42em] text-[var(--paper)]/90">La Moraleja</p>
+            </div>
+            <img src={leagueCourt.url} alt="" width={1100} height={557} loading="lazy" decoding="async" className="mx-auto mt-6 block h-auto w-full max-w-[560px] opacity-95 sm:mt-8" />
+            <div className="mt-6 sm:mt-8">
+              <p className="text-serif text-[46px] font-normal leading-none tracking-[0.04em] text-[var(--paper)] sm:text-[60px]">2027</p>
+              <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">{tr("Format", "Formato", "Format")}</p>
+              <p className="mt-2 text-[12px] uppercase leading-[1.7] tracking-[0.08em] text-[var(--paper)]/90">{tr("One match a week · Three months · One great final", "Un partido a la semana · Tres meses · Una gran final", "Un match par semaine · Trois mois · Une grande finale")}</p>
+            </div>
+            <div className="mt-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+              <button type="button" onClick={() => setLeagueOpen(true)} className="inline-flex min-h-11 items-center justify-center bg-[var(--gold)] px-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--ink)] transition-colors hover:bg-[var(--paper)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--paper)]">
+                {tr("Discover the league", "Descubre la liga", "Découvrir la ligue")}
+              </button>
+              <p className="text-[10px] leading-[1.5] text-[var(--paper)]/80 sm:text-right">{tr("In planning", "En proyecto", "En projet")}<br />{tr("Dates and venue to be confirmed", "Fechas y sede por confirmar", "Dates et lieu à confirmer")}</p>
+            </div>
           </section>
           <Dialog open={leagueOpen} onOpenChange={setLeagueOpen}>
             <DialogContent

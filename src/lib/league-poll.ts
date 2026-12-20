@@ -33,3 +33,16 @@ export function leaguePollDue(p: { joinedAt: number | null; voted: boolean; clos
 }
 
 export function leagueVotePercent(votes: number, total: number) { return total > 0 ? Math.round(votes / total * 100) : 0; }
+
+
+export type LeagueShare = { choice: LeagueChoice; percent: number };
+
+/** Players see shares only, never how many voted. Empty until someone has voted. */
+export function leagueShares(rows: { choice: string; votes: number }[]): LeagueShare[] {
+  const total = rows.reduce((sum, r) => sum + Number(r.votes), 0);
+  if (total <= 0) return [];
+  return leagueChoices.map((choice) => ({
+    choice,
+    percent: leagueVotePercent(rows.filter((r) => r.choice === choice).reduce((s, r) => s + Number(r.votes), 0), total),
+  }));
+}

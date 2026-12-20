@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LangSwitch, useTr } from "@/lib/i18n";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { LeagueShares } from "@/components/LeaguePoll";
+import { getLeaguePollShares } from "@/lib/league-poll.functions";
 import invitation from "@/assets/league-invitation-2027.jpg.asset.json";
 
 const SHARE_IMAGE = `https://padelsetmatch.com${invitation.url}`;
 const TITLE = "La primera liga amateur · Ladies de La Moraleja · 2027";
 const DESCRIPTION = "¿Te apuntas? Un partido a la semana. Tres meses. Una gran final. Descubre la propuesta en PadelSetMatch.";
+
+const sharesQuery = queryOptions({ queryKey: ["league-poll-shares"], queryFn: () => getLeaguePollShares(), staleTime: 60_000 });
 
 export const Route = createFileRoute("/league-poll")({
   head: () => ({ meta: [
@@ -26,11 +31,15 @@ export const Route = createFileRoute("/league-poll")({
     { name: "twitter:description", content: DESCRIPTION },
     { name: "twitter:image", content: SHARE_IMAGE },
   ] }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(sharesQuery),
+  errorComponent: () => <main className="min-h-screen bg-paper p-8 text-center text-ink"><Link to="/league-poll" reloadDocument className="underline">Reload</Link></main>,
+  notFoundComponent: () => <main className="min-h-screen bg-paper p-8 text-center text-ink"><Link to="/" className="underline">PadelSetMatch</Link></main>,
   component: LeaguePollPage,
 });
 
 function LeaguePollPage() {
   const tr = useTr();
+  const { data: shares } = useSuspenseQuery(sharesQuery);
   return (
     <main className="min-h-screen bg-paper px-5 py-8 text-ink sm:px-10">
       <div className="mx-auto max-w-3xl">
@@ -41,7 +50,13 @@ function LeaguePollPage() {
         <p className="mt-5 text-[15px] leading-relaxed">
           {tr("Fixed pair or rotating partners? Tell us in the app.", "¿Pareja fija o compañeros rotativos? Cuéntanos en la app.", "Partenaire fixe ou partenaires tournants ? Dis-le-nous dans l’app.")}
         </p>
-        <Link to="/download" className="mt-7 flex h-12 items-center justify-center rounded-full bg-ink text-[12px] font-semibold uppercase tracking-[0.18em] text-paper">
+        {shares.length > 0 && (
+          <section className="mt-9 border-t border-ink/15 pt-7">
+            <h2 className="text-[10px] uppercase tracking-[0.22em] text-ink/75">{tr("How players are voting", "Así votan las jugadoras", "Le vote des joueuses")}</h2>
+            <LeagueShares shares={shares} className="mt-5" />
+          </section>
+        )}
+        <Link to="/download" className="mt-9 flex h-12 items-center justify-center rounded-full bg-ink text-[12px] font-semibold uppercase tracking-[0.18em] text-paper">
           {tr("Discover PadelSetMatch", "Descubre PadelSetMatch", "Découvre PadelSetMatch")}
         </Link>
         <p className="mt-5 text-xs leading-relaxed text-ink/70">{tr("Proposed venue and dates. Interest only, not registration.", "Sede y fechas por confirmar. Consulta de interés, no inscripción.", "Lieu et dates à confirmer. Sondage d’intérêt, pas une inscription.")}</p>

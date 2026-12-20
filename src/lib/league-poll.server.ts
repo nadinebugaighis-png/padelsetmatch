@@ -1,4 +1,4 @@
-import { leaguePollDue, type LeagueChoice } from "./league-poll";
+import { leaguePollDue, leagueShares, type LeagueChoice, type LeagueShare } from "./league-poll";
 
 async function player(userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -37,4 +37,12 @@ export async function castLeagueVote(userId: string, choice: LeagueChoice) {
     _key: key, _profile: profile.id, _choice: choice, _source: "app", _rate: key,
   });
   if (error) throw new Error("Vote not saved. Please try again shortly.");
+}
+
+/** Shares for players and the public page: percentages only, and nothing at all if the read fails. */
+export async function leaguePollShares(): Promise<LeagueShare[]> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("league_poll_totals");
+  if (error) { console.error("league-poll-shares", error); return []; }
+  return leagueShares(data ?? []);
 }

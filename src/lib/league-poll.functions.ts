@@ -2,13 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { leagueVoteSchema } from "./league-poll";
 
-export const getLeagueVote = createServerFn({ method: "GET" }).handler(async () => {
-  const { readLeagueVote } = await import("./league-poll.server");
-  return readLeagueVote();
+export const getLeaguePollState = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { leaguePollState } = await import("./league-poll.server");
+  return leaguePollState(context.userId);
 });
-export const saveLeagueVote = createServerFn({ method: "POST" }).inputValidator((d: unknown) => leagueVoteSchema.parse(d)).handler(async ({ data }) => {
-  const { writeLeagueVote } = await import("./league-poll.server");
-  return writeLeagueVote(data);
+export const saveLeagueVote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((d: unknown) => leagueVoteSchema.parse(d)).handler(async ({ data, context }) => {
+  const { castLeagueVote } = await import("./league-poll.server");
+  await castLeagueVote(context.userId, data.choice);
+  return { ok: true };
+});
+export const closeLeaguePoll = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { closeLeaguePollFor } = await import("./league-poll.server");
+  await closeLeaguePollFor(context.userId);
+  return { ok: true };
 });
 export const getLeaguePollTotals = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data: admin, error: roleError } = await context.supabase.rpc("is_current_user_admin");

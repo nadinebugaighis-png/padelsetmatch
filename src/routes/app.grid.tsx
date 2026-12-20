@@ -21,7 +21,7 @@ import { MemberGuide } from "@/components/MemberGuide";
 import { GearShelf } from "@/components/GearShelf";
 import { UNLOCK_MIN_ANSWERS } from "@/lib/daily-questions";
 import { DailyQuestionCard } from "@/components/PadelQuestions";
-import { LeaguePoll } from "@/components/LeaguePoll";
+import { LeaguePollPopup } from "@/components/LeaguePoll";
 
 import { getSharedVenues, getSharedVenuesBatch, listMyVenues } from "@/lib/venues.functions";
 import { MapPin } from "lucide-react";
@@ -379,6 +379,7 @@ function Discover() {
   return (
     <main className="programme-page px-5 py-4 sm:py-8 lg:py-10 min-h-[calc(100vh-4rem)]">
       <MemberGuide />
+      {feedQ.data?.me && <LeaguePollPopup />}
       <div className="max-w-md sm:max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -483,7 +484,6 @@ function Discover() {
           </div>
         )}
 
-        {feedQ.data.me && <LeaguePoll source="app" />}
         {feedQ.data.me && <DailyQuestionCard profileId={feedQ.data.me.id} answered={qaQ.data?.map((a) => a.question)} />}
 
         {list.length === 0 ? (

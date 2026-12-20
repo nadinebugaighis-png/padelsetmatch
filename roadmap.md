@@ -245,3 +245,8 @@
 - [x] Save private votes from Home and the public share link.
 - [x] Add one-tap voting, short bilingual wording and admin totals.
 - [x] English/Spanish phone and desktop checks, anonymous and signed-in reload/change flows, and administrator source totals passed. Three rule tests pass; direct anonymous table access is denied and all four test votes were removed. Physical phone sharing remains untested.
+
+## League question, one time only (20 December 2026)
+- [x] Full-screen pop-up with the league as headline, one vote, X closes it for good, only a week after joining, app-only voting.
+- [x] "Welcome, player" notice once per account.
+- [x] Checked at phone size: a same-day player is not asked, an older player sees it, X closes it, a vote saves and it stays away after reload. Not exercised: the saved "closed" state after X, and a fresh signup's single welcome.

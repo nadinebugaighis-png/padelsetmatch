@@ -1,42 +1,74 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Share2 } from "lucide-react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useTr } from "@/lib/i18n";
-import { nativeShare } from "@/lib/native";
-import { getLeagueVote, saveLeagueVote, getLeaguePollTotals } from "@/lib/league-poll.functions";
-import { leagueChoices, leagueChoiceLabel, LEAGUE_POLL_URL, leagueVotePercent, type LeagueChoice } from "@/lib/league-poll";
+import { closeLeaguePoll, getLeaguePollState, getLeaguePollTotals, saveLeagueVote } from "@/lib/league-poll.functions";
+import { leagueChoices, leagueChoiceHint, leagueChoiceLabel, leagueVotePercent, type LeagueChoice } from "@/lib/league-poll";
 
-export function LeaguePoll({ source }: { source: "app" | "web" }) {
+/** One-time, full-screen league question for players a week in. Voting or closing it ends it for good. */
+export function LeaguePollPopup() {
   const tr = useTr();
-  const qc = useQueryClient();
-  const read = useServerFn(getLeagueVote);
+  const read = useServerFn(getLeaguePollState);
   const save = useServerFn(saveLeagueVote);
-  const q = useQuery({ queryKey: ["league-vote"], queryFn: () => read(), retry: 1 });
-  const [editing, setEditing] = useState(false);
-  const mutation = useMutation({
-    mutationFn: (choice: LeagueChoice) => save({ data: { choice, source } }),
-    onSuccess: (choice) => { qc.setQueryData(["league-vote"], choice); setEditing(false); },
+  const close = useServerFn(closeLeaguePoll);
+  const q = useQuery({ queryKey: ["league-poll-state"], queryFn: () => read(), staleTime: Infinity, retry: 1 });
+  const [done, setDone] = useState(false);
+  const vote = useMutation({
+    mutationFn: (choice: LeagueChoice) => save({ data: { choice } }),
+    onSuccess: () => { setDone(true); toast.success(tr("Thanks, vote saved.", "Gracias, voto guardado.", "Merci, vote enregistré.")); },
     onError: () => toast.error(tr("Vote not saved. Try again.", "No se ha guardado. Inténtalo de nuevo.", "Vote non enregistré. Réessaie.")),
   });
-  const voted = q.data && !editing;
-  async function share() {
-    const outcome = await nativeShare({ title: "PadelSetMatch · Liga 2027", text: tr("2027 amateur league · La Moraleja. Fixed pair or individual? Vote here:", "Liga amateur 2027 · La Moraleja. ¿Pareja fija o inscripción individual? Vota aquí:", "Ligue amateur 2027 · La Moraleja. Paire fixe ou inscription individuelle ? Vote ici :"), url: LEAGUE_POLL_URL });
-    if (outcome === "copied") toast.success(tr("Link copied", "Enlace copiado", "Lien copié"));
-    if (outcome === "unavailable") toast.error(tr("Could not share. Copy the link below.", "No se pudo compartir. Copia el enlace de abajo.", "Copie le lien ci-dessous."));
-  }
-  return <section aria-label={tr("League interest poll", "Encuesta de la liga", "Sondage de la ligue")} className="rounded-2xl border border-[var(--ink)]/15 bg-[var(--paper)] p-5 text-[var(--ink)] shadow-xs">
-    <p className="text-[10px] uppercase tracking-[0.2em]">PadelSetMatch · {tr("Amateur league 2027", "Liga amateur 2027", "Ligue amateur 2027")}</p>
-    <p className="mt-2 text-sm">{tr("La Moraleja, Madrid · proposed venue", "La Moraleja, Madrid · sede propuesta", "La Moraleja, Madrid · lieu proposé")}</p>
-    <p className="mt-1 text-xs leading-relaxed text-[var(--ink)]/75">{tr("Jan–Mar · one match a week · final & social event in March", "Ene–mar · un partido por semana · final y fiesta en marzo", "Jan–mars · un match par semaine · finale et fête en mars")}</p>
-    {voted ? <div className="py-5" role="status"><h2 className="flex items-center gap-2 text-serif text-2xl"><Check className="h-5 w-5" />{tr("Thanks, vote saved.", "Gracias, voto guardado.", "Merci, vote enregistré.")}</h2><p className="mt-2 text-sm">{leagueChoiceLabel(q.data!, tr)}</p><button type="button" onClick={() => setEditing(true)} className="mt-3 min-h-9 text-xs underline underline-offset-4">{tr("Change my vote", "Cambiar mi voto", "Modifier mon vote")}</button></div>
-      : <><h2 className="mb-4 mt-5 text-serif text-2xl">{tr("How would you join?", "¿Cómo te apuntarías?", "Comment t'inscrirais-tu ?")}</h2><div className="grid gap-2">{leagueChoices.map((choice) => <button key={choice} type="button" disabled={q.isPending || mutation.isPending} onClick={() => mutation.mutate(choice)} className="min-h-12 rounded-xl border border-[var(--ink)]/25 bg-white px-4 py-3 text-left text-sm transition hover:bg-[var(--club-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">{leagueChoiceLabel(choice, tr)}</button>)}</div>{mutation.isPending && <p role="status" className="mt-2 text-xs">{tr("Saving…", "Guardando…", "Enregistrement…")}</p>}{q.isError && <button type="button" onClick={() => q.refetch()} className="mt-2 text-xs underline">{tr("Retry", "Reintentar", "Réessayer")}</button>}</>}
-    <p className="mt-4 text-[11px] text-[var(--ink)]/70">{tr("Interest only. Venue and dates to be confirmed.", "Solo interés. Sede y fechas por confirmar.", "Sondage d'intérêt. Lieu et dates à confirmer.")}</p>
-    <div className="mt-3 flex items-center justify-between gap-3"><button type="button" onClick={() => void share()} className="flex min-h-10 items-center gap-2 text-xs"><Share2 className="h-4 w-4" />{tr("Share poll", "Compartir encuesta", "Partager")}</button>{source === "web" && <Link to="/download" className="text-xs underline">{tr("Get the app", "Descarga la app", "Télécharger")}</Link>}</div>
-    {source === "web" && <p className="break-all text-[10px] text-[var(--ink)]/65">{LEAGUE_POLL_URL}</p>}
-  </section>;
+  const dismiss = useMutation({ mutationFn: () => close() });
+  const open = q.data?.show === true && !done;
+  if (!open) return null;
+  return (
+    <Dialog open onOpenChange={(next) => { if (!next && !vote.isPending) { setDone(true); dismiss.mutate(); } }}>
+      <DialogContent
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        className="left-0 top-0 block h-dvh w-screen max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-[var(--paper)] p-0 text-[var(--ink)] sm:rounded-none [&>button:last-child]:hidden"
+      >
+        <div className="mx-auto flex min-h-full max-w-md flex-col px-6 pb-10 pt-[calc(env(safe-area-inset-top)_+_1rem)]">
+          <div className="flex justify-end">
+            <DialogClose aria-label={tr("Close", "Cerrar", "Fermer")} className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2">
+              <X className="h-6 w-6" strokeWidth={1.5} />
+            </DialogClose>
+          </div>
+          <div className="my-auto py-6">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--ink)]/75">{tr("One quick question", "Una pregunta rápida", "Une question rapide")}</p>
+            <DialogTitle className="mt-3 text-serif text-[40px] font-normal leading-[1.05] tracking-normal">{tr("Amateur League 2027", "Liga amateur 2027", "Ligue amateur 2027")}</DialogTitle>
+            <DialogDescription className="mt-4 text-[15px] leading-relaxed text-[var(--ink)]/85">
+              {tr(
+                "We are planning a league in La Moraleja, Madrid: one match a week from January to March, with a final and a party to close.",
+                "Estamos preparando una liga en La Moraleja, Madrid: un partido por semana de enero a marzo, con final y fiesta de cierre.",
+                "Nous préparons une ligue à La Moraleja, Madrid : un match par semaine de janvier à mars, avec une finale et une fête.",
+              )}
+            </DialogDescription>
+            <h3 className="mb-3 mt-8 text-serif text-2xl">{tr("How would you play?", "¿Cómo jugarías?", "Comment jouerais-tu ?")}</h3>
+            <div className="grid gap-2.5">
+              {leagueChoices.map((choice) => {
+                const hint = leagueChoiceHint(choice, tr);
+                return (
+                  <button key={choice} type="button" disabled={vote.isPending} onClick={() => vote.mutate(choice)}
+                    className="min-h-14 rounded-xl border border-[var(--ink)]/25 bg-white px-4 py-3 text-left transition hover:bg-[var(--club-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
+                    <span className="block text-[15px] font-medium">{leagueChoiceLabel(choice, tr)}</span>
+                    {hint && <span className="mt-0.5 block text-xs text-[var(--ink)]/75">{hint}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-5 text-xs text-[var(--ink)]/75" role="status">
+              {vote.isPending
+                ? tr("Saving…", "Guardando…", "Enregistrement…")
+                : tr("One tap. Just to see interest, no commitment.", "Un toque. Solo para ver el interés, sin compromiso.", "Un geste. Simple sondage, sans engagement.")}
+            </p>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export function LeaguePollResults() {
@@ -45,5 +77,5 @@ export function LeaguePollResults() {
   const q = useQuery({ queryKey: ["league-poll-totals"], queryFn: () => read() });
   const rows = q.data ?? [];
   const total = rows.reduce((sum, r) => sum + Number(r.votes), 0);
-  return <section className="rounded-2xl border border-[var(--ink)]/15 p-5"><h2 className="text-serif text-xl">{tr("League poll", "Encuesta de la liga", "Sondage de la ligue")} · {total}</h2>{q.isPending ? <p>Loading…</p> : q.isError ? <button onClick={() => q.refetch()}>Retry</button> : <div className="mt-3 space-y-2">{leagueChoices.map((choice) => { const count = rows.filter((r) => r.choice === choice).reduce((s, r) => s + Number(r.votes), 0); return <div key={choice} className="flex justify-between gap-3 text-sm"><span>{leagueChoiceLabel(choice, tr)}</span><span>{count} · {leagueVotePercent(count, total)}%</span></div>; })}<p className="pt-3 text-xs">App: {rows.filter((r) => r.source === "app").reduce((s, r) => s + Number(r.votes), 0)} · Web / WhatsApp: {rows.filter((r) => r.source === "web").reduce((s, r) => s + Number(r.votes), 0)}</p></div>}<p className="mt-3 text-xs">{tr("Anonymous browser votes are indicative, not verified registrations.", "Los votos anónimos son orientativos, no inscripciones verificadas.", "Les votes anonymes ne sont pas des inscriptions vérifiées.")}</p><Link to="/league-poll" className="mt-3 inline-block text-xs underline">{tr("Open & share poll", "Abrir y compartir", "Ouvrir et partager")}</Link><button onClick={() => q.refetch()} className="ml-4 text-xs underline">{tr("Refresh", "Actualizar", "Actualiser")}</button></section>;
+  return <section className="rounded-2xl border border-[var(--ink)]/15 p-5"><h2 className="text-serif text-xl">{tr("League poll", "Encuesta de la liga", "Sondage de la ligue")} · {total}</h2>{q.isPending ? <p>Loading…</p> : q.isError ? <button onClick={() => q.refetch()}>Retry</button> : <div className="mt-3 space-y-2">{leagueChoices.map((choice) => { const count = rows.filter((r) => r.choice === choice).reduce((s, r) => s + Number(r.votes), 0); return <div key={choice} className="flex justify-between gap-3 text-sm"><span>{leagueChoiceLabel(choice, tr)}</span><span>{count} · {leagueVotePercent(count, total)}%</span></div>; })}</div>}<p className="mt-3 text-xs">{tr("One vote per player, in the app only, a week after joining.", "Un voto por jugador, solo en la app, una semana después de unirse.", "Un vote par joueur, dans l'app uniquement, une semaine après l'inscription.")}</p><button onClick={() => q.refetch()} className="mt-3 text-xs underline">{tr("Refresh", "Actualizar", "Actualiser")}</button></section>;
 }

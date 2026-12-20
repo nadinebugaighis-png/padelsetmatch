@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { welcomeOnce } from "@/lib/welcome-toast";
 import { safeInternalPath } from "@/lib/safe-redirect";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
@@ -102,35 +103,7 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
               .update({ terms_accepted_at: new Date().toISOString() })
               .eq("user_id", data.session.user.id);
           } catch { /* non-blocking */ }
-          let ordinal: number | null = null;
-
-          try {
-            const { data: n } = await supabase.rpc("get_signup_ordinal", {
-              _user_id: data.session.user.id,
-            });
-            if (typeof n === "number" && n > 0) ordinal = n;
-          } catch { /* non-blocking */ }
-          toast.success(
-            ordinal
-              ? tr(
-                  `Welcome, player #${ordinal}! 🎾`,
-                  `¡Bienvenido, jugador #${ordinal}! 🎾`,
-                  `Bienvenue, joueur n°${ordinal} ! 🎾`,
-                )
-              : tr(
-                  "Welcome aboard! 🎾",
-                  "¡Bienvenido a la pista! 🎾",
-                  "Bienvenue sur le court ! 🎾",
-                ),
-            {
-              description: tr(
-                "Hope you love it. Share with a padel friend or two, it plays better with more of us on the court.",
-                "Esperamos que te encante. Compártela con uno o dos amigos del pádel, funciona mejor entre más seamos en la pista.",
-                "On espère que ça te plaira. Partage-la avec un ou deux copains de padel, c'est mieux quand on est plus nombreux sur le court.",
-              ),
-              duration: 7000,
-            },
-          );
+          await welcomeOnce(tr);
           navigate(signupTarget() as never);
           // Safety net: if client routing stalls (slow network, hydration race),
           // force a real navigation so the user never sits on a frozen screen.

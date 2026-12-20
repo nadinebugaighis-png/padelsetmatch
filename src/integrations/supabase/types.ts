@@ -2143,6 +2143,7 @@ export type Database = {
           is_coach: boolean
           is_seed: boolean
           languages: string[]
+          league_poll_closed_at: string | null
           level: string
           level_detail: string | null
           level_rating: number | null
@@ -2206,6 +2207,7 @@ export type Database = {
           is_coach?: boolean
           is_seed?: boolean
           languages?: string[]
+          league_poll_closed_at?: string | null
           level: string
           level_detail?: string | null
           level_rating?: number | null
@@ -2268,6 +2270,7 @@ export type Database = {
           is_coach?: boolean
           is_seed?: boolean
           languages?: string[]
+          league_poll_closed_at?: string | null
           level?: string
           level_detail?: string | null
           level_rating?: number | null

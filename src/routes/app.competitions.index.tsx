@@ -96,6 +96,18 @@ function CompetitionsPage() {
         </div>
 
         <div className="px-4 sm:px-6 lg:px-10 pt-4">
+          <section aria-label={tr("Amateur League 2027", "Liga amateur 2027", "Ligue amateur 2027")} className="mb-7 border border-[var(--ink)]/15 bg-card px-6 py-7 text-center sm:px-10 sm:py-9">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-[var(--ink)]/80">{tr("Coming soon", "Próximamente", "Bientôt")}</p>
+            <h2 className="mt-3 text-serif text-[32px] leading-[1.12] text-[var(--ink)] sm:text-[42px]">{tr("The first amateur league", "La primera liga amateur", "La première ligue amateur")}</h2>
+            <p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-[var(--ink)]">PadelSetMatch · 2027</p>
+            <div aria-hidden="true" className="mx-auto my-5 h-px w-12 bg-[var(--gold)]" />
+            <p className="text-serif text-[20px] text-[var(--ink)]">La Moraleja</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-[var(--ink)]/80">{tr("One match a week. Three months. One great final.", "Un partido a la semana. Tres meses. Una gran final.", "Un match par semaine. Trois mois. Une grande finale.")}</p>
+            <Link to="/league-poll" className="mt-5 inline-flex min-h-11 items-center justify-center border-b border-[var(--ink)] px-1 text-[12px] uppercase tracking-[0.12em] text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-4">
+              {tr("Discover the league", "Descubre la liga", "Découvrir la ligue")}
+            </Link>
+            <p className="mt-3 text-[11px] text-[var(--ink)]/75">{tr("In planning · Dates and venue to be confirmed", "En proyecto · Fechas y sede por confirmar", "En projet · Dates et lieu à confirmer")}</p>
+          </section>
           <div className="-mt-1 mb-5 flex justify-end">
             <Button variant="outline" onClick={() => navigate({ to: "/app/competitions/new" })}
               className="h-auto min-h-9 max-w-full gap-1.5 whitespace-normal px-3.5 py-2 text-[13px] font-medium">

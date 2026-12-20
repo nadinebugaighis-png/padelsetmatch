@@ -1,0 +1,1 @@
+ALTER POLICY league_poll_admin_read ON public.league_poll_votes USING ((select public.is_current_user_admin()));

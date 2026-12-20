@@ -498,6 +498,27 @@
       "when": 1797679782734,
       "tag": "0070_direct_message_active_players_only",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797771178952,
+      "tag": "0071_league_interest_poll",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797771379778,
+      "tag": "0072_league_poll_existing_admin_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797771516531,
+      "tag": "0073_league_poll_explicit_private_grants",
+      "breakpoints": true
     }
   ]
 }

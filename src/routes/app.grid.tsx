@@ -21,6 +21,7 @@ import { MemberGuide } from "@/components/MemberGuide";
 import { GearShelf } from "@/components/GearShelf";
 import { UNLOCK_MIN_ANSWERS } from "@/lib/daily-questions";
 import { DailyQuestionCard } from "@/components/PadelQuestions";
+import { LeaguePoll } from "@/components/LeaguePoll";
 
 import { getSharedVenues, getSharedVenuesBatch, listMyVenues } from "@/lib/venues.functions";
 import { MapPin } from "lucide-react";
@@ -482,6 +483,7 @@ function Discover() {
           </div>
         )}
 
+        {feedQ.data.me && <LeaguePoll source="app" />}
         {feedQ.data.me && <DailyQuestionCard profileId={feedQ.data.me.id} answered={qaQ.data?.map((a) => a.question)} />}
 
         {list.length === 0 ? (

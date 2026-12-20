@@ -21,6 +21,7 @@ import { Route as DownloadRouteImport } from './routes/download'
 import { Route as FindPadelPartnersMadridRouteImport } from './routes/find-padel-partners-madrid'
 import { Route as FreePadelCourtsRouteImport } from './routes/free-padel-courts'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LeaguePollRouteImport } from './routes/league-poll'
 import { Route as PadelAppsMadridRouteImport } from './routes/padel-apps-madrid'
 import { Route as PadelCercaDeMiRouteImport } from './routes/padel-cerca-de-mi'
 import { Route as PistasDePadelGratisRouteImport } from './routes/pistas-de-padel-gratis'
@@ -128,6 +129,11 @@ const FreePadelCourtsRoute = FreePadelCourtsRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaguePollRoute = LeaguePollRouteImport.update({
+  id: '/league-poll',
+  path: '/league-poll',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PadelAppsMadridRoute = PadelAppsMadridRouteImport.update({
@@ -383,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/find-padel-partners-madrid': typeof FindPadelPartnersMadridRoute
   '/free-padel-courts': typeof FreePadelCourtsRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/league-poll': typeof LeaguePollRoute
   '/padel-apps-madrid': typeof PadelAppsMadridRoute
   '/padel-cerca-de-mi': typeof PadelCercaDeMiRoute
   '/pistas-de-padel-gratis': typeof PistasDePadelGratisRoute
@@ -443,6 +450,7 @@ export interface FileRoutesByTo {
   '/find-padel-partners-madrid': typeof FindPadelPartnersMadridRoute
   '/free-padel-courts': typeof FreePadelCourtsRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/league-poll': typeof LeaguePollRoute
   '/padel-apps-madrid': typeof PadelAppsMadridRoute
   '/padel-cerca-de-mi': typeof PadelCercaDeMiRoute
   '/pistas-de-padel-gratis': typeof PistasDePadelGratisRoute
@@ -505,6 +513,7 @@ export interface FileRoutesById {
   '/find-padel-partners-madrid': typeof FindPadelPartnersMadridRoute
   '/free-padel-courts': typeof FreePadelCourtsRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/league-poll': typeof LeaguePollRoute
   '/padel-apps-madrid': typeof PadelAppsMadridRoute
   '/padel-cerca-de-mi': typeof PadelCercaDeMiRoute
   '/pistas-de-padel-gratis': typeof PistasDePadelGratisRoute
@@ -568,6 +577,7 @@ export interface FileRouteTypes {
     | '/find-padel-partners-madrid'
     | '/free-padel-courts'
     | '/how-it-works'
+    | '/league-poll'
     | '/padel-apps-madrid'
     | '/padel-cerca-de-mi'
     | '/pistas-de-padel-gratis'
@@ -628,6 +638,7 @@ export interface FileRouteTypes {
     | '/find-padel-partners-madrid'
     | '/free-padel-courts'
     | '/how-it-works'
+    | '/league-poll'
     | '/padel-apps-madrid'
     | '/padel-cerca-de-mi'
     | '/pistas-de-padel-gratis'
@@ -689,6 +700,7 @@ export interface FileRouteTypes {
     | '/find-padel-partners-madrid'
     | '/free-padel-courts'
     | '/how-it-works'
+    | '/league-poll'
     | '/padel-apps-madrid'
     | '/padel-cerca-de-mi'
     | '/pistas-de-padel-gratis'
@@ -751,6 +763,7 @@ export interface RootRouteChildren {
   FindPadelPartnersMadridRoute: typeof FindPadelPartnersMadridRoute
   FreePadelCourtsRoute: typeof FreePadelCourtsRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LeaguePollRoute: typeof LeaguePollRoute
   PadelAppsMadridRoute: typeof PadelAppsMadridRoute
   PadelCercaDeMiRoute: typeof PadelCercaDeMiRoute
   PistasDePadelGratisRoute: typeof PistasDePadelGratisRoute
@@ -860,6 +873,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/league-poll': {
+      id: '/league-poll'
+      path: '/league-poll'
+      fullPath: '/league-poll'
+      preLoaderRoute: typeof LeaguePollRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/padel-apps-madrid': {
@@ -1282,6 +1302,7 @@ const rootRouteChildren: RootRouteChildren = {
   FindPadelPartnersMadridRoute: FindPadelPartnersMadridRoute,
   FreePadelCourtsRoute: FreePadelCourtsRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LeaguePollRoute: LeaguePollRoute,
   PadelAppsMadridRoute: PadelAppsMadridRoute,
   PadelCercaDeMiRoute: PadelCercaDeMiRoute,
   PistasDePadelGratisRoute: PistasDePadelGratisRoute,

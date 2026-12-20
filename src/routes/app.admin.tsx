@@ -7,6 +7,7 @@ import { getAdminStats, getAdminTopSharers, adminResolveReport, adminClearProfil
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useState } from "react";
+import { LeaguePollResults } from "@/components/LeaguePoll";
 
 export const Route = createFileRoute("/app/admin")({
   head: () => ({ meta: [{ title: "Community administration \u00b7 PadelSetMatch" }, { name: "description", content: "Manage PadelSetMatch members, reports and community safety." }, { property: "og:title", content: "Community administration \u00b7 PadelSetMatch" }, { property: "og:description", content: "Manage PadelSetMatch members, reports and community safety." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -128,6 +129,7 @@ function AdminPage() {
             </ul>
           </Card>
           <TopSharersCard />
+          <LeaguePollResults />
           {pendingReports.length > 0 && (
             <Card title="Needs attention" tone="danger">
               <p className="text-sm text-[var(--ink)]/88 mb-2">You have {pendingReports.length} pending report{pendingReports.length === 1 ? "" : "s"} to review.</p>

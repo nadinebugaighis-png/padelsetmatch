@@ -240,3 +240,8 @@
 ## Photos that sometimes don't appear (19 December 2026)
 - [x] Photos refused for a missing viewing pass (seen live tonight) now wait for the pass and recover when the app returns or signal comes back; recovery checked in the preview, 9 photo tests pass. Real iPhone check after publishing.
 - [x] Reopened the Meta ad account connection; Nadine declined. No connection or campaign created. Area and budget remain provisional until she resumes.
+
+## Quick league interest poll
+- [x] Save private votes from Home and the public share link.
+- [x] Add one-tap voting, short bilingual wording and admin totals.
+- [x] English/Spanish phone and desktop checks, anonymous and signed-in reload/change flows, and administrator source totals passed. Three rule tests pass; direct anonymous table access is denied and all four test votes were removed. Physical phone sharing remains untested.

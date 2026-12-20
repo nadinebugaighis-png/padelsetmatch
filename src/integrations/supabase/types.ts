@@ -1024,6 +1024,48 @@ export type Database = {
           },
         ]
       }
+      league_poll_votes: {
+        Row: {
+          choice: string
+          created_at: string
+          id: string
+          profile_id: string | null
+          rate_key: string
+          source: string
+          updated_at: string
+          voter_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice: string
+          created_at?: string
+          id?: string
+          profile_id?: string | null
+          rate_key: string
+          source: string
+          updated_at?: string
+          voter_key: string
+        }
+        Update: {
+          choice?: string
+          created_at?: string
+          id?: string
+          profile_id?: string | null
+          rate_key?: string
+          source?: string
+          updated_at?: string
+          voter_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_poll_votes_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       likes: {
         Row: {
           created_at: string
@@ -2723,6 +2765,14 @@ export type Database = {
       is_match_event_member: { Args: { _event_id: string }; Returns: boolean }
       is_safe_match_link: { Args: { _url: string }; Returns: boolean }
       is_verified_pair: { Args: { _other: string }; Returns: boolean }
+      league_poll_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          choice: string
+          source: string
+          votes: number
+        }[]
+      }
       list_my_favorite_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -2791,6 +2841,16 @@ export type Database = {
           _score: number
           _sub: Json
           _version: string
+        }
+        Returns: undefined
+      }
+      save_league_poll_vote: {
+        Args: {
+          _choice: string
+          _key: string
+          _profile: string
+          _rate: string
+          _source: string
         }
         Returns: undefined
       }

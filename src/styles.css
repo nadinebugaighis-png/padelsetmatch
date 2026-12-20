@@ -275,6 +275,12 @@ html.native-app:has([data-native-entry="pending"]) .native-entry-cover {
   --accent-foreground: var(--ink);
   --ring: var(--ink);
 }
+.league-announcement {
+  background: var(--ink);
+  color: var(--paper);
+  background-image: repeating-linear-gradient(115deg, transparent 0 3px, color-mix(in oklab, var(--paper) 2%, transparent) 3px 4px);
+  box-shadow: 0 8px 22px -12px color-mix(in oklab, var(--ink) 40%, transparent);
+}
 .match-date-time {
   color-scheme: light;
   --background: #ffffff;

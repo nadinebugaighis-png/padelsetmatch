@@ -96,17 +96,26 @@ function CompetitionsPage() {
         </div>
 
         <div className="px-4 sm:px-6 lg:px-10 pt-4">
-          <section aria-label={tr("Amateur League 2027", "Liga amateur 2027", "Ligue amateur 2027")} className="mb-7 border border-[var(--ink)]/15 bg-card px-6 py-7 text-center sm:px-10 sm:py-9">
-            <p className="text-[10px] uppercase tracking-[0.24em] text-[var(--ink)]/80">{tr("Coming soon", "Próximamente", "Bientôt")}</p>
-            <h2 className="mt-3 text-serif text-[32px] leading-[1.12] text-[var(--ink)] sm:text-[42px]">{tr("The first amateur league", "La primera liga amateur", "La première ligue amateur")}</h2>
-            <p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-[var(--ink)]">PadelSetMatch · 2027</p>
-            <div aria-hidden="true" className="mx-auto my-5 h-px w-12 bg-[var(--gold)]" />
-            <p className="text-serif text-[20px] text-[var(--ink)]">La Moraleja</p>
-            <p className="mt-2 text-[14px] leading-relaxed text-[var(--ink)]/80">{tr("One match a week. Three months. One great final.", "Un partido a la semana. Tres meses. Una gran final.", "Un match par semaine. Trois mois. Une grande finale.")}</p>
-            <Link to="/league-poll" className="mt-5 inline-flex min-h-11 items-center justify-center border-b border-[var(--ink)] px-1 text-[12px] uppercase tracking-[0.12em] text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-4">
+          <section aria-label={tr("Amateur League 2027", "Liga amateur 2027", "Ligue amateur 2027")} className="league-announcement relative mb-7 overflow-hidden px-6 py-6 text-center sm:px-10 sm:py-8">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-2 border border-[var(--gold)]/35" />
+            <div className="relative flex items-center justify-between gap-3 text-[9px] uppercase tracking-[0.16em] text-[var(--paper)]/90 sm:text-[10px]">
+              <span>PadelSetMatch</span>
+              <span>{tr("Coming soon", "Próximamente", "Bientôt")}</span>
+            </div>
+            <p className="mt-6 text-[10px] uppercase tracking-[0.26em] text-[var(--gold)]">{tr("The first edition", "Primera edición", "Première édition")}</p>
+            <h2 className="mx-auto mt-2 max-w-lg text-serif text-[38px] leading-[1.04] text-[var(--paper)] sm:text-[56px]">{tr("Amateur League", "Liga amateur", "Ligue amateur")}</h2>
+            <p className="mt-2 text-serif text-[32px] leading-none text-[var(--gold)] sm:text-[40px]">2027</p>
+            <svg aria-hidden="true" viewBox="0 0 360 140" fill="none" className="mx-auto my-3 h-[100px] w-full max-w-[320px] text-[var(--paper)]/85 sm:h-[120px]" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M43 92 190 56 319 90 166 132Z M43 92V36L190 9l129 30v51 M190 9v47 M166 132V70L43 36 M166 70l153-31 M83 26v56 M126 18v54 M230 19v48 M273 29v49 M43 63l123 37 153-35 M105 77l129 34 M111 115l147-40" />
+              <path d="m41 89 124 36 155-38 M41 89v-9m124 45v-11m155-27V76" strokeDasharray="2 3" />
+              <path d="M25 106V17m-6 0h12 M337 106V26m-6 0h12 M10 117l17-5 19 8 M316 123l17-8 16 4" />
+            </svg>
+            <p className="text-serif text-[25px] leading-tight text-[var(--paper)] sm:text-[30px]">La Moraleja</p>
+            <p className="mx-auto mt-3 max-w-[280px] text-[13px] leading-relaxed text-[var(--paper)]/90 sm:max-w-none">{tr("One match a week. Three months. One great final.", "Un partido a la semana. Tres meses. Una gran final.", "Un match par semaine. Trois mois. Une grande finale.")}</p>
+            <Link to="/league-poll" className="relative mt-5 inline-flex min-h-11 items-center justify-center border border-[var(--gold)] bg-[var(--gold)] px-6 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink)] transition-colors hover:bg-[var(--paper)] focus-visible:outline-2 focus-visible:outline-offset-4">
               {tr("Discover the league", "Descubre la liga", "Découvrir la ligue")}
             </Link>
-            <p className="mt-3 text-[11px] text-[var(--ink)]/75">{tr("In planning · Dates and venue to be confirmed", "En proyecto · Fechas y sede por confirmar", "En projet · Dates et lieu à confirmer")}</p>
+            <p className="mt-4 text-[10px] leading-relaxed text-[var(--paper)]/80">{tr("In planning · Dates and venue to be confirmed", "En proyecto · Fechas y sede por confirmar", "En projet · Dates et lieu à confirmer")}</p>
           </section>
           <div className="-mt-1 mb-5 flex justify-end">
             <Button variant="outline" onClick={() => navigate({ to: "/app/competitions/new" })}

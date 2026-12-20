@@ -251,5 +251,5 @@
 - [x] "Welcome, player" notice once per account.
 - [x] Checked at phone size: a same-day player is not asked, an older player sees it, X closes it, a vote saves and it stays away after reload. Not exercised: the saved "closed" state after X, and a fresh signup's single welcome.
 
-- [ ] First Instagram ad campaign (North Madrid downloads): EUR 5 a day, EUR 60 maximum, Instagram only; save Meta account, then images, copy, approvals, paused creation
-- [ ] Set a EUR 60 account spending limit on the Meta ad account before creating the campaign (waits on account form confirmation)
+- [ ] First Instagram ad campaign (North Madrid downloads): EUR 5 a day, EUR 60 maximum, Instagram only; Meta account saved; images, copy and launch approvals still needed
+- [x] Verify spending protection: existing EUR 40 account cap, EUR 0 spent, EUR 40 prepaid funds and no campaigns. Keep the stricter cap unchanged; EUR 60 remains the user maximum.

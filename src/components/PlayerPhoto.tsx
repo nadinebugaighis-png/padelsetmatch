@@ -24,6 +24,10 @@ function RetryingPhoto({ src, alt, seed, fallback, ...props }: Props) {
     proxied ? (hasPhotoPass() ? withCurrentPass(src) : undefined) : src);
   const [failed, setFailed] = useState(false);
   const [waiting, setWaiting] = useState(() => proxied && !hasPhotoPass());
+  // Between a refused try and the next one the picture is hidden, so the phone
+  // never draws its own "broken picture" mark on a player's card.
+  const [retrying, setRetrying] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const attempts = useRef(0);
   const round = useRef(0);
   const failedRef = useRef(false);
@@ -44,6 +48,7 @@ function RetryingPhoto({ src, alt, seed, fallback, ...props }: Props) {
       failedRef.current = false;
       setFailed(false);
       setWaiting(false);
+      setRetrying(false);
       setCurrent(photoRoundSrc(src, round.current));
     };
     const stop = onPhotoRetry(freshRound);
@@ -58,8 +63,32 @@ function RetryingPhoto({ src, alt, seed, fallback, ...props }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, proxied]);
 
-  if (waiting) {
-    // Quiet blank tile of the same size while the pass arrives.
+  const onError = () => {
+    const attempt = ++attempts.current;
+    const giveUp = () => { failedRef.current = true; setRetrying(false); setFailed(true); };
+    if (typeof src !== "string" || !photoRetrySrc(src, attempt, round.current)) { giveUp(); return; }
+    setRetrying(true);
+    clearTimeout(timer.current);
+    const started = Date.now();
+    // A photo refused for want of a viewing pass gets a new pass before the retry.
+    void renewPhotoPass().then(() => {
+      if (gone.current) return;
+      const retry = photoRetrySrc(src, attempt, round.current);
+      if (!retry) { giveUp(); return; }
+      timer.current = setTimeout(() => { setRetrying(false); setCurrent(retry); }, Math.max(0, attempt * 800 - (Date.now() - started)));
+    });
+  };
+
+  // A picture that failed before the page could listen for it reports no error
+  // later, so check once it is on screen.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && props.loading !== "lazy" && img.complete && img.naturalWidth === 0 && img.getAttribute("src")) onError();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current]);
+
+  if (waiting || retrying) {
+    // Quiet blank tile of the same size while the pass or the next try arrives.
     return <span aria-hidden className={`${props.className ?? ""} block bg-[var(--ink)]/5`} />;
   }
 
@@ -68,18 +97,5 @@ function RetryingPhoto({ src, alt, seed, fallback, ...props }: Props) {
     return <CourtViewCard role="img" seed={seed ?? alt} name={alt} className={props.className ?? ""} />;
   }
 
-  return <img {...props} src={current} alt={alt} onError={() => {
-    const attempt = ++attempts.current;
-    const giveUp = () => { failedRef.current = true; setFailed(true); };
-    if (typeof src !== "string" || !photoRetrySrc(src, attempt, round.current)) { giveUp(); return; }
-    clearTimeout(timer.current);
-    const started = Date.now();
-    // A photo refused for want of a viewing pass gets a new pass before the retry.
-    void renewPhotoPass().then(() => {
-      if (gone.current) return;
-      const retry = photoRetrySrc(src, attempt, round.current);
-      if (!retry) { giveUp(); return; }
-      timer.current = setTimeout(() => setCurrent(retry), Math.max(0, attempt * 800 - (Date.now() - started)));
-    });
-  }} />;
+  return <img {...props} ref={imgRef} src={current} alt={alt} onError={onError} />;
 }

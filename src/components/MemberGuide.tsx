@@ -1,4 +1,6 @@
 import { hasSeen, markSeen } from "@/lib/seen-once";
+import { isNewAccount } from "@/lib/first-days";
+import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useI18n, useTr } from "@/lib/i18n";
@@ -19,10 +21,18 @@ export function MemberGuide() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    void hasSeen(KEY).then((seen) => { if (!seen) setOpen(true); });
+    let alive = true;
+    // A welcome for a player's first days only: returning members never get it unasked,
+    // even on a new phone or after signing in again.
+    void (async () => {
+      if (await hasSeen(KEY)) return;
+      const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      if (!isNewAccount(data.session?.user.created_at)) { void markSeen(KEY); return; }
+      if (alive) setOpen(true);
+    })();
     const h = () => setOpen(true);
     window.addEventListener("open-member-guide", h);
-    return () => window.removeEventListener("open-member-guide", h);
+    return () => { alive = false; window.removeEventListener("open-member-guide", h); };
   }, []);
 
   const close = () => {

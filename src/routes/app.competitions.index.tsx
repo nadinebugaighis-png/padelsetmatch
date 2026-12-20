@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getPosterUrls } from "@/lib/competitions.functions";
@@ -9,6 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTr, useI18n } from "@/lib/i18n";
 import { canRegisterInApp, competitionPhase, competitionSignupsClosed, formatLabel } from "@/lib/competitions";
 import { useCompetitionUnread } from "@/lib/use-competition-unread";
+import { ArrowLeft } from "lucide-react";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { LeagueShares } from "@/components/LeaguePoll";
+import { getLeaguePollShares } from "@/lib/league-poll.functions";
 
 export const Route = createFileRoute("/app/competitions/")({
   head: () => ({ meta: [
@@ -35,6 +39,9 @@ function CompetitionsPage() {
   const navigate = useNavigate();
   const posterUrls = useServerFn(getPosterUrls);
   const { markViewed } = useCompetitionUnread();
+  const [leagueOpen, setLeagueOpen] = useState(false);
+  const readShares = useServerFn(getLeaguePollShares);
+  const shares = useQuery({ queryKey: ["league-poll-shares"], queryFn: () => readShares(), enabled: leagueOpen, staleTime: 60_000 });
   const { data = [], isLoading } = useQuery({
     queryKey: ["competitions"],
     queryFn: async () => {
@@ -112,11 +119,45 @@ function CompetitionsPage() {
             </svg>
             <p className="text-serif text-[25px] leading-tight text-[var(--paper)] sm:text-[30px]">La Moraleja</p>
             <p className="mx-auto mt-3 max-w-[280px] text-[13px] leading-relaxed text-[var(--paper)]/90 sm:max-w-none">{tr("One match a week. Three months. One great final.", "Un partido a la semana. Tres meses. Una gran final.", "Un match par semaine. Trois mois. Une grande finale.")}</p>
-            <Link to="/league-poll" className="relative mt-5 inline-flex min-h-11 items-center justify-center border border-[var(--gold)] bg-[var(--gold)] px-6 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink)] transition-colors hover:bg-[var(--paper)] focus-visible:outline-2 focus-visible:outline-offset-4">
+            <button type="button" onClick={() => setLeagueOpen(true)} className="relative mt-5 inline-flex min-h-11 items-center justify-center border border-[var(--gold)] bg-[var(--gold)] px-6 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink)] transition-colors hover:bg-[var(--paper)] focus-visible:outline-2 focus-visible:outline-offset-4">
               {tr("Discover the league", "Descubre la liga", "Découvrir la ligue")}
-            </Link>
+            </button>
             <p className="mt-4 text-[10px] leading-relaxed text-[var(--paper)]/80">{tr("In planning · Dates and venue to be confirmed", "En proyecto · Fechas y sede por confirmar", "En projet · Dates et lieu à confirmer")}</p>
           </section>
+          <Dialog open={leagueOpen} onOpenChange={setLeagueOpen}>
+            <DialogContent
+              onOpenAutoFocus={(e) => e.preventDefault()}
+              className="left-0 top-0 block h-dvh w-screen max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-[var(--paper)] p-0 text-[var(--ink)] sm:rounded-none [&>button:last-child]:hidden"
+            >
+              <div className="mx-auto flex min-h-full max-w-md flex-col px-6 pb-10 pt-[calc(env(safe-area-inset-top)_+_1rem)]">
+                <DialogClose className="-ml-2 flex h-11 items-center gap-2 self-start px-2 text-[13px] text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2">
+                  <ArrowLeft className="size-5" strokeWidth={1.5} />{tr("Back", "Volver", "Retour")}
+                </DialogClose>
+                <div className="my-auto py-6">
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--ink)]/75">{tr("Coming soon · La Moraleja", "Próximamente · La Moraleja", "Bientôt · La Moraleja")}</p>
+                  <DialogTitle className="mt-3 text-serif text-[40px] font-normal leading-[1.05] tracking-normal">{tr("Amateur League 2027", "Liga amateur 2027", "Ligue amateur 2027")}</DialogTitle>
+                  <div aria-hidden="true" className="mt-5 h-px w-12 bg-[var(--gold)]" />
+                  <DialogDescription className="mt-5 text-[15px] leading-relaxed text-[var(--ink)]/85">
+                    {tr(
+                      "One match a week for three months, then a great final and a party to close. Fixed pair or rotating partners: the players decide.",
+                      "Un partido a la semana durante tres meses, y una gran final con fiesta de cierre. Pareja fija o compañeros rotativos: lo deciden los jugadores.",
+                      "Un match par semaine pendant trois mois, puis une grande finale et une fête. Partenaire fixe ou partenaires tournants : les joueurs décident.",
+                    )}
+                  </DialogDescription>
+                  {shares.data && shares.data.length > 0 && (
+                    <section className="mt-8 border-t border-[var(--ink)]/15 pt-6">
+                      <h3 className="text-[10px] uppercase tracking-[0.22em] text-[var(--ink)]/75">{tr("How players are voting", "Así votan los jugadores", "Le vote des joueurs")}</h3>
+                      <LeagueShares shares={shares.data} className="mt-5" />
+                    </section>
+                  )}
+                  <DialogClose className="mt-9 flex h-12 w-full items-center justify-center rounded-full bg-[var(--ink)] text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--paper)] focus-visible:outline-2 focus-visible:outline-offset-2">
+                    {tr("Back to Pozos & Americanas", "Volver a Pozos y Americanas", "Retour à Pozos et Americanas")}
+                  </DialogClose>
+                  <p className="mt-5 text-center text-xs leading-relaxed text-[var(--ink)]/70">{tr("In planning. Dates and venue to be confirmed.", "En proyecto. Fechas y sede por confirmar.", "En projet. Dates et lieu à confirmer.")}</p>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
           <div className="-mt-1 mb-5 flex justify-end">
             <Button variant="outline" onClick={() => navigate({ to: "/app/competitions/new" })}
               className="h-auto min-h-9 max-w-full gap-1.5 whitespace-normal px-3.5 py-2 text-[13px] font-medium">

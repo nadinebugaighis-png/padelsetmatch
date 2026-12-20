@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { hasSeen, markSeen } from "@/lib/seen-once";
 import { useTr } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
 
 const KEY = "pm-cookie-ack-v1";
 
@@ -32,7 +33,20 @@ export function CookieBanner() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    void hasSeen(KEY).then((seen) => { if (!seen) setShow(true); });
+    let alive = true;
+    // Signed-in players are never shown this notice: it is for first-time visitors only.
+    void (async () => {
+      const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      if (data.session) { void markSeen(KEY); return; }
+      if (!(await hasSeen(KEY)) && alive) setShow(true);
+    })();
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) return;
+      setShow(false);
+      // Deferred: auth calls inside this callback can stall the session.
+      setTimeout(() => { void markSeen(KEY); }, 0);
+    });
+    return () => { alive = false; sub.subscription.unsubscribe(); };
   }, []);
 
   useEffect(() => {

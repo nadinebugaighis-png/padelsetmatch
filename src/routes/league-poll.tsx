@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { LangSwitch, useTr } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { LeagueShares } from "@/components/LeaguePoll";
 import { getLeaguePollShares } from "@/lib/league-poll.functions";
@@ -40,10 +43,22 @@ export const Route = createFileRoute("/league-poll")({
 function LeaguePollPage() {
   const tr = useTr();
   const { data: shares } = useSuspenseQuery(sharesQuery);
+  // A signed-in player who lands here gets a way straight back into the app.
+  const [member, setMember] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setMember(!!data.session)).catch(() => {});
+  }, []);
   return (
     <main className="min-h-screen bg-paper px-5 py-8 text-ink sm:px-10">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-8 flex justify-end"><LangSwitch /></div>
+        <div className="mb-8 flex items-center justify-between gap-3">
+          {member ? (
+            <Link to="/app/competitions" className="-ml-2 flex h-11 items-center gap-2 px-2 text-[13px]">
+              <ArrowLeft className="size-5" strokeWidth={1.5} />{tr("Back to the app", "Volver a la app", "Retour à l’app")}
+            </Link>
+          ) : <span />}
+          <LangSwitch />
+        </div>
         <img src={invitation.url} width={1200} height={630} fetchPriority="high" alt="La primera liga amateur · Ladies · La Moraleja · 2027" className="h-auto w-full" />
         <div className="mx-auto max-w-md pb-10 pt-10 text-center">
         <h1 className="text-serif text-[38px] leading-tight">{tr("Ladies of La Moraleja, shall we play?", "Ladies de La Moraleja, ¿jugamos?", "Ladies de La Moraleja, on joue ?")}</h1>
@@ -56,9 +71,15 @@ function LeaguePollPage() {
             <LeagueShares shares={shares} className="mt-5" />
           </section>
         )}
-        <Link to="/download" className="mt-9 flex h-12 items-center justify-center rounded-full bg-ink text-[12px] font-semibold uppercase tracking-[0.18em] text-paper">
-          {tr("Discover PadelSetMatch", "Descubre PadelSetMatch", "Découvre PadelSetMatch")}
-        </Link>
+        {member ? (
+          <Link to="/app/competitions" className="mt-9 flex h-12 items-center justify-center rounded-full bg-ink text-[12px] font-semibold uppercase tracking-[0.18em] text-paper">
+            {tr("Back to the app", "Volver a la app", "Retour à l’app")}
+          </Link>
+        ) : (
+          <Link to="/download" className="mt-9 flex h-12 items-center justify-center rounded-full bg-ink text-[12px] font-semibold uppercase tracking-[0.18em] text-paper">
+            {tr("Discover PadelSetMatch", "Descubre PadelSetMatch", "Découvre PadelSetMatch")}
+          </Link>
+        )}
         <p className="mt-5 text-xs leading-relaxed text-ink/70">{tr("Proposed venue and dates. Interest only, not registration.", "Sede y fechas por confirmar. Consulta de interés, no inscripción.", "Lieu et dates à confirmer. Sondage d’intérêt, pas une inscription.")}</p>
         </div>
       </div>

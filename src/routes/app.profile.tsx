@@ -15,6 +15,7 @@ import { recordAppShare } from "@/lib/app-shares";
 import { communityLabel } from "@/lib/communities";
 import { DOWNLOAD_URL, shareAppText } from "@/lib/store-link";
 import { supabase } from "@/integrations/supabase/client";
+import { clearOnboardingDraft } from "@/lib/onboarding-draft";
 import { toast } from "sonner";
 import { useI18n, useTr } from "@/lib/i18n";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -106,6 +107,7 @@ function ProfilePage() {
     try {
       await deleteAcct();
       await supabase.auth.signOut();
+      clearOnboardingDraft();
       qc.clear();
       toast.success(t("prof.deleted"));
       navigate({ to: "/" });

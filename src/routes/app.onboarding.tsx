@@ -253,7 +253,9 @@ function Onboarding() {
     let alive = true;
     supabase.auth.getUser().then(({ data }) => {
       const providers = (data.user?.app_metadata?.["providers"] as string[] | undefined) ?? [];
-      if (alive && (data.user?.app_metadata?.["provider"] === "apple" || providers.includes("apple"))) setNewAppleAccount(true);
+      // The iPhone app's Apple sign-in arrives as an email account on Apple's hidden address.
+      const hiddenApple = (data.user?.email ?? "").toLowerCase().endsWith("@privaterelay.appleid.com");
+      if (alive && (data.user?.app_metadata?.["provider"] === "apple" || providers.includes("apple") || hiddenApple)) setNewAppleAccount(true);
     }).catch(() => { /* non-blocking */ });
     return () => { alive = false; };
   }, [profileQ.isSuccess, profileQ.data]);

@@ -7,6 +7,7 @@ import { getCommunityDirectory } from "@/lib/communities.functions";
 import { CommunityDirectoryList } from "@/components/CommunityDirectory";
 import { useTr } from "@/lib/i18n";
 import type { Community } from "@/lib/communities";
+import { loadOnboardingDraft } from "@/lib/onboarding-draft";
 
 export const Route = createFileRoute("/app/choose-location")({
   head: () => ({
@@ -37,6 +38,8 @@ function ChooseLocation() {
   useEffect(() => {
     const p = profileQ.data;
     if (p && (p.locations?.length || p.zone)) navigate({ to: "/app/grid", replace: true });
+    // A new player who already chose places and started their details is never asked again.
+    else if (p === null && loadOnboardingDraft()?.locations?.length) navigate({ to: "/app/onboarding", search: {}, replace: true });
   }, [profileQ.data, navigate]);
 
   const toggle = (community: Community) => {

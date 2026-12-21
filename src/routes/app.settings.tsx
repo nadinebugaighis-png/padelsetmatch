@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { deleteMyAccount } from "@/lib/app.functions";
+import { clearOnboardingDraft } from "@/lib/onboarding-draft";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, useTr } from "@/lib/i18n";
 
@@ -33,6 +34,7 @@ function SettingsPage() {
     try {
       await deleteAcct();
       await supabase.auth.signOut();
+      clearOnboardingDraft();
       qc.clear();
       toast.success(t("prof.deleted"));
       navigate({ to: "/" });

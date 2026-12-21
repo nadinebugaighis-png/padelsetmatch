@@ -9,6 +9,7 @@ import { PADEL_LEVELS } from "@/lib/types";
 import { getMyProfile } from "@/lib/app.functions";
 import { claimMatchInviteByToken, joinMatchEvent, saveLiteProfile } from "@/lib/match-events.functions";
 import { useTr } from "@/lib/i18n";
+import { loadOnboardingDraft } from "@/lib/onboarding-draft";
 
 export const Route = createFileRoute("/app/join-setup")({
   head: () => ({ meta: [
@@ -49,6 +50,13 @@ function JoinSetupPage() {
     if (me?.level) setLevel(me.level as (typeof PADEL_LEVELS)[number]);
     if (me?.level_rating != null) setRating(Number(me.level_rating));
     if (me?.locations?.[0]) setCity(me.locations[0]);
+    if (meQ.data === null) {
+      // Reuse what a new player already typed on the full signup page.
+      const kept = loadOnboardingDraft();
+      if (kept?.first_name) setFirstName((cur) => cur || kept.first_name!);
+      if (kept?.level && (PADEL_LEVELS as readonly string[]).includes(kept.level)) setLevel((cur) => cur || (kept.level as (typeof PADEL_LEVELS)[number]));
+      if (kept?.levelRating != null) setRating((cur) => cur ?? kept.levelRating!);
+    }
   }, [meQ.data]);
 
   const submit = async (e: React.FormEvent) => {

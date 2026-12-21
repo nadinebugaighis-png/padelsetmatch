@@ -35,6 +35,11 @@ html.native-app:has([data-native-entry="pending"]) .native-entry-cover {
  * Deep court teal, warm Madrid clay, cream paper, padel-ball glow.
  */
 
+/* A tiny pre-paint script adds this class from the saved acknowledgement. */
+html.cookie-notice-seen [data-cookie-notice] {
+  display: none;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

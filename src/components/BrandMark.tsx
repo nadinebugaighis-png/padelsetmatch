@@ -1,13 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import wordmark from "@/assets/padel-set-match-wordmark.png.asset.json";
+import wordmark from "@/assets/padel-set-match-wordmark.webp.asset.json";
 
 type Props = {
   size?: "sm" | "md" | "lg";
   to?: string;
   className?: string;
+  priority?: boolean;
 };
 
-export function BrandMark({ size = "md", to = "/", className = "" }: Props) {
+export function BrandMark({ size = "md", to = "/", className = "", priority = false }: Props) {
   // aspect ratio ~ 1179 / 188 ≈ 6.27
   const height =
     size === "sm"
@@ -25,6 +26,9 @@ export function BrandMark({ size = "md", to = "/", className = "" }: Props) {
       <img
         src={wordmark.url}
         alt="Padel Set Match"
+        width={1179}
+        height={188}
+        fetchPriority={priority ? "high" : "auto"}
         className={`${height} w-auto select-none`}
         draggable={false}
       />

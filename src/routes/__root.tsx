@@ -16,7 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { ConfirmHost } from "@/components/ConfirmHost";
 import { I18nProvider } from "@/lib/i18n";
-import { CookieBanner } from "@/components/CookieBanner";
+import { CookieBanner, cookieNoticeVisibilityScript } from "@/components/CookieBanner";
 import { QRShareButton } from "@/components/QRShareButton";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { authStorageGuardScript } from "@/lib/auth-storage-guard";
@@ -111,6 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       // Must run before the auth client starts: keeps the newest sign-in after reloads.
       { children: authStorageGuardScript() },
+      { children: cookieNoticeVisibilityScript() },
       {
         children: `(() => {
           const native = window.Capacitor?.isNativePlatform?.() || window.webkit?.messageHandlers?.bridge || window.androidBridge;
@@ -153,7 +154,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head><HeadContent /></head>
       <body>
         <div className="native-entry-cover" aria-hidden="true">

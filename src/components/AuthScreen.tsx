@@ -13,7 +13,6 @@ import { BrandMark } from "@/components/BrandMark";
 import { isNative, nativeAppleSignIn } from "@/lib/native";
 import { exchangeNativeAppleToken } from "@/lib/apple-native.functions";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { SessionLoading } from "@/components/SessionLoading";
 import { AuthTimeoutError, normalizeEmail, withAuthTimeout } from "@/lib/auth-input";
 
 export type AuthScreenProps = {
@@ -374,14 +373,30 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
 
 
 
-  if (checkingSession) return <SessionLoading />;
+  if (checkingSession) return (
+    <main className="programme-page min-h-[100dvh] flex flex-col items-center px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:justify-center sm:px-4 sm:py-12">
+      <div className="w-full max-w-[400px] sm:programme-card sm:max-w-md sm:p-10">
+        <div className="flex items-center justify-center pt-3">
+          <BrandMark size="md" priority />
+        </div>
+        <h1 className="text-serif mt-8 text-center text-[28px] font-normal leading-[1.05] text-[var(--ink)]">
+          {mode === "signup"
+            ? tr("Join the club", "Únete al club", "Rejoins le club")
+            : tr("Welcome back", "Bienvenido de nuevo", "Bon retour")}
+        </h1>
+        <div role="status" aria-label="Loading PadelSetMatch" className="mt-8 flex justify-center">
+          <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--ink)]/15 border-t-[var(--ink)]/70" />
+        </div>
+      </div>
+    </main>
+  );
 
   return (
     <main className="programme-page min-h-[100dvh] flex flex-col items-center px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:justify-center sm:px-4 sm:py-12">
       <div className="w-full max-w-[400px] sm:programme-card sm:max-w-md sm:p-10">
 
         <div className="flex items-center justify-center pt-3">
-          <BrandMark size="md" />
+          <BrandMark size="md" priority />
         </div>
 
         <h1 className="text-serif mt-8 text-center text-[28px] font-normal leading-[1.05] text-[var(--ink)]">

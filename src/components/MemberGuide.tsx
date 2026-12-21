@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useI18n, useTr } from "@/lib/i18n";
 import { CourtIcon } from "@/components/CourtIcon";
 import { GraduationCap } from "lucide-react";
-import wordmark from "@/assets/padel-set-match-wordmark.png.asset.json";
+import wordmark from "@/assets/padel-set-match-wordmark.webp.asset.json";
 
 const KEY = "member-guide-seen-v1";
 

@@ -6,6 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 
 const KEY = "pm-cookie-ack-v1";
 
+// Hide an acknowledged notice before hydration, while still server-rendering it
+// for a first-time visitor so it does not become a late largest paint.
+export function cookieNoticeVisibilityScript(): string {
+  return `try { if (window.localStorage.getItem(${JSON.stringify(KEY)})) document.documentElement.classList.add("cookie-notice-seen"); } catch {}`;
+}
+
 // Bottom-anchored bars (the tab bar, the questionnaire's save bar, the quick-actions
 // button) live below this notice. Lifting the notice above them keeps every control
 // tappable instead of swallowing taps behind "Got it".
@@ -25,7 +31,9 @@ function measureLift(): number {
 }
 
 export function CookieBanner() {
-  const [show, setShow] = useState(false);
+  // SSR and the first client render match. The head script hides an already
+  // acknowledged notice before paint; the effect below covers account sync.
+  const [show, setShow] = useState(true);
   const [lift, setLift] = useState(0);
   // Wait while a pop-up (like the first-visit guide) is open, so the two never stack.
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -37,8 +45,13 @@ export function CookieBanner() {
     // Signed-in players are never shown this notice: it is for first-time visitors only.
     void (async () => {
       const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-      if (data.session) { void markSeen(KEY); return; }
-      if (!(await hasSeen(KEY)) && alive) setShow(true);
+      if (data.session) {
+        if (alive) setShow(false);
+        void markSeen(KEY);
+        return;
+      }
+      const seen = await hasSeen(KEY);
+      if (alive) setShow(!seen);
     })();
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) return;
@@ -80,6 +93,7 @@ export function CookieBanner() {
 
   return (
     <div
+      data-cookie-notice
       className="fixed left-3 right-3 z-[60] max-w-xl mx-auto rounded-2xl border border-[var(--ink)]/16 bg-[var(--paper)]/95 backdrop-blur p-4 shadow-2xl"
       style={{ bottom: lift ? `${lift}px` : "12px" }}
     >

@@ -1,5 +1,10 @@
 # iPhone sign-in and notifications
 
+## Home LCP (21 December 2026)
+- [x] Measure real-visitor p75 by page; home LCP is 4.53 seconds with 93 readings, while interaction and layout stability are healthy.
+- [x] Paint the anonymous heading, brand and first-visit notice in the initial HTML without changing saved-account redirects or consent behavior; reduce the wordmark from 177 KB to 58 KB.
+- [x] Verify no-JavaScript first paint, normal sign-up controls, acknowledged-notice suppression and a saved-account redirect on phone-sized screens. Local largest paint measured 108ms first visit and 220ms returning; ten entry tests pass and browser consoles are clean. Real-visitor improvement requires publication and new visits.
+
 ## Optional logos for new communities
 - [x] Add an optional, permission-aware logo picker to both add-place forms, one per entered place in Edit profile.
 - [x] Show uploaded artwork in the directory and Home heading through private signed-in access, preserving official artwork and deleting owned files with the account.

@@ -526,6 +526,13 @@
       "when": 1797772169047,
       "tag": "0074_league_poll_one_vote_in_app",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797874947749,
+      "tag": "0075_protect_profile_server_fields",
+      "breakpoints": true
     }
   ]
 }

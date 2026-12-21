@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -18,7 +18,7 @@ function useLeagueState() {
 export function LeagueDiscoveryLink() {
   const tr = useTr();
   const state = useLeagueState();
-  return <Link to="/app/competitions" className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[var(--ink)]/15 bg-white px-4 py-3 text-[var(--ink)] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2">
+  return <Link to="/app/competitions" search={state.data?.canVote ? { league: "open" } : {}} className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[var(--ink)]/15 bg-white px-4 py-3 text-[var(--ink)] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2">
     <span className="min-w-0">
       <span className="flex flex-wrap items-center gap-x-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
         {state.data?.canVote && <span className="text-[var(--pitch)]">{tr("New", "Nuevo", "Nouveau")}</span>}
@@ -32,7 +32,7 @@ export function LeagueDiscoveryLink() {
 }
 
 /** Manual voting is available immediately; dismissing the automatic prompt does not block it. */
-export function LeagueVoting() {
+export function LeagueVoting({ className = "mt-7 border-t border-[var(--ink)]/15 pt-6" }: { className?: string }) {
   const tr = useTr();
   const qc = useQueryClient();
   const state = useLeagueState();
@@ -50,7 +50,7 @@ export function LeagueVoting() {
       qc.invalidateQueries({ queryKey: ["league-poll-totals"] });
     },
   });
-  return <section className="mt-7 border-t border-[var(--ink)]/15 pt-6">
+  return <section className={className}>
     {state.isPending ? <p role="status">{tr("Loading your vote…", "Cargando tu voto…", "Chargement de ton vote…")}</p> : state.isError ? <button type="button" onClick={() => state.refetch()} className="min-h-11 text-sm underline">{tr("Could not load voting. Try again", "No se pudo cargar. Inténtalo de nuevo", "Impossible de charger. Réessaie")}</button> : state.data?.canVote && !saved ? <>
       <h3 className="text-serif text-2xl">{tr("How would you play?", "¿Cómo jugarías?", "Comment jouerais-tu ?")}</h3>
       <div className="mt-4 grid gap-2.5">
@@ -67,6 +67,20 @@ export function LeagueVoting() {
       <LeagueShares shares={shares.data} className="mt-5" />
     </div>}
   </section>;
+}
+
+/** The same choices straight on the Pozos page, only for players who can still vote; stays for the thank-you. */
+export function LeagueInlineVote() {
+  const tr = useTr();
+  const state = useLeagueState();
+  const canVote = state.data?.canVote === true;
+  const [shown, setShown] = useState(false);
+  useEffect(() => { if (canVote) setShown(true); }, [canVote]);
+  if (!shown) return null;
+  return <div className="mb-7 rounded-xl border border-[var(--ink)]/15 bg-white px-5 py-5 text-[var(--ink)] shadow-sm">
+    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--pitch)]">{tr("Your vote · Amateur League 2027", "Tu voto · Liga amateur 2027", "Ton vote · Ligue amateur 2027")}</p>
+    <LeagueVoting className="mt-3" />
+  </div>;
 }
 
 /** One-time, full-screen league question for players a week in. Voting or closing it ends it for good. */

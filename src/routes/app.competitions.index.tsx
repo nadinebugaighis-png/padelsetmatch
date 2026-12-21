@@ -12,7 +12,7 @@ import { canRegisterInApp, competitionPhase, competitionSignupsClosed, formatLab
 import { useCompetitionUnread } from "@/lib/use-competition-unread";
 import { ArrowLeft } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { LeagueVoting } from "@/components/LeaguePoll";
+import { LeagueInlineVote, LeagueVoting } from "@/components/LeaguePoll";
 
 export const Route = createFileRoute("/app/competitions/")({
   head: () => ({ meta: [
@@ -23,6 +23,8 @@ export const Route = createFileRoute("/app/competitions/")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
+  // "open" arrives from the Home shortcut so the voting choices show straight away.
+  validateSearch: (search: Record<string, unknown>): { league?: "open" } => (search["league"] === "open" ? { league: "open" } : {}),
   component: CompetitionsPage,
 });
 
@@ -39,7 +41,13 @@ function CompetitionsPage() {
   const navigate = useNavigate();
   const posterUrls = useServerFn(getPosterUrls);
   const { markViewed } = useCompetitionUnread();
-  const [leagueOpen, setLeagueOpen] = useState(false);
+  const search = Route.useSearch();
+  const [leagueOpen, setLeagueOpen] = useState(search.league === "open");
+  const onLeagueOpenChange = (next: boolean) => {
+    setLeagueOpen(next);
+    // Drop the marker so returning to this page does not reopen the sheet.
+    if (!next && search.league) navigate({ to: "/app/competitions", search: {}, replace: true });
+  };
   const { data = [], isLoading } = useQuery({
     queryKey: ["competitions"],
     queryFn: async () => {
@@ -124,7 +132,8 @@ function CompetitionsPage() {
               <p className="text-[10px] leading-[1.5] text-[var(--paper)]/80 sm:text-right">{tr("In planning", "En proyecto", "En projet")}<br />{tr("Dates and venue to be confirmed", "Fechas y sede por confirmar", "Dates et lieu à confirmer")}</p>
             </div>
           </section>
-          <Dialog open={leagueOpen} onOpenChange={setLeagueOpen}>
+          {!leagueOpen && <LeagueInlineVote />}
+          <Dialog open={leagueOpen} onOpenChange={onLeagueOpenChange}>
             <DialogContent
               onOpenAutoFocus={(e) => e.preventDefault()}
               className="left-0 top-0 block h-dvh w-screen max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-[var(--paper)] p-0 text-[var(--ink)] sm:rounded-none [&>button:last-child]:hidden"

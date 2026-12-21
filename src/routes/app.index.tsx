@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { getMyProfile } from "@/lib/app.functions";
+import { loadOnboardingDraft } from "@/lib/onboarding-draft";
 
 export const Route = createFileRoute("/app/")({
   head: () => ({
@@ -26,7 +27,11 @@ function AppIndexRedirect() {
 
   useEffect(() => {
     if (!profileQ.isSuccess || profileQ.isFetching) return;
-    if (!profileQ.data) navigate({ to: "/app/choose-location", replace: true });
+    if (!profileQ.data) {
+      // A new player who already started their details goes straight back to them.
+      if (loadOnboardingDraft()) navigate({ to: "/app/onboarding", search: {}, replace: true });
+      else navigate({ to: "/app/choose-location", replace: true });
+    }
     else navigate({ to: "/app/grid", replace: true });
   }, [profileQ.isSuccess, profileQ.isFetching, profileQ.data, navigate]);
 

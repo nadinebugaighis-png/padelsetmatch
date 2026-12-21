@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import { Camera, Check, GraduationCap, ChevronLeft, ChevronRight, Lock, Plus, X } from "lucide-react";
 import { useI18n, useTr } from "@/lib/i18n";
 import { loadGuestDraft, clearGuestDraft } from "@/lib/guest-draft";
+import { clearOnboardingDraft, draftPhotoFor, loadOnboardingDraft, saveOnboardingDraft } from "@/lib/onboarding-draft";
 import { SearchableChips } from "@/components/SearchableChips";
 import { PhotoCropDialog } from "@/components/PhotoCropDialog";
 import { CoachSelfSection } from "@/components/CoachSelfSection";
@@ -128,6 +129,9 @@ function Onboarding() {
   // background refetch (reconnect, cache invalidation, remount) re-runs the
   // effect and silently wipes whatever the user is typing.
   const hydratedRef = useRef(false);
+  // Brand-new players only: what they type is kept on this device until the profile is saved.
+  const [keepDraft, setKeepDraft] = useState(false);
+  const draftUserId = useRef<string | null>(null);
   useEffect(() => {
     if (hydratedRef.current) return;
     if (profileQ.data === undefined) return;
@@ -196,11 +200,50 @@ function Onboarding() {
       }
     }
     // Brand-new player: pre-fill every place chosen on the directory screen.
+    let chosenPlaces = false;
     if (!p || (!p.locations?.length && !p.zone)) {
       const prefill = locationsFromChoices(search.loc);
-      if (prefill.length) setLocations(prefill);
+      if (prefill.length) { setLocations(prefill); chosenPlaces = true; }
+    }
+    if (p === null) {
+      // Details typed before the app was closed, reopened from a link, or before switching sign-in.
+      const kept = loadOnboardingDraft();
+      if (kept) {
+        if (kept.first_name) setFirstName(kept.first_name);
+        if (kept.age != null) setAge(kept.age);
+        if (kept.bracket) setBracket(kept.bracket as AgeBracket);
+        if (kept.gender) setGender(kept.gender as Gender);
+        if (kept.genderCustom) setGenderCustom(kept.genderCustom);
+        if (kept.nationality) setNationality(kept.nationality);
+        if (kept.nationality2) { setNationality2(kept.nationality2); setShowSecondNat(true); }
+        if (kept.locations?.length && !chosenPlaces) setLocations(kept.locations);
+        if (kept.languages?.length) setLanguages(kept.languages);
+        if (kept.level) setLevel(kept.level as PadelLevel);
+        if (kept.levelRating != null) setLevelRatingValue(kept.levelRating);
+        if (kept.bio) setBio(kept.bio);
+        if (kept.availability?.length) setAvailability(kept.availability);
+        if (kept.courtSide) setCourtSide(kept.courtSide as CourtSide);
+        if (kept.freeCourt) setFreeCourt(true);
+        if (kept.freeCourtNote) setFreeCourtNote(kept.freeCourtNote);
+        if (kept.padelStyle?.length) setPadelStyle(kept.padelStyle);
+      }
+      supabase.auth.getSession().then(({ data }) => {
+        draftUserId.current = data.session?.user.id ?? null;
+        const photo = draftPhotoFor(kept, draftUserId.current);
+        if (photo) setPhotoUrl((cur) => cur ?? photo);
+      }).catch(() => { /* the form works without it */ }).finally(() => setKeepDraft(true));
     }
   }, [profileQ.data]);
+
+  useEffect(() => {
+    if (!keepDraft) return;
+    saveOnboardingDraft({
+      ...(draftUserId.current ? { userId: draftUserId.current } : {}),
+      first_name, age, bracket, gender, genderCustom, nationality, nationality2, locations, languages,
+      level, levelRating: levelRatingValue, bio, availability, courtSide, freeCourt, freeCourtNote, padelStyle, photoUrl,
+    });
+  }, [keepDraft, first_name, age, bracket, gender, genderCustom, nationality, nationality2, locations, languages,
+    level, levelRatingValue, bio, availability, courtSide, freeCourt, freeCourtNote, padelStyle, photoUrl]);
 
   // Brand-new Apple accounts: a returning member whose Apple sign-in produced a
   // fresh hidden address lands here; offer a quiet way back to their email.
@@ -414,6 +457,8 @@ function Onboarding() {
       return coachSignup ? "profile" : opts?.destination ?? "grid";
     },
     onSuccess: (dest) => {
+      setKeepDraft(false);
+      clearOnboardingDraft();
       qc.invalidateQueries();
       toast.success(t("ob.saved"));
       navigate({ to: dest === "profile" ? "/app/profile" : "/app/grid" });

@@ -41,3 +41,4 @@
 - Hourly ensure_open_games syncs canonical communities into open_game_slots; open_game_runs prevents repeats and app.house_games skips host seats/alerts. City schedules use empty area keys.
 - Game places come from matchCapacity (match-rules.ts), mirrored by public.match_event_capacity (4, or coach + class_students); a participant insert trigger enforces status, capacity and gender so direct inserts can't bypass them. Never hardcode 4.
 
+- Unsaved signup details for players without a profile are kept on the device (src/lib/onboarding-draft.ts, one week, cleared on save, photo only for the uploading account) and /app returns to the form when a draft exists, so reopening the app or switching sign-in method never restarts signup.

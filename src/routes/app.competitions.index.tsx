@@ -12,8 +12,7 @@ import { canRegisterInApp, competitionPhase, competitionSignupsClosed, formatLab
 import { useCompetitionUnread } from "@/lib/use-competition-unread";
 import { ArrowLeft } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { LeagueShares } from "@/components/LeaguePoll";
-import { getLeaguePollShares } from "@/lib/league-poll.functions";
+import { LeagueVoting } from "@/components/LeaguePoll";
 
 export const Route = createFileRoute("/app/competitions/")({
   head: () => ({ meta: [
@@ -41,8 +40,6 @@ function CompetitionsPage() {
   const posterUrls = useServerFn(getPosterUrls);
   const { markViewed } = useCompetitionUnread();
   const [leagueOpen, setLeagueOpen] = useState(false);
-  const readShares = useServerFn(getLeaguePollShares);
-  const shares = useQuery({ queryKey: ["league-poll-shares"], queryFn: () => readShares(), enabled: leagueOpen, staleTime: 60_000 });
   const { data = [], isLoading } = useQuery({
     queryKey: ["competitions"],
     queryFn: async () => {
@@ -147,12 +144,7 @@ function CompetitionsPage() {
                       "Un match par semaine pendant trois mois, puis une grande finale et une fête. Partenaire fixe ou partenaires tournants : les joueurs décident.",
                     )}
                   </DialogDescription>
-                  {shares.data && shares.data.length > 0 && (
-                    <section className="mt-8 border-t border-[var(--ink)]/15 pt-6">
-                      <h3 className="text-[10px] uppercase tracking-[0.22em] text-[var(--ink)]/75">{tr("How players are voting", "Así votan los jugadores", "Le vote des joueurs")}</h3>
-                      <LeagueShares shares={shares.data} className="mt-5" />
-                    </section>
-                  )}
+                  {leagueOpen && <LeagueVoting />}
                   <DialogClose className="mt-9 flex h-12 w-full items-center justify-center rounded-full bg-[var(--ink)] text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--paper)] focus-visible:outline-2 focus-visible:outline-offset-2">
                     {tr("Back to Pozos & Americanas", "Volver a Pozos y Americanas", "Retour à Pozos et Americanas")}
                   </DialogClose>

@@ -1,10 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { leagueVoteSchema, leagueChoices, leagueVotePercent, leaguePollDue, leagueShares } from "./league-poll";
+import { leagueVoteSchema, leagueChoices, leagueVotePercent, leaguePollDue, leaguePollAccess, leagueShares } from "./league-poll";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = Date.parse("2026-12-20T12:00:00Z");
 
 describe("league poll", () => {
+  it("lets a new player vote voluntarily without showing the automatic question", () => {
+    expect(leaguePollAccess({ hasProfile: true, joinedAt: now, voted: false, closed: false }, now)).toEqual({ show: false, canVote: true, voted: false });
+  });
+  it("lets a player who closed the automatic question vote in the league details", () => {
+    expect(leaguePollAccess({ hasProfile: true, joinedAt: now - 30 * DAY, voted: false, closed: true }, now)).toEqual({ show: false, canVote: true, voted: false });
+  });
+  it("does not offer another vote to an existing voter", () => {
+    expect(leaguePollAccess({ hasProfile: true, joinedAt: now - 30 * DAY, voted: true, closed: false }, now)).toEqual({ show: false, canVote: false, voted: true });
+  });
+  it("does not offer voting without a player profile", () => {
+    expect(leaguePollAccess({ hasProfile: false, joinedAt: null, voted: false, closed: false }, now)).toEqual({ show: false, canVote: false, voted: false });
+  });
   it("accepts the four choices and nothing else", () => {
     for (const choice of leagueChoices) expect(leagueVoteSchema.parse({ choice })).toEqual({ choice });
     expect(leagueVoteSchema.safeParse({ choice: "singles" }).success).toBe(false);

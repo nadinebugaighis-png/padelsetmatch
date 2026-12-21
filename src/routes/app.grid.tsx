@@ -21,7 +21,7 @@ import { MemberGuide } from "@/components/MemberGuide";
 import { GearShelf } from "@/components/GearShelf";
 import { UNLOCK_MIN_ANSWERS } from "@/lib/daily-questions";
 import { DailyQuestionCard } from "@/components/PadelQuestions";
-import { LeaguePollPopup } from "@/components/LeaguePoll";
+import { LeagueDiscoveryLink, LeaguePollPopup } from "@/components/LeaguePoll";
 
 import { getSharedVenues, getSharedVenuesBatch, listMyVenues } from "@/lib/venues.functions";
 import { MapPin } from "lucide-react";
@@ -410,6 +410,7 @@ function Discover() {
           )}
         </div>
 
+        <LeagueDiscoveryLink />
         <div className="mt-3 flex items-center gap-2 sm:gap-3">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--ink)]/70" />

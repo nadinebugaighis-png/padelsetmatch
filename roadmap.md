@@ -253,3 +253,8 @@
 
 - [ ] First Instagram ad campaign (North Madrid downloads): EUR 5 a day, EUR 60 maximum, Instagram only; Meta account saved; images, copy and launch approvals still needed
 - [x] Verify spending protection: existing EUR 40 account cap, EUR 0 spent, EUR 40 prepaid funds and no campaigns. Keep the stricter cap unchanged; EUR 60 remains the user maximum.
+
+## League voting and discovery (21 December 2026)
+- [x] Allow immediate voluntary voting inside Discover the league, including new players and players who dismissed the automatic question; retain one vote and the one-week automatic prompt.
+- [x] Add a compact Home shortcut to Pozos & Americanas with the new league clearly named.
+- [x] Nine rule tests pass; signed-in Home shortcut, league opening and return checked on phone and desktop. Simulated new-player voting, failed-save retry, percentage results and no second vote after reload pass. Real vote count remains six; no new live vote submitted. Physical phone remains untested.

@@ -1,31 +1,95 @@
 import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useTr } from "@/lib/i18n";
-import { closeLeaguePoll, getLeaguePollState, getLeaguePollTotals, saveLeagueVote } from "@/lib/league-poll.functions";
+import { closeLeaguePoll, getLeaguePollShares, getLeaguePollState, getLeaguePollTotals, saveLeagueVote } from "@/lib/league-poll.functions";
 import { leagueChoices, leagueChoiceHint, leagueChoiceLabel, leagueVotePercent, type LeagueChoice, type LeagueShare } from "@/lib/league-poll";
+
+function useLeagueState() {
+  const read = useServerFn(getLeaguePollState);
+  return useQuery({ queryKey: ["league-poll-state"], queryFn: () => read(), staleTime: 60_000, retry: 1 });
+}
+
+/** A navigation shortcut, not another Home voting card. */
+export function LeagueDiscoveryLink() {
+  const tr = useTr();
+  const state = useLeagueState();
+  return <Link to="/app/competitions" className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[var(--ink)]/15 bg-white px-4 py-3 text-[var(--ink)] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2">
+    <span className="min-w-0">
+      <span className="flex flex-wrap items-center gap-x-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
+        {state.data?.canVote && <span className="text-[var(--pitch)]">{tr("New", "Nuevo", "Nouveau")}</span>}
+        <span>{tr("Pozos & Americanas", "Pozos y Americanas", "Pozos et Americanas")}</span>
+      </span>
+      <span className="mt-1 block text-serif text-xl leading-tight">{tr("Amateur League 2027", "Liga amateur 2027", "Ligue amateur 2027")}</span>
+      <span className="mt-1 block text-xs text-[var(--ink)]/80">{state.data?.canVote ? tr("Discover the league and have your say", "Descubre la liga y da tu opinión", "Découvre la ligue et donne ton avis") : tr("Discover what’s planned", "Descubre lo que estamos preparando", "Découvre ce qui se prépare")}</span>
+    </span>
+    <ArrowRight className="size-5 shrink-0" strokeWidth={1.5} />
+  </Link>;
+}
+
+/** Manual voting is available immediately; dismissing the automatic prompt does not block it. */
+export function LeagueVoting() {
+  const tr = useTr();
+  const qc = useQueryClient();
+  const state = useLeagueState();
+  const save = useServerFn(saveLeagueVote);
+  const readShares = useServerFn(getLeaguePollShares);
+  const shares = useQuery({ queryKey: ["league-poll-shares"], queryFn: () => readShares(), staleTime: 60_000 });
+  const [saved, setSaved] = useState(false);
+  const vote = useMutation({
+    mutationFn: (choice: LeagueChoice) => save({ data: { choice } }),
+    onSuccess: (res) => {
+      setSaved(true);
+      qc.setQueryData(["league-poll-shares"], res.shares);
+      qc.setQueryData(["league-poll-state"], { show: false, canVote: false, voted: true });
+      qc.invalidateQueries({ queryKey: ["league-poll-state"] });
+      qc.invalidateQueries({ queryKey: ["league-poll-totals"] });
+    },
+  });
+  return <section className="mt-7 border-t border-[var(--ink)]/15 pt-6">
+    {state.isPending ? <p role="status">{tr("Loading your vote…", "Cargando tu voto…", "Chargement de ton vote…")}</p> : state.isError ? <button type="button" onClick={() => state.refetch()} className="min-h-11 text-sm underline">{tr("Could not load voting. Try again", "No se pudo cargar. Inténtalo de nuevo", "Impossible de charger. Réessaie")}</button> : state.data?.canVote && !saved ? <>
+      <h3 className="text-serif text-2xl">{tr("How would you play?", "¿Cómo jugarías?", "Comment jouerais-tu ?")}</h3>
+      <div className="mt-4 grid gap-2.5">
+        {leagueChoices.map((choice) => <button key={choice} type="button" disabled={vote.isPending} onClick={() => vote.mutate(choice)} className="min-h-14 rounded-xl border border-[var(--ink)]/25 bg-white px-4 py-3 text-left transition hover:bg-[var(--club-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
+          <span className="block text-[15px] font-medium">{leagueChoiceLabel(choice, tr)}</span>
+          {leagueChoiceHint(choice, tr) && <span className="mt-0.5 block text-xs text-[var(--ink)]/75">{leagueChoiceHint(choice, tr)}</span>}
+        </button>)}
+      </div>
+      <p role="status" className="mt-4 text-xs text-[var(--ink)]/80">{vote.isPending ? tr("Saving…", "Guardando…", "Enregistrement…") : tr("One vote per player. Interest only, not registration.", "Un voto por jugador. Solo interés, no inscripción.", "Un vote par joueur. Sondage d’intérêt, pas une inscription.")}</p>
+      {vote.isError && <p role="alert" className="mt-3 text-sm">{tr("Vote not saved. Please try again.", "No se ha guardado. Inténtalo de nuevo.", "Vote non enregistré. Réessaie.")}</p>}
+    </> : state.data?.voted || saved ? <p role="status" className="text-[15px] font-medium">{saved ? tr("Thank you. Your vote is saved.", "Gracias. Tu voto está guardado.", "Merci. Ton vote est enregistré.") : tr("You have already voted.", "Ya has votado.", "Tu as déjà voté.")}</p> : null}
+    {shares.data && shares.data.length > 0 && <div className="mt-7">
+      <h3 className="text-[10px] uppercase tracking-[0.22em] text-[var(--ink)]/75">{tr("How players are voting", "Así votan los jugadores", "Le vote des joueurs")}</h3>
+      <LeagueShares shares={shares.data} className="mt-5" />
+    </div>}
+  </section>;
+}
 
 /** One-time, full-screen league question for players a week in. Voting or closing it ends it for good. */
 export function LeaguePollPopup() {
   const tr = useTr();
-  const read = useServerFn(getLeaguePollState);
+  const qc = useQueryClient();
   const save = useServerFn(saveLeagueVote);
   const close = useServerFn(closeLeaguePoll);
-  const q = useQuery({ queryKey: ["league-poll-state"], queryFn: () => read(), staleTime: Infinity, retry: 1 });
+  const q = useLeagueState();
   const [done, setDone] = useState(false);
   const [result, setResult] = useState<{ mine: LeagueChoice; shares: LeagueShare[] } | null>(null);
   const vote = useMutation({
     mutationFn: (choice: LeagueChoice) => save({ data: { choice } }),
     onSuccess: (res, choice) => {
+      qc.setQueryData(["league-poll-state"], { show: false, canVote: false, voted: true });
+      qc.setQueryData(["league-poll-shares"], res.shares);
+      qc.invalidateQueries({ queryKey: ["league-poll-totals"] });
       if (res.shares.length > 0) setResult({ mine: choice, shares: res.shares });
       else { setDone(true); toast.success(tr("Thanks, vote saved.", "Gracias, voto guardado.", "Merci, vote enregistré.")); }
     },
     onError: () => toast.error(tr("Vote not saved. Try again.", "No se ha guardado. Inténtalo de nuevo.", "Vote non enregistré. Réessaie.")),
   });
-  const dismiss = useMutation({ mutationFn: () => close() });
+  const dismiss = useMutation({ mutationFn: () => close(), onSuccess: () => qc.invalidateQueries({ queryKey: ["league-poll-state"] }) });
   const open = (q.data?.show === true || result !== null) && !done;
   if (!open) return null;
   return (
@@ -118,5 +182,5 @@ export function LeaguePollResults() {
   const q = useQuery({ queryKey: ["league-poll-totals"], queryFn: () => read() });
   const rows = q.data ?? [];
   const total = rows.reduce((sum, r) => sum + Number(r.votes), 0);
-  return <section className="rounded-2xl border border-[var(--ink)]/15 p-5"><h2 className="text-serif text-xl">{tr("League poll", "Encuesta de la liga", "Sondage de la ligue")} · {total}</h2>{q.isPending ? <p>Loading…</p> : q.isError ? <button onClick={() => q.refetch()}>Retry</button> : <div className="mt-3 space-y-2">{leagueChoices.map((choice) => { const count = rows.filter((r) => r.choice === choice).reduce((s, r) => s + Number(r.votes), 0); return <div key={choice} className="flex justify-between gap-3 text-sm"><span>{leagueChoiceLabel(choice, tr)}</span><span>{count} · {leagueVotePercent(count, total)}%</span></div>; })}</div>}<p className="mt-3 text-xs">{tr("One vote per player, in the app only, a week after joining.", "Un voto por jugador, solo en la app, una semana después de unirse.", "Un vote par joueur, dans l'app uniquement, une semaine après l'inscription.")}</p><button onClick={() => q.refetch()} className="mt-3 text-xs underline">{tr("Refresh", "Actualizar", "Actualiser")}</button></section>;
+  return <section className="rounded-2xl border border-[var(--ink)]/15 p-5"><h2 className="text-serif text-xl">{tr("League poll", "Encuesta de la liga", "Sondage de la ligue")} · {total}</h2>{q.isPending ? <p>Loading…</p> : q.isError ? <button onClick={() => q.refetch()}>Retry</button> : <div className="mt-3 space-y-2">{leagueChoices.map((choice) => { const count = rows.filter((r) => r.choice === choice).reduce((s, r) => s + Number(r.votes), 0); return <div key={choice} className="flex justify-between gap-3 text-sm"><span>{leagueChoiceLabel(choice, tr)}</span><span>{count} · {leagueVotePercent(count, total)}%</span></div>; })}</div>}<p className="mt-3 text-xs">{tr("One vote per player, in the app only. Vote anytime in Discover the league.", "Un voto por jugador, solo en la app. Vota cuando quieras en Descubre la liga.", "Un vote par joueur, dans l’app uniquement. Vote quand tu veux dans Découvrir la ligue.")}</p><button onClick={() => q.refetch()} className="mt-3 text-xs underline">{tr("Refresh", "Actualizar", "Actualiser")}</button></section>;
 }

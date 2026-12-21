@@ -1,4 +1,4 @@
-import { leaguePollDue, leagueShares, type LeagueChoice, type LeagueShare } from "./league-poll";
+import { leaguePollAccess, leagueShares, type LeagueChoice, type LeagueShare } from "./league-poll";
 
 async function player(userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -9,14 +9,14 @@ async function player(userId: string) {
 }
 
 /** Whether to ask this player now: a week after joining, once, never after a vote or a close. */
-export async function leaguePollState(userId: string): Promise<{ show: boolean }> {
+export async function leaguePollState(userId: string) {
   const { supabaseAdmin, profile } = await player(userId);
-  if (!profile) return { show: false };
+  if (!profile) return leaguePollAccess({ hasProfile: false, joinedAt: null, voted: false, closed: false }, Date.now());
   const { data: vote, error } = await supabaseAdmin.from("league_poll_votes")
     .select("id").eq("profile_id", profile.id).limit(1).maybeSingle();
   if (error) throw new Error("Please try again.");
   const joined = Date.parse(profile.created_at);
-  return { show: leaguePollDue({ joinedAt: Number.isFinite(joined) ? joined : null, voted: !!vote, closed: !!profile.league_poll_closed_at }, Date.now()) };
+  return leaguePollAccess({ hasProfile: true, joinedAt: Number.isFinite(joined) ? joined : null, voted: !!vote, closed: !!profile.league_poll_closed_at }, Date.now());
 }
 
 /** Closing without voting is final: the question does not come back. */

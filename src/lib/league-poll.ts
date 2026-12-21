@@ -32,6 +32,15 @@ export function leaguePollDue(p: { joinedAt: number | null; voted: boolean; clos
   return now - p.joinedAt >= LEAGUE_POLL_WAIT_DAYS * 24 * 60 * 60 * 1000;
 }
 
+/** Deliberately opening the league allows a first vote, regardless of account age or dismissal. */
+export function leaguePollAccess(p: { hasProfile: boolean; joinedAt: number | null; voted: boolean; closed: boolean }, now: number) {
+  return {
+    show: p.hasProfile && leaguePollDue(p, now),
+    canVote: p.hasProfile && !p.voted,
+    voted: p.voted,
+  };
+}
+
 export function leagueVotePercent(votes: number, total: number) { return total > 0 ? Math.round(votes / total * 100) : 0; }
 
 

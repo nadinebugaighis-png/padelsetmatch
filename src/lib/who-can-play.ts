@@ -112,3 +112,39 @@ export function matchStartFor(date: string, slot: PlaySlot): string {
 export function slotThreadKey(area: string, date: string, slot: PlaySlot): string {
   return `${area}|${date}|${slot}`;
 }
+
+/**
+ * The first call: a player free today or tomorrow is announced to their
+ * community. Later days stay quiet, so alerts are only about games that can
+ * still happen soon.
+ */
+export function firstCallDay(date: string, today: string): "today" | "tomorrow" | null {
+  if (date === today) return "today";
+  const [y, m, d] = today.split("-").map(Number);
+  const next = new Date(Date.UTC(y!, m! - 1, d! + 1)).toISOString().slice(0, 10);
+  return date === next ? "tomorrow" : null;
+}
+
+/** The player's own calendar day, accepted only when it is within a day of the server's. */
+export function trustedToday(claimed: string | undefined, now: Date): string {
+  const utc = now.toISOString().slice(0, 10);
+  if (!claimed) return utc;
+  const diff = Math.abs(Date.parse(`${claimed}T00:00:00Z`) - Date.parse(`${utc}T00:00:00Z`));
+  return diff <= 86_400_000 ? claimed : utc;
+}
+
+/** Late evening and early morning: the alert waits inside the app, phones stay silent. */
+export function firstCallQuiet(hour: number | undefined): boolean {
+  return hour !== undefined && (hour >= 22 || hour < 8);
+}
+
+/** Members of the chosen community (it is one of their own areas), never the player themselves. */
+export function firstCallRecipients(
+  players: Array<{ id: string; locations: unknown }>,
+  areaKey: string,
+  senderId: string,
+): string[] {
+  return players
+    .filter((p) => p.id !== senderId && feedAreas(p.locations).some((a) => a.key === areaKey))
+    .map((p) => p.id);
+}

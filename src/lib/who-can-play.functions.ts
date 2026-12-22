@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { announceFirstCall } from "./who-can-play.server";
 import { PLAY_SLOTS, connectAreaOptions, type ConnectArea, type PlayCheckin, type PlaySlot } from "./who-can-play";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -85,7 +86,10 @@ export const listPlayCheckins = createServerFn({ method: "GET" })
 
 export const addPlayCheckin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ date: isoDate, slot: z.enum(PLAY_SLOTS), area: areaKey }).parse(d))
+  .inputValidator((d: unknown) => z.object({
+    date: isoDate, slot: z.enum(PLAY_SLOTS), area: areaKey,
+    today: isoDate.optional(), hour: z.number().int().min(0).max(23).optional(),
+  }).parse(d))
   .handler(async ({ data, context }) => {
     const viewer = await me(context.supabase, context.userId);
     const area = pickArea(viewer, data.area);
@@ -99,7 +103,14 @@ export const addPlayCheckin = createServerFn({ method: "POST" })
     });
     if (error?.code === "23505") throw new Error("You're already available at this time in another area");
     if (error) throw error;
-    return { ok: true };
+    // The check-in is saved either way; a failed alert must never undo it.
+    let notified = 0;
+    try {
+      notified = await announceFirstCall({ profileId: viewer.id, date: data.date, slot: data.slot, areaKey: area.key, today: data.today, hour: data.hour });
+    } catch (e) {
+      console.error("first call alert failed", e);
+    }
+    return { ok: true, notified };
   });
 
 export const removePlayCheckin = createServerFn({ method: "POST" })

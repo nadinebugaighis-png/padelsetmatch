@@ -29,7 +29,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { addPlayCheckin, listPlayCheckins, removePlayCheckin } from "@/lib/who-can-play.functions";
-import { PLAY_SLOTS, groupCheckins, slotStillOpen, upcomingDays, type PlayGroup, type PlaySlot } from "@/lib/who-can-play";
+import { PLAY_SLOTS, groupCheckins, localISODate, slotStillOpen, upcomingDays, type PlayGroup, type PlaySlot } from "@/lib/who-can-play";
 
 type Props = {
   focusDay?: string | undefined;
@@ -73,10 +73,17 @@ export function WhoCanPlay({ focusDay, focusSlot, focusArea }: Props) {
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["play-checkins"] });
   const addMut = useMutation({
-    mutationFn: (v: { date: string; slot: PlaySlot }) => add({ data: { ...v, area: area!.key } }),
-    onSuccess: (_r, v) => {
+    mutationFn: (v: { date: string; slot: PlaySlot }) => {
+      const t = new Date();
+      return add({ data: { ...v, area: area!.key, today: localISODate(t), hour: t.getHours() } });
+    },
+    onSuccess: (r) => {
       refresh();
-      toast.success(tr(`You're available in ${area?.label}.`, `Disponible en ${area?.label}.`, `Disponible à ${area?.label}.`));
+      const n = r.notified;
+      const told = n === 0 ? "" : n === 1
+        ? tr(" One player there has been told.", " Hemos avisado a una jugadora o jugador de allí.", " Une personne y a été prévenue.")
+        : tr(` ${n} players there have been told.`, ` Hemos avisado a ${n} jugadores de allí.`, ` ${n} joueurs y ont été prévenus.`);
+      toast.success(tr(`You're available in ${area?.label}.`, `Disponible en ${area?.label}.`, `Disponible à ${area?.label}.`) + told);
     },
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Error"),
   });

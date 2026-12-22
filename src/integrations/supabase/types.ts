@@ -2660,6 +2660,18 @@ export type Database = {
         Returns: Json
       }
       admin_top_sharers: { Args: Record<PropertyKey, never>; Returns: Json }
+      announce_play_checkin: {
+        Args: {
+          _area_key: string
+          _day_word: string
+          _play_date: string
+          _profile_id: string
+          _quiet: boolean
+          _recipients: string[]
+          _slot: string
+        }
+        Returns: number
+      }
       book_coach_slot: {
         Args: { _kind?: string; _note?: string; _place?: string; _slot: string }
         Returns: undefined

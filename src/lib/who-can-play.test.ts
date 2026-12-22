@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connectAreaOptions, groupCheckins, matchStartFor, slotStillOpen, upcomingDays, type PlayCheckin } from "./who-can-play";
+import { connectAreaOptions, firstCallDay, firstCallQuiet, firstCallRecipients, trustedToday, groupCheckins, matchStartFor, slotStillOpen, upcomingDays, type PlayCheckin } from "./who-can-play";
 
 const row = (p: Partial<PlayCheckin>): PlayCheckin => ({
   id: Math.random().toString(36), profile_id: "a", play_date: "2026-11-22", slot: "evening",
@@ -71,5 +71,41 @@ describe("who can play", () => {
     expect(matchStartFor("2026-11-24", "morning")).toBe("2026-11-24T10:00");
     expect(matchStartFor("2026-11-24", "afternoon")).toBe("2026-11-24T15:00");
     expect(matchStartFor("2026-11-24", "evening")).toBe("2026-11-24T19:00");
+  });
+});
+
+describe("first call alert", () => {
+  it("announces only players free today or tomorrow", () => {
+    expect(firstCallDay("2026-12-22", "2026-12-22")).toBe("today");
+    expect(firstCallDay("2026-12-23", "2026-12-22")).toBe("tomorrow");
+    expect(firstCallDay("2027-01-01", "2026-12-31")).toBe("tomorrow");
+    expect(firstCallDay("2026-12-24", "2026-12-22")).toBeNull();
+    expect(firstCallDay("2026-12-21", "2026-12-22")).toBeNull();
+  });
+
+  it("tells only members of that community, never the player themselves", () => {
+    const players = [
+      { id: "me", locations: ["Spain | Madrid | La Moraleja"] },
+      { id: "moraleja", locations: ["Spain | Madrid | El Soto"] },
+      { id: "both", locations: ["Spain | Madrid | Salamanca", "Spain | Madrid | La Moraleja"] },
+      { id: "salamanca", locations: ["Spain | Madrid | Salamanca"] },
+      { id: "london", locations: ["United Kingdom | London | Chelsea"] },
+      { id: "none", locations: [] },
+    ];
+    expect(firstCallRecipients(players, "area:la moraleja", "me")).toEqual(["moraleja", "both"]);
+  });
+
+  it("keeps phones silent late at night and early in the morning", () => {
+    expect(firstCallQuiet(22)).toBe(true);
+    expect(firstCallQuiet(7)).toBe(true);
+    expect(firstCallQuiet(8)).toBe(false);
+    expect(firstCallQuiet(21)).toBe(false);
+  });
+
+  it("accepts the player's own calendar day only when it is within a day of the server's", () => {
+    const now = new Date("2026-12-22T23:30:00Z");
+    expect(trustedToday("2026-12-23", now)).toBe("2026-12-23");
+    expect(trustedToday("2026-12-30", now)).toBe("2026-12-22");
+    expect(trustedToday(undefined, now)).toBe("2026-12-22");
   });
 });

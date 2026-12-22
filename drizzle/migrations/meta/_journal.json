@@ -554,6 +554,13 @@
       "when": 1797897733231,
       "tag": "0078_league_poll_contacts_server_only",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1797948529995,
+      "tag": "0079_announce_play_checkin_first_call",
+      "breakpoints": true
     }
   ]
 }

@@ -5,12 +5,14 @@ import { LangSwitch, useTr } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { LeagueShares } from "@/components/LeaguePoll";
+import { LeagueWebVote } from "@/components/LeagueWebVote";
+import type { LeagueChoice } from "@/lib/league-poll";
 import { getLeaguePollShares } from "@/lib/league-poll.functions";
 import invitation from "@/assets/league-invitation-2027.jpg.asset.json";
 
 const SHARE_IMAGE = `https://padelsetmatch.com${invitation.url}`;
 const TITLE = "La primera liga amateur · Ladies de La Moraleja · 2027";
-const DESCRIPTION = "¿Te apuntas? Un partido a la semana. Tres meses. Una gran final. Descubre la propuesta en PadelSetMatch.";
+const DESCRIPTION = "¿Te apuntas? Un partido a la semana. Tres meses. Una gran final. Vota con un toque, sin registro.";
 
 const sharesQuery = queryOptions({ queryKey: ["league-poll-shares"], queryFn: () => getLeaguePollShares(), staleTime: 60_000 });
 
@@ -45,6 +47,7 @@ function LeaguePollPage() {
   const { data: shares } = useSuspenseQuery(sharesQuery);
   // A signed-in player who lands here gets a way straight back into the app.
   const [member, setMember] = useState(false);
+  const [mine, setMine] = useState<LeagueChoice | undefined>(undefined);
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setMember(!!data.session)).catch(() => {});
   }, []);
@@ -63,12 +66,15 @@ function LeaguePollPage() {
         <div className="mx-auto max-w-md pb-10 pt-10 text-center">
         <h1 className="text-serif text-[38px] leading-tight">{tr("Ladies of La Moraleja, shall we play?", "Ladies de La Moraleja, ¿jugamos?", "Ladies de La Moraleja, on joue ?")}</h1>
         <p className="mt-5 text-[15px] leading-relaxed">
-          {tr("Fixed pair or rotating partners? Tell us in the app.", "¿Pareja fija o compañeros rotativos? Cuéntanos en la app.", "Partenaire fixe ou partenaires tournants ? Dis-le-nous dans l’app.")}
+          {member
+            ? tr("Fixed pair or rotating partners? Tell us in the app.", "¿Pareja fija o compañeros rotativos? Cuéntanos en la app.", "Partenaire fixe ou partenaires tournants ? Dis-le-nous dans l’app.")
+            : tr("One match a week for three months, with a final to close. Fixed pair or rotating partners?", "Un partido a la semana durante tres meses, con una final de cierre. ¿Pareja fija o compañeros rotativos?", "Un match par semaine pendant trois mois, avec une finale pour conclure. Partenaire fixe ou partenaires tournants ?")}
         </p>
+        {!member && <LeagueWebVote onChoice={setMine} />}
         {shares.length > 0 && (
           <section className="mt-9 border-t border-ink/15 pt-7">
             <h2 className="text-[10px] uppercase tracking-[0.22em] text-ink/75">{tr("How players are voting", "Así votan las jugadoras", "Le vote des joueuses")}</h2>
-            <LeagueShares shares={shares} className="mt-5" />
+            <LeagueShares shares={shares} mine={member ? undefined : mine} className="mt-5" />
           </section>
         )}
         {member ? (
@@ -76,7 +82,7 @@ function LeaguePollPage() {
             {tr("Back to the app", "Volver a la app", "Retour à l’app")}
           </Link>
         ) : (
-          <Link to="/download" className="mt-9 flex h-12 items-center justify-center rounded-full bg-ink text-[12px] font-semibold uppercase tracking-[0.18em] text-paper">
+          <Link to="/download" className="mt-9 flex h-12 items-center justify-center rounded-full border border-ink/40 text-[12px] font-semibold uppercase tracking-[0.18em] text-ink">
             {tr("Discover PadelSetMatch", "Descubre PadelSetMatch", "Découvre PadelSetMatch")}
           </Link>
         )}

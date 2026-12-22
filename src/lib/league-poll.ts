@@ -55,3 +55,42 @@ export function leagueShares(rows: { choice: string; votes: number }[]): LeagueS
     percent: leagueVotePercent(rows.filter((r) => r.choice === choice).reduce((s, r) => s + Number(r.votes), 0), total),
   }));
 }
+
+/** Public link voting: one vote per browser, identified by a random token kept on that device. */
+export const webVoteSchema = z.object({ token: z.uuid(), choice: z.enum(leagueChoices) });
+
+/** Accepts the ways people type a mobile number; a bare Spanish mobile gets +34. Null when it is not a phone number. */
+export function normalizeWhatsapp(raw: string): string | null {
+  const t = raw.trim();
+  if (!/^[+\d\s().-]+$/.test(t)) return null;
+  const intl = t.startsWith("+") || t.startsWith("00");
+  let digits = t.replace(/\D/g, "");
+  if (t.startsWith("00")) digits = digits.slice(2);
+  if (!intl && /^[67]\d{8}$/.test(digits)) return `+34${digits}`;
+  if (digits.length < 8 || digits.length > 15) return null;
+  return intl ? `+${digits}` : digits;
+}
+
+/** Optional follow-up after a web vote: who to invite when the league is confirmed. `trap` is a hidden field people leave empty. */
+export const leagueContactSchema = z.object({
+  token: z.uuid(),
+  firstName: z.string().trim().min(1).max(60),
+  whatsapp: z.string().max(30).refine((v) => normalizeWhatsapp(v) !== null, "Invalid number"),
+  trap: z.string().max(200).optional(),
+});
+
+export type WebVote = { token: string; choice: LeagueChoice | null; contact: boolean };
+
+/** What this browser remembers about its vote; anything unreadable counts as no vote yet. */
+export function parseWebVote(raw: string | null): WebVote | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Record<string, unknown>;
+    if (!z.uuid().safeParse(v["token"]).success) return null;
+    const choice = z.enum(leagueChoices).safeParse(v["choice"]);
+    return { token: v["token"] as string, choice: choice.success ? choice.data : null, contact: v["contact"] === true };
+  } catch { return null; }
+}
+
+/** The invitation question is not put to someone who answered "Not this time". */
+export function invitationOffered(v: WebVote) { return v.choice !== null && v.choice !== "not_now" && !v.contact; }

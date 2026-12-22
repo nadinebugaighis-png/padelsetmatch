@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { leagueVoteSchema } from "./league-poll";
+import { leagueContactSchema, leagueVoteSchema, webVoteSchema } from "./league-poll";
 
 export const getLeaguePollState = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { leaguePollState } = await import("./league-poll.server");
@@ -27,4 +27,22 @@ export const getLeaguePollTotals = createServerFn({ method: "GET" }).middleware(
 export const getLeaguePollShares = createServerFn({ method: "GET" }).handler(async () => {
   const { leaguePollShares } = await import("./league-poll.server");
   return leaguePollShares();
+});
+/** Public on purpose: anyone with the league link votes in one tap, once per browser, without an account. */
+export const saveWebLeagueVote = createServerFn({ method: "POST" }).inputValidator((d: unknown) => webVoteSchema.parse(d)).handler(async ({ data }) => {
+  const { castWebLeagueVote, leaguePollShares } = await import("./league-poll.server");
+  const choice = await castWebLeagueVote(data.token, data.choice);
+  return { ok: true, choice, shares: await leaguePollShares() };
+});
+/** Public on purpose: a web voter may leave a first name and WhatsApp to be invited later. */
+export const saveLeagueContact = createServerFn({ method: "POST" }).inputValidator((d: unknown) => leagueContactSchema.parse(d)).handler(async ({ data }) => {
+  const { saveLeagueContactFor } = await import("./league-poll.server");
+  await saveLeagueContactFor(data);
+  return { ok: true };
+});
+export const getLeaguePollContacts = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data: admin, error: roleError } = await context.supabase.rpc("is_current_user_admin");
+  if (roleError || admin !== true) throw new Error("Forbidden");
+  const { leaguePollContacts } = await import("./league-poll.server");
+  return leaguePollContacts();
 });

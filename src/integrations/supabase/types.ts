@@ -1024,6 +1024,37 @@ export type Database = {
           },
         ]
       }
+      league_poll_contacts: {
+        Row: {
+          choice: string | null
+          created_at: string
+          first_name: string
+          id: string
+          updated_at: string
+          voter_key: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice?: string | null
+          created_at?: string
+          first_name: string
+          id?: string
+          updated_at?: string
+          voter_key: string
+          whatsapp: string
+        }
+        Update: {
+          choice?: string | null
+          created_at?: string
+          first_name?: string
+          id?: string
+          updated_at?: string
+          voter_key?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       league_poll_votes: {
         Row: {
           choice: string

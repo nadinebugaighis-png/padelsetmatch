@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { leagueVoteSchema, leagueChoices, leagueVotePercent, leaguePollDue, leaguePollAccess, leagueShares } from "./league-poll";
+import { leagueVoteSchema, leagueChoices, leagueVotePercent, leaguePollDue, leaguePollAccess, leagueShares, webVoteSchema, leagueContactSchema, normalizeWhatsapp, parseWebVote, invitationOffered } from "./league-poll";
 
 const DAY = 24 * 60 * 60 * 1000;
 const now = Date.parse("2026-12-20T12:00:00Z");
@@ -40,5 +40,38 @@ describe("league poll", () => {
       { choice: "either", percent: 67 }, { choice: "not_now", percent: 0 },
     ]);
     expect(leagueShares([])).toEqual([]);
+  });
+});
+
+const TOKEN = "3f0c2c5e-8a41-4d0b-9a57-2f6f1f0f7c11";
+describe("league voting from the public link", () => {
+  it("accepts a vote with a device token and one of the four choices only", () => {
+    expect(webVoteSchema.safeParse({ token: TOKEN, choice: "fixed" }).success).toBe(true);
+    expect(webVoteSchema.safeParse({ token: "me", choice: "fixed" }).success).toBe(false);
+    expect(webVoteSchema.safeParse({ token: TOKEN, choice: "singles" }).success).toBe(false);
+  });
+  it("reads WhatsApp numbers the way people type them", () => {
+    expect(normalizeWhatsapp("620 296 060")).toBe("+34620296060");
+    expect(normalizeWhatsapp("+34 620-296-060")).toBe("+34620296060");
+    expect(normalizeWhatsapp("0044 7700 900123")).toBe("+447700900123");
+    expect(normalizeWhatsapp("call me")).toBeNull();
+    expect(normalizeWhatsapp("12345")).toBeNull();
+  });
+  it("needs a first name and a real number for the invitation list", () => {
+    expect(leagueContactSchema.safeParse({ token: TOKEN, firstName: " Ana ", whatsapp: "620296060" }).success).toBe(true);
+    expect(leagueContactSchema.safeParse({ token: TOKEN, firstName: "  ", whatsapp: "620296060" }).success).toBe(false);
+    expect(leagueContactSchema.safeParse({ token: TOKEN, firstName: "Ana", whatsapp: "abc" }).success).toBe(false);
+  });
+  it("remembers a browser's vote and ignores unreadable saved data", () => {
+    expect(parseWebVote(JSON.stringify({ token: TOKEN, choice: "either", contact: true }))).toEqual({ token: TOKEN, choice: "either", contact: true });
+    expect(parseWebVote(JSON.stringify({ token: TOKEN, choice: "singles" }))).toEqual({ token: TOKEN, choice: null, contact: false });
+    expect(parseWebVote("{oops")).toBeNull();
+    expect(parseWebVote(null)).toBeNull();
+  });
+  it("offers the invitation only after a yes-type vote, and only once", () => {
+    expect(invitationOffered({ token: TOKEN, choice: null, contact: false })).toBe(false);
+    expect(invitationOffered({ token: TOKEN, choice: "fixed", contact: false })).toBe(true);
+    expect(invitationOffered({ token: TOKEN, choice: "not_now", contact: false })).toBe(false);
+    expect(invitationOffered({ token: TOKEN, choice: "fixed", contact: true })).toBe(false);
   });
 });

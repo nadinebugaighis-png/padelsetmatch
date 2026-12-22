@@ -6,7 +6,7 @@ import { ArrowRight, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useTr } from "@/lib/i18n";
-import { closeLeaguePoll, getLeaguePollShares, getLeaguePollState, getLeaguePollTotals, saveLeagueVote } from "@/lib/league-poll.functions";
+import { closeLeaguePoll, getLeaguePollContacts, getLeaguePollShares, getLeaguePollState, getLeaguePollTotals, saveLeagueVote } from "@/lib/league-poll.functions";
 import { leagueChoices, leagueChoiceHint, leagueChoiceLabel, leagueVotePercent, type LeagueChoice, type LeagueShare } from "@/lib/league-poll";
 
 function useLeagueState() {
@@ -196,5 +196,15 @@ export function LeaguePollResults() {
   const q = useQuery({ queryKey: ["league-poll-totals"], queryFn: () => read() });
   const rows = q.data ?? [];
   const total = rows.reduce((sum, r) => sum + Number(r.votes), 0);
-  return <section className="rounded-2xl border border-[var(--ink)]/15 p-5"><h2 className="text-serif text-xl">{tr("League poll", "Encuesta de la liga", "Sondage de la ligue")} · {total}</h2>{q.isPending ? <p>Loading…</p> : q.isError ? <button onClick={() => q.refetch()}>Retry</button> : <div className="mt-3 space-y-2">{leagueChoices.map((choice) => { const count = rows.filter((r) => r.choice === choice).reduce((s, r) => s + Number(r.votes), 0); return <div key={choice} className="flex justify-between gap-3 text-sm"><span>{leagueChoiceLabel(choice, tr)}</span><span>{count} · {leagueVotePercent(count, total)}%</span></div>; })}</div>}<p className="mt-3 text-xs">{tr("One vote per player, in the app only. Vote anytime in Discover the league.", "Un voto por jugador, solo en la app. Vota cuando quieras en Descubre la liga.", "Un vote par joueur, dans l’app uniquement. Vote quand tu veux dans Découvrir la ligue.")}</p><button onClick={() => q.refetch()} className="mt-3 text-xs underline">{tr("Refresh", "Actualizar", "Actualiser")}</button></section>;
+  const web = rows.filter((r) => r.source === "web").reduce((sum, r) => sum + Number(r.votes), 0);
+  const readContacts = useServerFn(getLeaguePollContacts);
+  const contacts = useQuery({ queryKey: ["league-poll-contacts"], queryFn: () => readContacts() });
+  const people = contacts.data ?? [];
+  return <section className="rounded-2xl border border-[var(--ink)]/15 p-5"><h2 className="text-serif text-xl">{tr("League poll", "Encuesta de la liga", "Sondage de la ligue")} · {total}</h2>{q.isPending ? <p>Loading…</p> : q.isError ? <button onClick={() => q.refetch()}>Retry</button> : <div className="mt-3 space-y-2">{leagueChoices.map((choice) => { const count = rows.filter((r) => r.choice === choice).reduce((s, r) => s + Number(r.votes), 0); return <div key={choice} className="flex justify-between gap-3 text-sm"><span>{leagueChoiceLabel(choice, tr)}</span><span>{count} · {leagueVotePercent(count, total)}%</span></div>; })}</div>}<p className="mt-3 text-xs">{tr(`App ${total - web} · Link ${web}. One vote per player in the app, one per browser on the link.`, `App ${total - web} · Enlace ${web}. Un voto por jugador en la app, uno por navegador en el enlace.`, `App ${total - web} · Lien ${web}. Un vote par joueur dans l’app, un par navigateur sur le lien.`)}</p>
+    <h3 className="mt-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ink)]/75">{tr("Invitation list", "Lista de invitación", "Liste d’invitation")} · {people.length}</h3>
+    {contacts.isError ? <p className="mt-2 text-sm">{tr("Could not load the list.", "No se pudo cargar la lista.", "Impossible de charger la liste.")}</p> : people.length === 0 ? <p className="mt-2 text-sm text-[var(--ink)]/80">{tr("Nobody has left a number yet.", "Nadie ha dejado su número todavía.", "Personne n’a encore laissé de numéro.")}</p> : <ul className="mt-2 divide-y divide-[var(--ink)]/10">{people.map((c) => <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2 text-sm">
+      <span className="min-w-0"><span className="block truncate font-medium">{c.first_name}</span><span className="block truncate text-xs text-[var(--ink)]/75">{leagueChoices.includes(c.choice as LeagueChoice) ? leagueChoiceLabel(c.choice as LeagueChoice, tr) : ""} · {new Date(c.created_at).toLocaleDateString()}</span></span>
+      <a href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="shrink-0 underline">{c.whatsapp}</a>
+    </li>)}</ul>}
+    <button onClick={() => { q.refetch(); contacts.refetch(); }} className="mt-3 text-xs underline">{tr("Refresh", "Actualizar", "Actualiser")}</button></section>;
 }

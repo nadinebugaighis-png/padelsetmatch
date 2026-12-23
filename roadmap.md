@@ -1,5 +1,11 @@
 # iPhone sign-in and notifications
 
+## Refined Home & Pozos draft
+- [x] Keep community heading and compact white league shortcut; add two Home quick actions and conditional upcoming matches.
+- [x] Group bell and settings in the header, retaining languages and local sign-out.
+- [x] Keep league announcement, inline voting and upcoming pozos in vertical order.
+- [x] 482 tests pass using a temporary test-only configuration without the app compiler; 48 focused tests also pass with the default configuration. Signed-in 420px checks cover EN/ES settings, sign-out, bell, quick links, filters, upcoming-match links, empty heading suppression, voting/reload and league detail return with no console/page errors. Physical phones remain untested; only draft example data used.
+
 ## Home LCP (21 December 2026)
 - [x] Measure real-visitor p75 by page; home LCP is 4.53 seconds with 93 readings, while interaction and layout stability are healthy.
 - [x] Paint the anonymous heading, brand and first-visit notice in the initial HTML without changing saved-account redirects or consent behavior; reduce the wordmark from 177 KB to 58 KB.

@@ -22,6 +22,7 @@ import { GearShelf } from "@/components/GearShelf";
 import { UNLOCK_MIN_ANSWERS } from "@/lib/daily-questions";
 import { DailyQuestionCard } from "@/components/PadelQuestions";
 import { LeagueDiscoveryLink, LeaguePollPopup } from "@/components/LeaguePoll";
+import { HomeUpcomingMatches } from "@/components/HomeUpcomingMatches";
 
 import { getSharedVenues, getSharedVenuesBatch, listMyVenues } from "@/lib/venues.functions";
 import { MapPin } from "lucide-react";
@@ -410,7 +411,12 @@ function Discover() {
           )}
         </div>
 
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <Link to="/app/events" className="flex min-h-11 items-center justify-center rounded-xl border border-[var(--ink)]/15 bg-[var(--ink)]/[0.04] px-3 text-[13px] font-medium text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2">{tr("Find a game", "Buscar partido", "Trouver un match")}</Link>
+          <Link to="/app/connect" search={{}} className="flex min-h-11 items-center justify-center rounded-xl border border-[var(--ink)]/18 bg-white px-3 text-[13px] font-medium text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2">{tr("Who can play", "Quién puede jugar", "Qui peut jouer")}</Link>
+        </div>
         <LeagueDiscoveryLink />
+        <HomeUpcomingMatches />
         <div className="mt-3 flex items-center gap-2 sm:gap-3">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--ink)]/70" />

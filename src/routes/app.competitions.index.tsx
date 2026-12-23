@@ -132,7 +132,7 @@ function CompetitionsPage() {
               <p className="text-[10px] leading-[1.5] text-[var(--paper)]/80 sm:text-right">{tr("In planning", "En proyecto", "En projet")}<br />{tr("Dates and venue to be confirmed", "Fechas y sede por confirmar", "Dates et lieu à confirmer")}</p>
             </div>
           </section>
-          {!leagueOpen && <LeagueInlineVote />}
+          <LeagueInlineVote />
           <Dialog open={leagueOpen} onOpenChange={onLeagueOpenChange}>
             <DialogContent
               onOpenAutoFocus={(e) => e.preventDefault()}
@@ -174,8 +174,8 @@ function CompetitionsPage() {
             </div>
           ) : (
             <>
-              <Section title={tr("Happening now", "En curso", "En cours")} items={live} live empty={tr("Nothing happening right now", "Nada en curso ahora mismo", "Rien en cours pour l'instant")} locale={locale} tr={tr} />
               <Section title={tr("Upcoming", "Próximos", "À venir")} items={upcoming} empty={nothing} locale={locale} tr={tr} />
+              {live.length > 0 && <Section title={tr("Happening now", "En curso", "En cours")} items={live} live empty={tr("Nothing happening right now", "Nada en curso ahora mismo", "Rien en cours pour l'instant")} locale={locale} tr={tr} />}
               <div className="mt-2 border-t border-[var(--ink)]/16 pt-6">
                 <h2 className="text-serif text-[20px] sm:text-[24px] leading-tight text-[var(--ink)]">{tr("Past pozos & americanas", "Pozos y americanas pasados", "Pozos et americanas passés")}</h2>
                 {past.length > 0 && (

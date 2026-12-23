@@ -11,7 +11,8 @@ import { Home, MessageCircle, User, Mail, X, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { PlayMenuIcon } from "@/components/PlayMenuIcon";
 import { BrandMark } from "@/components/BrandMark";
-import { useT, useTr, LangSwitch } from "@/lib/i18n";
+import { useT, useTr } from "@/lib/i18n";
+import { SettingsMenu } from "@/components/SettingsMenu";
 import { NotificationBell } from "@/components/NotificationBell";
 import { NotificationOptInPrompt } from "@/components/NotificationOptInPrompt";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
@@ -319,11 +320,10 @@ function AuthShell() {
                 {t("shell.admin")}
               </Link>
             )}
-            {hasProfile && <NotificationBell />}
-            <LangSwitch />
-            <button onClick={onSignOut} className="text-[11px] uppercase tracking-[0.18em] text-[var(--ink)]/78 hover:text-[var(--ink)]">
-              {t("shell.signout")}
-            </button>
+            <div className="flex items-center rounded-full border border-[var(--ink)]/18 bg-[var(--ink)]/[0.03] px-1 py-0.5">
+              {hasProfile && <NotificationBell />}
+              <SettingsMenu onSignOut={() => { void onSignOut(); }} />
+            </div>
           </div>
         </header>
       </div>

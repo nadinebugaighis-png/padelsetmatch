@@ -170,7 +170,7 @@ export function NotificationBell() {
       <Button variant="ghost" size="icon"
         onClick={() => setOpen((v) => !v)}
         aria-label={tr("Notifications", "Notificaciones", "Notifications")}
-        className="relative w-8 h-8 flex items-center justify-center text-[var(--ink)]/80 hover:text-[var(--ink)]"
+        className="relative w-10 h-10 rounded-full flex items-center justify-center text-[var(--ink)]/80 hover:text-[var(--ink)]"
       >
         <Bell className="w-5 h-5" strokeWidth={2} />
         {unread > 0 && (

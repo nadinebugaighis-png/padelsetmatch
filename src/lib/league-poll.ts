@@ -38,6 +38,7 @@ export function leaguePollAccess(p: { hasProfile: boolean; joinedAt: number | nu
     show: p.hasProfile && leaguePollDue(p, now),
     canVote: p.hasProfile && !p.voted,
     voted: p.voted,
+    homeVisible: p.hasProfile && !p.voted && !p.closed,
   };
 }
 

@@ -6,16 +6,16 @@ const now = Date.parse("2026-12-20T12:00:00Z");
 
 describe("league poll", () => {
   it("lets a new player vote voluntarily without showing the automatic question", () => {
-    expect(leaguePollAccess({ hasProfile: true, joinedAt: now, voted: false, closed: false }, now)).toEqual({ show: false, canVote: true, voted: false });
+    expect(leaguePollAccess({ hasProfile: true, joinedAt: now, voted: false, closed: false }, now)).toEqual({ show: false, canVote: true, voted: false, homeVisible: true });
   });
   it("lets a player who closed the automatic question vote in the league details", () => {
-    expect(leaguePollAccess({ hasProfile: true, joinedAt: now - 30 * DAY, voted: false, closed: true }, now)).toEqual({ show: false, canVote: true, voted: false });
+    expect(leaguePollAccess({ hasProfile: true, joinedAt: now - 30 * DAY, voted: false, closed: true }, now)).toEqual({ show: false, canVote: true, voted: false, homeVisible: false });
   });
   it("does not offer another vote to an existing voter", () => {
-    expect(leaguePollAccess({ hasProfile: true, joinedAt: now - 30 * DAY, voted: true, closed: false }, now)).toEqual({ show: false, canVote: false, voted: true });
+    expect(leaguePollAccess({ hasProfile: true, joinedAt: now - 30 * DAY, voted: true, closed: false }, now)).toEqual({ show: false, canVote: false, voted: true, homeVisible: false });
   });
   it("does not offer voting without a player profile", () => {
-    expect(leaguePollAccess({ hasProfile: false, joinedAt: null, voted: false, closed: false }, now)).toEqual({ show: false, canVote: false, voted: false });
+    expect(leaguePollAccess({ hasProfile: false, joinedAt: null, voted: false, closed: false }, now)).toEqual({ show: false, canVote: false, voted: false, homeVisible: false });
   });
   it("accepts the four choices and nothing else", () => {
     for (const choice of leagueChoices) expect(leagueVoteSchema.parse({ choice })).toEqual({ choice });

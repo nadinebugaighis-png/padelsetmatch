@@ -18,7 +18,20 @@ function useLeagueState() {
 export function LeagueDiscoveryLink() {
   const tr = useTr();
   const state = useLeagueState();
-  return <Link to="/app/competitions" search={state.data?.canVote ? { league: "open" } : {}} className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[var(--ink)]/15 bg-white px-4 py-3 text-[var(--ink)] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2">
+  const qc = useQueryClient();
+  const close = useServerFn(closeLeaguePoll);
+  const dismiss = useMutation({
+    mutationFn: () => close(),
+    onSuccess: () => {
+      qc.setQueryData(["league-poll-state"], (previous: unknown) => previous && typeof previous === "object" ? { ...previous, show: false, homeVisible: false } : previous);
+      void qc.invalidateQueries({ queryKey: ["league-poll-state"] });
+    },
+    onError: () => toast.error(tr("Could not dismiss. Please try again.", "No se pudo cerrar. Inténtalo de nuevo.", "Impossible de fermer. Réessaie.")),
+  });
+  if (state.data?.homeVisible !== true) return null;
+  return <div className="relative mt-4">
+    <button type="button" aria-label={tr("Dismiss league announcement", "Cerrar anuncio de la liga", "Fermer l’annonce de la ligue")} disabled={dismiss.isPending} onClick={() => dismiss.mutate()} className="absolute right-0 top-0 flex size-11 items-center justify-center rounded-full text-[var(--ink)]/75 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"><X className="size-4" strokeWidth={1.5} /></button>
+    <Link to="/app/competitions" search={state.data?.canVote ? { league: "open" } : {}} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[var(--ink)]/15 bg-white pl-4 pr-11 py-3 text-[var(--ink)] shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2">
     <span className="min-w-0">
       <span className="flex flex-wrap items-center gap-x-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
         {state.data?.canVote && <span className="text-[var(--pitch)]">{tr("New", "Nuevo", "Nouveau")}</span>}
@@ -28,7 +41,7 @@ export function LeagueDiscoveryLink() {
       <span className="mt-1 block text-xs text-[var(--ink)]/80">{state.data?.canVote ? tr("Discover the league and have your say", "Descubre la liga y da tu opinión", "Découvre la ligue et donne ton avis") : tr("Discover what’s planned", "Descubre lo que estamos preparando", "Découvre ce qui se prépare")}</span>
     </span>
     <ArrowRight className="size-5 shrink-0" strokeWidth={1.5} />
-  </Link>;
+  </Link></div>;
 }
 
 /** Manual voting is available immediately; dismissing the automatic prompt does not block it. */
@@ -45,7 +58,7 @@ export function LeagueVoting({ className = "mt-7 border-t border-[var(--ink)]/15
     onSuccess: (res) => {
       setSaved(true);
       qc.setQueryData(["league-poll-shares"], res.shares);
-      qc.setQueryData(["league-poll-state"], { show: false, canVote: false, voted: true });
+      qc.setQueryData(["league-poll-state"], { show: false, canVote: false, voted: true, homeVisible: false });
       qc.invalidateQueries({ queryKey: ["league-poll-state"] });
       qc.invalidateQueries({ queryKey: ["league-poll-totals"] });
     },
@@ -95,7 +108,7 @@ export function LeaguePollPopup() {
   const vote = useMutation({
     mutationFn: (choice: LeagueChoice) => save({ data: { choice } }),
     onSuccess: (res, choice) => {
-      qc.setQueryData(["league-poll-state"], { show: false, canVote: false, voted: true });
+      qc.setQueryData(["league-poll-state"], { show: false, canVote: false, voted: true, homeVisible: false });
       qc.setQueryData(["league-poll-shares"], res.shares);
       qc.invalidateQueries({ queryKey: ["league-poll-totals"] });
       if (res.shares.length > 0) setResult({ mine: choice, shares: res.shares });

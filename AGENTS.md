@@ -42,4 +42,3 @@
 - Game places come from matchCapacity (match-rules.ts), mirrored by public.match_event_capacity (4, or coach + class_students); a participant insert trigger enforces status, capacity and gender so direct inserts can't bypass them. Never hardcode 4.
 
 - Unsaved signup details for players without a profile are kept on the device (src/lib/onboarding-draft.ts, one week, cleared on save, photo only for the uploading account) and /app returns to the form when a draft exists, so reopening the app or switching sign-in method never restarts signup.
-- profiles.founding_number comes from public.profiles_founding_number_seq inside a SECURITY DEFINER trigger; never compute it with a SELECT on profiles, because Row-Level Security hides most rows from a brand-new player and the insert then fails on the unique key.

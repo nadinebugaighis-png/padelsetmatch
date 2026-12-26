@@ -561,6 +561,13 @@
       "when": 1797948529995,
       "tag": "0079_announce_play_checkin_first_call",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1798303948573,
+      "tag": "0080_founding_number_from_sequence",
+      "breakpoints": true
     }
   ]
 }

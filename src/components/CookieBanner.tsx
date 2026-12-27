@@ -99,8 +99,8 @@ export function CookieBanner() {
     >
       <p className="text-xs text-[var(--ink)]/90">
         {tr(
-          "We use essential cookies to keep you signed in and remember your language. No tracking, no ads.",
-          "Usamos cookies esenciales para mantener tu sesión y recordar tu idioma. Sin rastreo ni anuncios.",
+          "We use essential cookies and browser storage for sign-in and preferences, plus visitor statistics and app diagnostics. See Privacy for details. No advertising cookies.",
+          "Usamos cookies esenciales y almacenamiento para tu sesión y preferencias, además de estadísticas de visitas y diagnósticos. Consulta Privacidad. Sin cookies publicitarias.",
         )}{" "}
         <Link to="/privacy" className="underline text-[var(--plum)]">{tr("Privacy", "Privacidad", "Confidentialité")}</Link> · <Link to="/terms" className="underline text-[var(--plum)]">{tr("Terms", "Términos", "Conditions")}</Link>
       </p>

@@ -1,3 +1,8 @@
+# Legal pages, December 2026
+- [x] Update Terms for coaching, booking links, leagues, notifications and account deletion, with a fixed date.
+- [x] Update Privacy translations for community content, league contacts, push, storage, analytics and app diagnostics.
+- [x] Build checks pass. Public Terms, Privacy in English/Spanish, external policy link and deletion navigation checked at 320, 420 and 1280px with no overflow or browser errors. Legal review remains the owner’s responsibility.
+
 # iPhone sign-in and notifications
 
 ## Refined Home & Pozos draft

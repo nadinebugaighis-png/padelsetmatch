@@ -9,26 +9,26 @@ const COPY = {
   en: {
     join: "Join",
     app: "Get the app",
-    games: "See open games in Madrid",
+    games: "Find a game",
     terms: "Terms",
     privacy: "Privacy",
     nav: [
       { to: "/about", label: "About" },
-      { to: "/find-padel-partners-madrid", label: "Find players in Madrid" },
-      { to: "/padel-apps-madrid", label: "Padel apps in Madrid" },
+      { to: "/club/la-moraleja", label: "La Moraleja" },
+      { to: "/free-padel-courts", label: "Free courts" },
       { to: "/sobre-padelsetmatch", label: "Español" },
     ],
   },
   es: {
     join: "Únete",
     app: "Descargar la app",
-    games: "Ver partidos abiertos en Madrid",
+    games: "Buscar partido",
     terms: "Términos",
     privacy: "Privacidad",
     nav: [
       { to: "/sobre-padelsetmatch", label: "Sobre la app" },
-      { to: "/buscar-jugadores-padel-madrid", label: "Jugadores en Madrid" },
-      { to: "/apps-padel-madrid", label: "Apps de pádel en Madrid" },
+      { to: "/club/la-moraleja", label: "La Moraleja" },
+      { to: "/pistas-de-padel-gratis", label: "Pistas gratis" },
       { to: "/about", label: "English" },
     ],
   },
@@ -82,7 +82,7 @@ export function GuideShell({
             </span>
           </Link>
           <Link
-            to="/play/madrid"
+            to="/play"
             className="inline-flex items-center rounded-full border border-[var(--ink)]/20 text-[var(--ink)] font-semibold uppercase tracking-[0.16em] text-[12px] px-5 py-3 hover:bg-[var(--ink)]/5 transition"
           >
             {c.games}

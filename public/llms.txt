@@ -1,32 +1,27 @@
 # PadelSetMatch
 
-> PadelSetMatch is a free social padel app that helps players find people to play with in their own area. It started in La Moraleja, Madrid, and has communities in Madrid, London, Miami, Marbella and Dubai.
+> A personal padel community around your neighborhood and the clubs where you play. Started in La Moraleja, Madrid.
 
-What it does: players join the community for the area where they live or play, see the other players there with their level (a self-chosen number from 0 to 7), join or host open games, sign up for social events (Pozos and Americanas), and request lessons from local coaches. Every community has one all-levels open game each day.
+Adult players find games and local players with a suitable level and playing style, announce availability, message their teammates, discover Pozos & Americanas and league announcements, and request private or small-group lessons from coaches.
 
-Who it serves: adult padel players of every level who want regular games close to home, including players new to a city and visitors.
+Communities include Madrid, London, Miami, Marbella and Dubai. Players can join several communities or start one where they play.
 
-Where it operates: Madrid (La Moraleja; Salamanca and Chamberí), London (Chelsea and Battersea), Miami (Coconut Grove and Brickell), Marbella and Dubai. Players elsewhere can start a community for their own city or neighbourhood.
+Free to use today on iPhone, Android and the web. English, Spanish and French. Court fees, coaching and paid events are separate. Future membership is an ambition, not an active paid or invite-only service. Operated by Moorish Arches S.L., Madrid, Spain.
 
-How it differs from Playtomic: Playtomic is a court booking service where you choose a club and time and pay for the court. PadelSetMatch is a community of players organised by neighbourhood; it does not sell court time or take payments, and it links out to the club, Playtomic or the club's WhatsApp to book. Many players use both. PadelSetMatch is independent and not affiliated with Playtomic.
+Court reservations use external club, WhatsApp or Playtomic links. PadelSetMatch is independent and not affiliated with Playtomic. Only games marked Free court by their host claim free court access; private courts are not automatically free.
 
-Price and availability: free. iPhone (App Store), Android (Google Play) and web. English, Spanish and French. Made by Moorish Arches S.L., Madrid, Spain.
+## Main pages
+- [About](https://padelsetmatch.com/about): The local padel community, games, coaches and events.
+- [Sobre PadelSetMatch](https://padelsetmatch.com/sobre-padelsetmatch): About in Spanish.
+- [La Moraleja](https://padelsetmatch.com/club/la-moraleja): PadelSetMatch's local community, not an official club website.
+- [Download](https://padelsetmatch.com/download): Free app for iPhone and Android.
+- [Free padel courts](https://padelsetmatch.com/free-padel-courts): Finding host-marked Free court games and confirming access.
+- [Pistas de pádel gratis](https://padelsetmatch.com/pistas-de-padel-gratis): Free court guide in Spanish.
 
-## Pages
+## Support and legal
+- [Support](https://padelsetmatch.com/support): Help and safety.
+- [Privacy](https://padelsetmatch.com/privacy): Data use and rights.
+- [Terms](https://padelsetmatch.com/terms): Membership, conduct and arrangements.
+- [Delete account](https://padelsetmatch.com/delete-account): Public account and data deletion instructions.
 
-- [About](https://padelsetmatch.com/about): What PadelSetMatch is, who it is for, where it operates and how it differs from Playtomic.
-- [Find padel partners in Madrid](https://padelsetmatch.com/find-padel-partners-madrid): How to find players and open games in Madrid, in English.
-- [Social padel apps in Madrid](https://padelsetmatch.com/padel-apps-madrid): What Playtomic, WhatsApp groups and PadelSetMatch are each for.
-- [Sobre PadelSetMatch](https://padelsetmatch.com/sobre-padelsetmatch): The About page in Spanish.
-- [Buscar jugadores de pádel en Madrid](https://padelsetmatch.com/buscar-jugadores-padel-madrid): Finding players and open games in Madrid (Spanish).
-- [Apps de pádel en Madrid](https://padelsetmatch.com/apps-padel-madrid): The apps guide in Spanish.
-- [Open games in Madrid](https://padelsetmatch.com/play/madrid): Games with free places in Madrid today (Spanish).
-- [Pádel cerca de mí](https://padelsetmatch.com/padel-cerca-de-mi): Finding players near you in Madrid (Spanish).
-- [Club de Pádel La Moraleja](https://padelsetmatch.com/club/la-moraleja): The club page for La Moraleja players.
-- [Get the app](https://padelsetmatch.com/download): Opens the right store for your phone.
-
-## Optional
-
-- [Free padel courts](https://padelsetmatch.com/free-padel-courts): How players find free and community courts.
-- [Privacy Policy](https://padelsetmatch.com/privacy): How data is handled.
-- [Terms of Service](https://padelsetmatch.com/terms): Rules for using PadelSetMatch.
+Public games remain available at https://padelsetmatch.com/play for browsing and guest joins.

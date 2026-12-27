@@ -10,14 +10,14 @@ import { Button } from "@/components/ui/button";
 import shareBanner from "@/assets/padel-share-luxury.jpg.asset.json";
 
 const SHARE_IMAGE = `https://padelsetmatch.com${shareBanner.url}`;
-const SHARE_DESC = "Connect with Padel players nearby you, join games, discover courts, and build your community.";
+const SHARE_DESC = "Find padel players in your neighborhood and clubs. Games, coaches and Pozos & Americanas with people who share your level and playing style.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PadelSetMatch · Find Padel Players Near You" },
+      { title: "PadelSetMatch · Your local padel community" },
       { name: "description", content: SHARE_DESC },
-      { property: "og:title", content: "PadelSetMatch · Find Padel Players Near You" },
+      { property: "og:title", content: "PadelSetMatch · Your local padel community" },
       { property: "og:description", content: SHARE_DESC },
       { property: "og:url", content: "https://padelsetmatch.com/" },
       { property: "og:type", content: "website" },
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "PadelSetMatch · Find Padel Players Near You" },
+      { name: "twitter:title", content: "PadelSetMatch · Your local padel community" },
       { name: "twitter:description", content: SHARE_DESC },
       { name: "twitter:image", content: SHARE_IMAGE },
     ],

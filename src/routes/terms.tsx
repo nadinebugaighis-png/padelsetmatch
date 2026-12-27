@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useTr } from "@/lib/i18n";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -17,148 +18,111 @@ export const Route = createFileRoute("/terms")({
 });
 
 function Terms() {
+  const tr = useTr();
+  const sections = [
+  [
+    [
+      "Using the club",
+      "Uso de la comunidad",
+      "Utilisation du club"
+    ],
+    [
+      "You must be 18 or older, use one account and give accurate details with your real first name. Any profile photo must be of you. The app is free today. Any future paid membership will have separate pricing and terms before you subscribe.",
+      "Debes tener 18 años o más, usar una sola cuenta y dar datos correctos con tu nombre real. La foto de perfil debe ser tuya. La app es gratuita hoy. Una futura membresía de pago tendrá precios y condiciones aparte antes de suscribirte.",
+      "Vous devez avoir au moins 18 ans, un seul compte et des informations exactes avec votre vrai prénom. Toute photo de profil doit être la vôtre. L’app est gratuite aujourd’hui. Une future adhésion payante aura des tarifs et conditions distincts avant souscription."
+    ]
+  ],
+  [
+    [
+      "Respect and safety",
+      "Respeto y seguridad",
+      "Respect et sécurité"
+    ],
+    [
+      "Zero tolerance for objectionable content or abusive users. No harassment, hate, threats, sexual content, scams, impersonation or spam. Report content using the app’s report controls; block players from their profile menu. Reports are reviewed within 24 hours. Breaches can lead to content removal, suspension or a ban. Contact us to appeal.",
+      "Tolerancia cero con el contenido ofensivo y los usuarios abusivos. No se permite acoso, odio, amenazas, contenido sexual, estafas, suplantación ni spam. Usa los controles de denuncia y bloquea desde el menú del perfil. Revisamos denuncias en 24 horas. Las infracciones pueden causar retirada de contenido, suspensión o expulsión. Puedes recurrir escribiéndonos.",
+      "Tolérance zéro pour les contenus répréhensibles et les utilisateurs abusifs. Harcèlement, haine, menaces, contenu sexuel, escroqueries, usurpation et spam sont interdits. Signalez dans l’app et bloquez depuis le profil. Les signalements sont examinés sous 24 heures. Une infraction peut entraîner retrait, suspension ou exclusion. Contactez-nous pour contester."
+    ]
+  ],
+  [
+    [
+      "Games, courts and lessons",
+      "Partidos, pistas y clases",
+      "Matchs, terrains et cours"
+    ],
+    [
+      "A listed game does not reserve a court. Confirm access, price and cancellation terms with the venue or host. Booking links open outside services. Meet at supervised clubs where possible; hosts must mark private courts. Coaches set their rates and are responsible for qualifications, insurance and lesson terms. A request is confirmed only when accepted. We do not collect lesson payments or certify coaches.",
+      "Publicar un partido no reserva la pista. Confirma acceso, precio y cancelación con el club o anfitrión. Los enlaces de reserva abren servicios externos. Juega en clubes supervisados cuando sea posible; las pistas privadas deben indicarse. Cada entrenador responde de tarifas, cualificaciones, seguro y condiciones. La solicitud solo se confirma al aceptarse. No cobramos clases ni certificamos entrenadores.",
+      "Un match publié ne réserve pas de terrain. Confirmez accès, prix et annulation avec le club ou l’hôte. Les liens ouvrent des services externes. Privilégiez les clubs encadrés ; les terrains privés doivent être indiqués. Chaque coach est responsable de ses tarifs, qualifications, assurance et conditions. Une demande n’est confirmée qu’après acceptation. Nous ne percevons pas les paiements des cours et ne certifions pas les coachs."
+    ]
+  ],
+  [
+    [
+      "Events and leagues",
+      "Eventos y ligas",
+      "Événements et ligues"
+    ],
+    [
+      "Check the organiser: PadelSetMatch-hosted events are labelled. Independent organisers run their own events. A vote or announcement is not a paid entry or guaranteed place. Prices, inclusions, schedule and refund terms must be provided before payment. Consumer rights still apply.",
+      "Consulta quién organiza: los eventos de PadelSetMatch están identificados. Los organizadores independientes gestionan los suyos. Votar o ver un anuncio no garantiza plaza ni inscripción pagada. Antes de pagar deben indicarse precio, inclusiones, calendario y devoluciones. Se mantienen tus derechos como consumidor.",
+      "Vérifiez l’organisateur : les événements PadelSetMatch sont identifiés. Les organisateurs indépendants gèrent les leurs. Un vote ou une annonce ne garantit ni place ni inscription payée. Prix, prestations, calendrier et remboursements doivent être précisés avant paiement. Les droits des consommateurs restent applicables."
+    ]
+  ],
+  [
+    [
+      "Your content",
+      "Tu contenido",
+      "Votre contenu"
+    ],
+    [
+      "You own your content and grant us a limited licence to display it to its intended audience and operate the service. Chats may be reviewed for reported abuse or lawful requests. Playing style facts follow the Privacy Policy. Notifications can show names and message previews on lock screens.",
+      "Tu contenido es tuyo. Nos concedes una licencia limitada para mostrarlo a su público y prestar el servicio. Los chats pueden revisarse por denuncias o solicitudes legales. Los datos de Afinidad de juego siguen la Política de Privacidad. Las notificaciones pueden mostrar nombres y mensajes en la pantalla bloqueada.",
+      "Votre contenu vous appartient. Vous nous accordez une licence limitée pour l’afficher à son public et faire fonctionner le service. Les chats peuvent être examinés en cas de signalement ou de demande légale. Les faits de style de jeu suivent la politique de confidentialité. Les notifications peuvent afficher noms et messages sur l’écran verrouillé."
+    ]
+  ],
+  [
+    [
+      "Leaving and responsibility",
+      "Baja y responsabilidad",
+      "Départ et responsabilité"
+    ],
+    [
+      "Delete your account from Me → Settings → Delete my account. Deletion is permanent; profile, messages and Playing style answers are erased within 30 days. Safety records may remain for up to 12 months. We cannot guarantee suitable games, attendance or other players’ identity. Legal responsibilities, including for our own events, and mandatory consumer rights are not excluded.",
+      "Elimina tu cuenta en Yo → Ajustes → Eliminar mi cuenta. Es definitivo; perfil, mensajes y respuestas de Afinidad de juego se borran en 30 días. Los registros de seguridad pueden conservarse hasta 12 meses. No garantizamos partidos adecuados, asistencia ni identidad de jugadores. No se excluyen responsabilidades legales, incluidas las de nuestros eventos, ni derechos obligatorios del consumidor.",
+      "Supprimez votre compte dans Moi → Réglages → Supprimer mon compte. C’est définitif ; profil, messages et réponses de style de jeu sont effacés sous 30 jours. Les registres de sécurité peuvent rester jusqu’à 12 mois. Nous ne garantissons pas matchs adaptés, présence ou identité des joueurs. Les responsabilités légales, y compris pour nos événements, et les droits impératifs ne sont pas exclus."
+    ]
+  ],
+  [
+    [
+      "Legal details",
+      "Información legal",
+      "Informations légales"
+    ],
+    [
+      "By creating an account you accept these terms and the End User Licence Agreement above. Spanish law applies, with Madrid’s competent courts subject to mandatory consumer protections. We notify you in the app before material changes take effect. Moorish Arches S.L., Madrid, Spain, operates PadelSetMatch.",
+      "Al crear una cuenta aceptas estas condiciones y el acuerdo de licencia de usuario anterior. Rige la ley española y los tribunales competentes de Madrid, sin perjuicio de las protecciones obligatorias del consumidor. Avisaremos en la app antes de cambios importantes. PadelSetMatch es operada por Moorish Arches S.L., Madrid, España.",
+      "En créant un compte, vous acceptez ces conditions et le contrat de licence utilisateur ci-dessus. Le droit espagnol s’applique, avec les tribunaux compétents de Madrid sous réserve des protections impératives. Les changements importants sont annoncés dans l’app avant leur entrée en vigueur. PadelSetMatch est exploitée par Moorish Arches S.L., Madrid, Espagne."
+    ]
+  ]
+];
   return (
-    <main className="bg-[var(--paper)] min-h-screen max-w-2xl mx-auto px-6 py-10 text-[var(--ink)]/90 space-y-4">
-      <Link to="/" className="text-xs uppercase tracking-widest text-[var(--ink)]/82">← Home</Link>
-      <h1 className="text-display text-4xl">Terms of Service</h1>
-      <p className="text-sm text-[var(--ink)]/82">Last updated: 27 December 2026</p>
-
-      <p>
-        PadelSetMatch is a padel community and match-finding app operated by <b>Moorish Arches
-        S.L.</b> (Madrid, Spain). By creating an account you agree to these terms.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">1. What PadelSetMatch is</h2>
-      <p>
-        PadelSetMatch helps players find suitable playing partners in their communities, organise
-        matches, share community posts, request coaching lessons and discover classes, pozos,
-        americanas and leagues. It is a padel community service, not a dating app. Court-booking
-        links take you to Playtomic, WhatsApp or a club’s own service. A match listed here does not
-        itself reserve a court: confirm the reservation, price and conditions with the venue.
-      </p>
-
-      <p>
-        Coaches may publish their status, rates and available slots through the app’s coaching
-        features. A lesson request is not confirmed until the coach accepts it. Coaches are
-        responsible for accurate listings, any required qualifications and insurance, and agreeing
-        payment and cancellation arrangements with the player. The app does not collect coaching
-        payments or certify a coach’s qualifications.
-      </p>
-      <p>
-        For leagues, classes and other events, check who the organiser is. PadelSetMatch-hosted
-        events will be identified as such; other organisers are responsible for their own events.
-        An announcement or interest vote is not a paid entry or guaranteed place. Before accepting
-        a paid entry, the organiser must provide the price, inclusions, schedule and cancellation
-        or refund terms. The app is currently free to use; any future paid membership will require
-        separate pricing and terms before you subscribe.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">2. Who can use PadelSetMatch</h2>
-      <p>
-        You must be <b>18 or older</b>. One account per person. You must provide accurate information
-        about yourself, including a real first name. If you upload a profile photo, use a recent
-        photo of yourself (preferably playing padel). Impersonation, fake profiles and duplicate accounts are not allowed.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">3. How you behave on the app (zero tolerance)</h2>
-      <p>
-        <b>There is zero tolerance for objectionable content or abusive users.</b> By creating an
-        account you agree to this End User Licence Agreement and accept that objectionable content
-        and abusive behaviour are strictly prohibited.
-      </p>
-      <p>
-        No harassment, hate speech, threats, doxxing, scams, spam, nudity or sexual content, content
-        involving minors, violence, or impersonation. Coaching listings and event announcements are allowed through the app’s intended
-        features. Unsolicited advertising, scams, unauthorised court rentals, prostitution or
-        unrelated paid services are not allowed. Treat every
-        player the way you'd want to be treated on a court.
-      </p>
-      <p>
-        Use the available report controls for profiles, conversations, posts and comments, and
-        block a player from their profile menu. Reported content is reviewed within 24 hours; content that
-        breaches these rules is removed and the responsible account is suspended or permanently
-        banned. Any paid event’s refund terms and mandatory consumer rights still apply.
-      </p>
-
-
-      <h2 className="text-display text-2xl mt-6">4. Meeting in person</h2>
-      <p>
-        Matches should be played at public padel clubs, ideally booked through Playtomic or another
-        legitimate court-booking service so the meeting is at a supervised venue. For player-arranged matches and independent lessons,
-        participants and providers are responsible for their arrangements. This does not remove
-        any responsibility we have by law or for events we organise ourselves.
-        Meet in public, tell a friend, and trust your instincts. If a match is at a private or
-        residential court, hosts must flag it as "Private" so other players know before joining.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">5. Reports, suspensions and bans</h2>
-      <p>
-        We may restrict or suspend an account while investigating credible safety reports.
-        Repeated no-shows, abusive conduct or confirmed bad-faith behaviour may result in
-        suspension or a permanent ban. Contact us if you believe a moderation decision is wrong.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">6. Your content and privacy</h2>
-      <p>
-        You keep ownership of your photos, bio, posts, comments and messages. You grant Moorish Arches S.L. a limited,
-        non-exclusive licence to display them inside the app for the sole purpose of running the
-        service. Private messages are stored to run chat and may be reviewed for reported abuse or lawful
-        requests. Playing style answers are processed to calculate game fit; selected facts and
-        permitted shared answers can appear on player cards or in AI summaries. Community posts,
-        comments and photos are visible to the audience of that feed. Optional notifications may
-        show names, availability and message previews on your lock screen. See our{" "}
-        <Link to="/privacy" className="underline">Privacy Policy</Link> for the full detail.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">7. Account deletion</h2>
-      <p>
-        You can delete your account from Me, Settings, then “Delete my account”, with confirmation.
-        The public <Link to="/delete-account" className="underline">account deletion page</Link>
-        explains the steps without requiring sign-in or an app download. Deletion is permanent and
-        removes your profile, matches, messages and Playing style answers within 30 days. Safety records
-        (reports against you) may be kept for up to 12 months to prevent immediate re-registration
-        after a ban.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">8. No guarantees</h2>
-      <p>
-        We don't guarantee that you'll find matches, that other players will show up, or that anyone
-        you meet is who they say they are. The service is provided "as is" without warranties, to the
-        extent allowed by Spanish and EU consumer law.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">9. Liability</h2>
-      <p>
-        To the maximum extent permitted by law, Moorish Arches S.L. is not liable for indirect or
-        consequential losses arising from your use of the app or from meetings arranged through it.
-        Nothing in these terms excludes liability that cannot be excluded under Spanish law
-        (including gross negligence and wilful misconduct).
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">10. Changes</h2>
-      <p>
-        We may update these terms. If we make material changes we'll notify you inside the app before
-        the changes take effect.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">11. Governing law</h2>
-      <p>
-        These terms are governed by the laws of <b>Spain</b>. Any dispute will be submitted to the
-        competent courts of <b>Madrid</b>, without prejudice to any mandatory consumer-protection
-        rights you have in your country of residence.
-      </p>
-
-      <h2 className="text-display text-2xl mt-6">12. Contact</h2>
-      <p>
-        Moorish Arches S.L., Madrid, Spain. For questions, moderation appeals or privacy requests,
-        email <a href="mailto:Nadine@padelsetmatch.com" className="underline">Nadine@padelsetmatch.com</a>
-        {" "}or use “Make this app better” on Me. Do not send your password. See our
-        {" "}<Link to="/support" className="underline">Support &amp; safety page</Link>.
-      </p>
-
-      <div className="pt-6 text-sm">
-        <Link to="/privacy" className="underline">Privacy Policy →</Link>
-      </div>
+    <main className="bg-[var(--paper)] min-h-screen max-w-2xl mx-auto px-6 pt-10 pb-36 text-[var(--ink)]/90 space-y-5 break-words">
+      <Link to="/" className="text-xs uppercase tracking-widest">← {tr("Home", "Inicio", "Accueil")}</Link>
+      <h1 className="text-display text-4xl">{tr("Terms of Service", "Términos del servicio", "Conditions d’utilisation")}</h1>
+      <p className="text-sm">{tr("Last updated: 27 December 2026", "Última actualización: 27 de diciembre de 2026", "Mise à jour : 27 décembre 2026")}</p>
+      <p>{tr("PadelSetMatch is a personal padel community around your neighborhood and the clubs where you play. These are the rules for being part of it.", "PadelSetMatch es una comunidad personal de pádel alrededor de tu barrio y los clubes donde juegas. Estas son sus normas.", "PadelSetMatch est une communauté personnelle de padel autour de votre quartier et de vos clubs. Voici les règles pour en faire partie.")}</p>
+      {sections.map(([heading, body], i) => (
+        <section key={i} className="space-y-2 border-t border-[var(--ink)]/16 pt-5">
+          <h2 className="text-display text-2xl">{tr(heading?.[0] ?? "", heading?.[1] ?? "", heading?.[2] ?? "")}</h2>
+          <p className="text-sm leading-relaxed">{tr(body?.[0] ?? "", body?.[1] ?? "", body?.[2] ?? "")}</p>
+        </section>
+      ))}
+      <p className="text-sm">{tr("Questions, appeals or data deletion:", "Consultas, recursos o eliminación de datos:", "Questions, recours ou suppression de données :")} <a href="mailto:Nadine@padelsetmatch.com" className="underline">Nadine@padelsetmatch.com</a>. {tr("Do not send your password.", "No envíes tu contraseña.", "N’envoyez pas votre mot de passe.")}</p>
+      <nav aria-label={tr("Legal and help", "Legal y ayuda", "Informations et aide")} className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
+        <Link to="/delete-account" className="underline">{tr("Account deletion", "Eliminar la cuenta", "Suppression du compte")}</Link>
+        <Link to="/support" className="underline">{tr("Support & safety", "Ayuda y seguridad", "Aide et sécurité")}</Link>
+        <Link to="/privacy" className="underline">{tr("Privacy Policy", "Política de Privacidad", "Politique de confidentialité")}</Link>
+      </nav>
     </main>
   );
 }

@@ -1,3 +1,9 @@
+# Concise public website, December 2026
+- [x] Consolidate five overlapping guides into English/Spanish About with permanent redirects; keep public guest games working.
+- [x] Shorten About and both free-court guides, replace La Moraleja sample content with factual community copy and simplify navigation/search listings.
+- [x] Shorten and translate Terms and Privacy without removing essential disclosures.
+- [x] Five redirect tests pass; nine-page sitemap, public content, EN/ES/FR legal pages, navigation and guest games verified at 320, 420 and 1280px with no overflow or browser errors. Latest build checks pass; physical devices and legal review remain outside this check.
+
 # Legal pages, December 2026
 - [x] Update Terms for coaching, booking links, leagues, notifications and account deletion, with a fixed date.
 - [x] Update Privacy translations for community content, league contacts, push, storage, analytics and app diagnostics.

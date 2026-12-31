@@ -4,13 +4,11 @@ import { safeInternalPath } from "@/lib/safe-redirect";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useT, useTr, useI18n, LangSwitch } from "@/lib/i18n";
 import { BrandMark } from "@/components/BrandMark";
-import { isNative, nativeAppleSignIn } from "@/lib/native";
 import { exchangeNativeAppleToken } from "@/lib/apple-native.functions";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { AuthTimeoutError, normalizeEmail, withAuthTimeout } from "@/lib/auth-input";
@@ -36,6 +34,13 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
   const [showPassword, setShowPassword] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const hydrated = useHydrated();
+  // The root head marks native shells before paint. Reading that marker only
+  // after hydration keeps web and native markup consistent without loading
+  // the Capacitor helpers on every web visit.
+  const native = hydrated && document.documentElement.classList.contains("native-app");
+  // Web visitors can use the form while a stored session is checked. Native
+  // shells still wait so a saved account does not flash the signup form.
+  const busy = loading || (checkingSession && native);
 
   const afterAuthTarget = (): { to: string; search?: Record<string, string> } => {
     if (join) return { to: "/app/join-setup", search: i ? { join, i } : { join } };
@@ -83,6 +88,7 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (checkingSession && native) return;
     const cleanEmail = normalizeEmail(email);
     if (cleanEmail !== email) setEmail(cleanEmail);
     setLoading(true);
@@ -286,6 +292,7 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
   const google = async () => {
     setLoading(true);
     try {
+      const { lovable } = await import("@/integrations/lovable");
       const result = await withAuthTimeout(lovable.auth.signInWithOAuth("google", { redirect_uri: oauthRedirectUri() }));
       if (result.error) throw new Error(result.error.message);
       if (result.redirected) return;
@@ -303,9 +310,11 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
   const appleNative = async () => {
     setLoading(true);
     try {
+      const { nativeAppleSignIn } = await import("@/lib/native");
       const res = await nativeAppleSignIn();
       if (res.status === "cancelled") { setLoading(false); return; }
       if (res.status === "unavailable") {
+        const { lovable } = await import("@/integrations/lovable");
         const result = await withAuthTimeout(lovable.auth.signInWithOAuth("apple", { redirect_uri: oauthRedirectUri() }));
         if (result.error) { toast.error(result.error.message); setLoading(false); return; }
         if (result.redirected) return;
@@ -373,26 +382,10 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
 
 
 
-  if (checkingSession) return (
-    <main className="programme-page min-h-[100dvh] flex flex-col items-center px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:justify-center sm:px-4 sm:py-12">
-      <div className="w-full max-w-[400px] sm:programme-card sm:max-w-md sm:p-10">
-        <div className="flex items-center justify-center pt-3">
-          <BrandMark size="md" priority />
-        </div>
-        <h1 className="text-serif mt-8 text-center text-[28px] font-normal leading-[1.05] text-[var(--ink)]">
-          {mode === "signup"
-            ? tr("Join the club", "Únete al club", "Rejoins le club")
-            : tr("Welcome back", "Bienvenido de nuevo", "Bon retour")}
-        </h1>
-        <div role="status" aria-label="Loading PadelSetMatch" className="mt-8 flex justify-center">
-          <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--ink)]/15 border-t-[var(--ink)]/70" />
-        </div>
-      </div>
-    </main>
-  );
-
+  // Render the complete form during the session check. A spinner-only
+  // screen made the legal text a late largest paint on slower phones.
   return (
-    <main className="programme-page min-h-[100dvh] flex flex-col items-center px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:justify-center sm:px-4 sm:py-12">
+    <main aria-busy={!hydrated || (checkingSession && native)} className="programme-page min-h-[100dvh] flex flex-col items-center px-6 pt-[max(env(safe-area-inset-top),1.25rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:justify-center sm:px-4 sm:py-12">
       <div className="w-full max-w-[400px] sm:programme-card sm:max-w-md sm:p-10">
 
         <div className="flex items-center justify-center pt-3">
@@ -407,11 +400,11 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
 
         {/* Native iOS: Sign in with Apple uses the system sheet and never
             leaves the app (App Store guideline 4 compliant). */}
-        {hydrated && isNative() && (
+        {native && (
           <>
             <Button
               onClick={appleNative}
-              disabled={loading}
+              disabled={busy}
               className={`${APPLE_BTN} mt-8`}
             >
               <AppleLogo />
@@ -420,43 +413,37 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
           </>
         )}
 
-        {/* On web, social sign-in goes through the OAuth redirect flow. */}
-        {hydrated && !isNative() && (
-          <>
-            <Button
-              onClick={async () => {
-                setLoading(true);
-                let result: Awaited<ReturnType<typeof lovable.auth.signInWithOAuth>>;
-                try {
-                  result = await withAuthTimeout(lovable.auth.signInWithOAuth("apple", { redirect_uri: oauthRedirectUri() }));
-                } catch {
-                  toast.error(tr("Apple sign-in could not finish. Please try again.", "No se pudo completar el acceso con Apple. Reintenta.", "La connexion Apple n’a pas abouti. Réessaie."));
-                  setLoading(false);
-                  return;
-                }
-                if (result.error) { toast.error(result.error.message); setLoading(false); return; }
-                if (result.redirected) return;
-                navigate(afterAuthTarget() as never);
-              }}
-              disabled={loading}
-              className={`${APPLE_BTN} mt-8`}
-            >
-              <AppleLogo />
-              {t("auth.apple")}
-            </Button>
-          </>
-        )}
-        {hydrated && (
-          <>
-            {!isNative() && (
-              <Button onClick={google} disabled={loading} variant="outline" className={`${SOCIAL_BTN} mt-3 bg-[#FFFFFF] border-[#747775] text-[#1F1F1F] hover:bg-[#F2F2F2] hover:text-[#1F1F1F]`}>
-                <GoogleLogo />
-                {t("auth.google")}
-              </Button>
-            )}
-            <OrDivider label={t("auth.or")} />
-          </>
-        )}
+        {/* Web social sign-in is server-rendered. The pre-paint native class
+            hides it in the phone apps, so it cannot arrive as a late layout shift. */}
+        <div className="native-hide">
+          <Button
+            onClick={async () => {
+              setLoading(true);
+              const { lovable } = await import("@/integrations/lovable");
+              let result: Awaited<ReturnType<typeof lovable.auth.signInWithOAuth>>;
+              try {
+                result = await withAuthTimeout(lovable.auth.signInWithOAuth("apple", { redirect_uri: oauthRedirectUri() }));
+              } catch {
+                toast.error(tr("Apple sign-in could not finish. Please try again.", "No se pudo completar el acceso con Apple. Reintenta.", "La connexion Apple n’a pas abouti. Réessaie."));
+                setLoading(false);
+                return;
+              }
+              if (result.error) { toast.error(result.error.message); setLoading(false); return; }
+              if (result.redirected) return;
+              navigate(afterAuthTarget() as never);
+            }}
+            disabled={busy}
+            className={`${APPLE_BTN} mt-8`}
+          >
+            <AppleLogo />
+            {t("auth.apple")}
+          </Button>
+          <Button onClick={google} disabled={busy} variant="outline" className={`${SOCIAL_BTN} mt-3 bg-[#FFFFFF] border-[#747775] text-[#1F1F1F] hover:bg-[#F2F2F2] hover:text-[#1F1F1F]`}>
+            <GoogleLogo />
+            {t("auth.google")}
+          </Button>
+          <OrDivider label={t("auth.or")} />
+        </div>
 
         <form onSubmit={submit} className="space-y-1">
           <Input type="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" aria-label={t("auth.email")} placeholder={t("auth.email")} value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmail((v) => normalizeEmail(v))} className={LINE_INPUT} />
@@ -477,7 +464,7 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
             </p>
           )}
           <div className="pt-6">
-            <Button type="submit" disabled={loading} className="w-full h-12 rounded-full bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink)] hover:brightness-110 text-[14.5px] font-medium tracking-[0.02em] shadow-none">{mode === "signup" ? t("auth.create") : t("auth.signin")}</Button>
+            <Button type="submit" disabled={busy} className="w-full h-12 rounded-full bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink)] hover:brightness-110 text-[14.5px] font-medium tracking-[0.02em] shadow-none">{mode === "signup" ? t("auth.create") : t("auth.signin")}</Button>
           </div>
         </form>
 
@@ -527,7 +514,7 @@ export function AuthScreen({ redirect, join, i, mode: modeParam }: AuthScreenPro
           {mode === "signup"
             ? tr("Already have an account? ", "¿Ya tienes cuenta? ", "Déjà un compte ? ")
             : tr("New to PadelSetMatch? ", "¿Nuevo en PadelSetMatch? ", "Nouveau sur PadelSetMatch ? ")}
-          <button type="button" disabled={loading} onClick={() => setMode(mode === "signup" ? "signin" : "signup")} className="font-medium text-[var(--ink)] underline underline-offset-4">
+          <button type="button" disabled={busy} onClick={() => setMode(mode === "signup" ? "signin" : "signup")} className="font-medium text-[var(--ink)] underline underline-offset-4">
             {mode === "signup" ? tr("Sign in", "Iniciar sesión", "Se connecter") : tr("Create account", "Crear cuenta", "Créer un compte")}
           </button>
         </p>

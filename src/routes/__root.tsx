@@ -4,11 +4,12 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  ClientOnly,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -17,9 +18,12 @@ import { Toaster } from "@/components/ui/sonner";
 import { ConfirmHost } from "@/components/ConfirmHost";
 import { I18nProvider } from "@/lib/i18n";
 import { CookieBanner, cookieNoticeVisibilityScript } from "@/components/CookieBanner";
-import { QRShareButton } from "@/components/QRShareButton";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { authStorageGuardScript } from "@/lib/auth-storage-guard";
+
+const LazyQRShareButton = lazy(() =>
+  import("@/components/QRShareButton").then((m) => ({ default: m.QRShareButton })),
+);
 
 function readLang(): "en" | "es" {
   try {
@@ -184,17 +188,20 @@ function RootComponent() {
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
-    // Native shell (iOS/Android via Capacitor), no-op on the web
-    void import("@/lib/native").then((m) => m.initNativeShell()).catch(() => {});
     let removeTap: (() => void) | undefined;
     let removeMatchLink: (() => void) | undefined;
     let disposed = false;
-    void import("@/lib/native").then((m) => m.listenForNativeNotificationTap((path) => {
-      void router.navigate({ to: path });
-    })).then((remove) => { if (disposed) remove(); else removeTap = remove; }).catch(() => {});
-    void import("@/lib/native").then((m) => m.listenForNativeMatchLink((path) => {
-      void router.navigate({ to: path });
-    })).then((remove) => { if (disposed) remove(); else removeMatchLink = remove; }).catch(() => {});
+    // The head script marks native shells before paint. Web visits should not
+    // download Capacitor helpers that would immediately no-op.
+    if (document.documentElement.classList.contains("native-app")) {
+      void import("@/lib/native").then((m) => m.initNativeShell()).catch(() => {});
+      void import("@/lib/native").then((m) => m.listenForNativeNotificationTap((path) => {
+        void router.navigate({ to: path });
+      })).then((remove) => { if (disposed) remove(); else removeTap = remove; }).catch(() => {});
+      void import("@/lib/native").then((m) => m.listenForNativeMatchLink((path) => {
+        void router.navigate({ to: path });
+      })).then((remove) => { if (disposed) remove(); else removeMatchLink = remove; }).catch(() => {});
+    }
 
     // Register the service worker for push notifications (production only)
 
@@ -217,7 +224,11 @@ function RootComponent() {
         <Toaster position="top-center" />
         <ConfirmHost />
         <CookieBanner />
-        <QRShareButton />
+        <ClientOnly>
+          <Suspense fallback={null}>
+            <LazyQRShareButton />
+          </Suspense>
+        </ClientOnly>
         <UpdatePrompt />
       </I18nProvider>
     </QueryClientProvider>

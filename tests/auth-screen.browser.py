@@ -22,6 +22,7 @@ async def main():
         await page.route('**/auth/v1/signup*', reject_test_signup)
         try:
             await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
+            await expect(page.locator('main')).to_have_attribute('aria-busy', 'false')
             await expect(page.get_by_role('button', name='Continue with Google', exact=True)).to_be_visible()
             await expect(page.get_by_role('heading', name='Join the club', exact=True)).to_be_visible()
             await page.get_by_role('button', name='Got it', exact=True).click()
@@ -52,6 +53,7 @@ async def main():
             await expect(page.get_by_role('heading', name='Join the club', exact=True)).to_be_visible()
             print('check 3 ok: bottom link switches signup and sign-in')
             await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
+            await expect(page.locator('main')).to_have_attribute('aria-busy', 'false')
             await expect(page.get_by_role('button', name='Continue with Google', exact=True)).to_be_visible()
             await page.set_viewport_size({'width': 393, 'height': 852})
             await expect(page.get_by_role('button', name='Continue with Apple', exact=True)).to_be_in_viewport()

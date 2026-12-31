@@ -50,8 +50,8 @@ function Landing() {
         setEntryPending(false);
       }
     }, 12_000);
-    void import("@/lib/native").then(async ({ isNative }) => {
-      const native = isNative();
+    const native = document.documentElement.classList.contains("native-app");
+    void (async () => {
       if (native) document.documentElement.classList.add("native-app");
       else {
         // Home-screen shortcuts and the website: a saved account opens the app.
@@ -83,7 +83,7 @@ function Landing() {
         window.clearTimeout(watchdog);
         setEntryPending(false);
       }
-    }).catch(() => {
+    })().catch(() => {
       if (!cancelled) {
         window.clearTimeout(watchdog);
         setEntryFailed(document.documentElement.classList.contains("native-app"));

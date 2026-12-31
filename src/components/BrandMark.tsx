@@ -9,7 +9,7 @@ type Props = {
 };
 
 export function BrandMark({ size = "md", to = "/", className = "", priority = false }: Props) {
-  // aspect ratio ~ 1179 / 188 ≈ 6.27
+  // aspect ratio ~ 600 / 96 ≈ 6.25
   const height =
     size === "sm"
       ? "h-5 md:h-6"
@@ -26,8 +26,8 @@ export function BrandMark({ size = "md", to = "/", className = "", priority = fa
       <img
         src={wordmark.url}
         alt="Padel Set Match"
-        width={1179}
-        height={188}
+        width={600}
+        height={96}
         fetchPriority={priority ? "high" : "auto"}
         className={`${height} w-auto select-none`}
         draggable={false}

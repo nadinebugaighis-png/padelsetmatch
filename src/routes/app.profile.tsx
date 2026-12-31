@@ -563,7 +563,7 @@ function InviteFriendsRow() {
 function MessagesRow() {
   const tr = useTr();
   const getMatches = useServerFn(getMyMatches);
-  const q = useQuery({ queryKey: ["my-matches"], queryFn: () => getMatches() });
+  const q = useQuery({ queryKey: ["my-matches"], queryFn: () => getMatches(), staleTime: 60_000 });
   const unread = (q.data ?? []).reduce((n: number, m: any) => n + (m.unread ?? 0), 0);
   const count = (q.data ?? []).length;
   const meta = unread > 0

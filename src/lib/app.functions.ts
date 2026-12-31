@@ -711,42 +711,54 @@ export const unlikeProfile = createServerFn({ method: "POST" })
 export const getMyMatches = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: meRow } = await context.supabase
-      .from("profiles" as never).select("*").eq("user_id", context.userId).maybeSingle();
-    const me = meRow as Profile | null;
+    // The summary function returns only this player's conversations, their
+    // latest message and unread count. The old list downloaded every message
+    // in every conversation and filtered them in the worker.
+    const [meResult, summaryResult] = await Promise.all([
+      context.supabase.from("profiles" as never).select("*").eq("user_id", context.userId).maybeSingle(),
+      context.supabase.rpc("get_my_match_summaries" as never),
+    ]);
+    const me = meResult.data as Profile | null;
     const myId = me?.id;
     if (!myId) return [];
-    const { data: matches } = await context.supabase
-      .from("matches" as never)
-      .select("*")
-      .order("last_message_at", { ascending: false });
-    const m = (matches as Array<{ id: string; profile_a: string; profile_b: string; created_at: string; last_message_at: string }> | null) ?? [];
-    const otherIds = m.map((x) => (x.profile_a === myId ? x.profile_b : x.profile_a));
-    if (otherIds.length === 0) return [];
-    const matchIds = m.map((x) => x.id);
-    const [{ data: profiles }, { data: reads }, { data: msgs }] = await Promise.all([
-      context.supabase.from("profiles" as never).select("*").in("id", otherIds).is("suspended_at", null),
-      context.supabase.from("match_reads" as never).select("match_id,last_read_at").eq("profile_id", myId).in("match_id", matchIds),
-      context.supabase.from("messages" as never).select("match_id,sender_profile_id,body,created_at").in("match_id", matchIds).order("created_at", { ascending: false }),
-    ]);
+    if (summaryResult.error) throw new Error(summaryResult.error.message);
+
+    type MatchSummaryRow = {
+      match_id: string;
+      other_profile_id: string;
+      created_at: string;
+      last_message_at: string;
+      initiator_profile_id: string | null;
+      accepted_at: string | null;
+      last_message_body: string | null;
+      last_message_created_at: string | null;
+      last_message_sender_profile_id: string | null;
+      unread: number | string;
+    };
+    const summaries = ((summaryResult.data as MatchSummaryRow[] | null) ?? []);
+    if (summaries.length === 0) return [];
+
+    const otherIds = summaries.map((row) => row.other_profile_id);
+    const { data: profiles } = await context.supabase
+      .from("profiles" as never).select("*").in("id", otherIds).is("suspended_at", null);
     const map = new Map<string, any>(((profiles as Profile[] | null) ?? []).map((p) => [p.id, stripPrivateFields(p)]));
-    const readMap = new Map<string, string>(((reads as Array<{ match_id: string; last_read_at: string }> | null) ?? []).map((r) => [r.match_id, r.last_read_at]));
-    const allMsgs = (msgs as Array<{ match_id: string; sender_profile_id: string; body: string; created_at: string }> | null) ?? [];
-    return m.map((row) => {
-      const lastRead = readMap.get(row.id) ?? "1970-01-01";
-      const matchMsgs = allMsgs.filter((x) => x.match_id === row.id);
-      const last = matchMsgs[0];
-      const unread = matchMsgs.filter((x) => x.sender_profile_id !== myId && x.created_at > lastRead).length;
-      const other = map.get(row.profile_a === myId ? row.profile_b : row.profile_a);
-      const r = row as unknown as { id: string; profile_a: string; profile_b: string; created_at: string; last_message_at: string; initiator_profile_id?: string | null; accepted_at?: string | null };
-      const isPending = !!r.initiator_profile_id && !r.accepted_at;
-      const iInitiated = r.initiator_profile_id === myId;
+
+    return summaries.map((row) => {
+      const other = map.get(row.other_profile_id);
+      const isPending = !!row.initiator_profile_id && !row.accepted_at;
+      const iInitiated = row.initiator_profile_id === myId;
       return {
-        match_id: row.id,
+        match_id: row.match_id,
         created_at: row.created_at,
         last_message_at: row.last_message_at,
-        last_message: last ? { body: last.body, created_at: last.created_at, from_me: last.sender_profile_id === myId } : null,
-        unread,
+        last_message: row.last_message_created_at && row.last_message_body !== null
+          ? {
+              body: row.last_message_body,
+              created_at: row.last_message_created_at,
+              from_me: row.last_message_sender_profile_id === myId,
+            }
+          : null,
+        unread: Number(row.unread),
         other,
         shared_intents: other ? sharedIntents(me, other) : [],
         pending: isPending,
@@ -818,20 +830,24 @@ export const getMatchDetail = createServerFn({ method: "GET" })
       .from("profiles" as never).select("id").eq("user_id", context.userId).maybeSingle();
     const myId = (me as { id: string } | null)?.id;
     if (!myId) throw new Error("No profile");
-    const { data: match } = await context.supabase
-      .from("matches" as never).select("*").eq("id", data.matchId).maybeSingle();
+
+    // These reads do not depend on one another. Running them together avoids
+    // making the player wait through three separate database round trips.
+    const [{ data: match }, { data: myFull }, { data: messages }] = await Promise.all([
+      context.supabase.from("matches" as never).select("id,profile_a,profile_b").eq("id", data.matchId).maybeSingle(),
+      context.supabase.from("profiles" as never).select("*").eq("id", myId).maybeSingle(),
+      context.supabase.from("messages" as never)
+        .select("id,match_id,sender_profile_id,body,created_at,edited_at")
+        .eq("match_id", data.matchId).order("created_at", { ascending: true }),
+    ]);
     const mr = match as { id: string; profile_a: string; profile_b: string } | null;
     if (!mr) throw new Error("Match not found");
     const otherId = mr.profile_a === myId ? mr.profile_b : mr.profile_a;
-    const { data: other } = await context.supabase
-      .from("profiles" as never).select("*").eq("id", otherId).maybeSingle();
+    const [{ data: other }, { data: otherRead }] = await Promise.all([
+      context.supabase.from("profiles" as never).select("*").eq("id", otherId).maybeSingle(),
+      context.supabase.from("match_reads" as never).select("last_read_at").eq("match_id", data.matchId).eq("profile_id", otherId).maybeSingle(),
+    ]);
     if (!other) throw new Error("Other profile not found");
-    const { data: myFull } = await context.supabase
-      .from("profiles" as never).select("*").eq("id", myId).maybeSingle();
-    const { data: messages } = await context.supabase
-      .from("messages" as never).select("*").eq("match_id", data.matchId).order("created_at", { ascending: true });
-    const { data: otherRead } = await context.supabase
-      .from("match_reads" as never).select("last_read_at").eq("match_id", data.matchId).eq("profile_id", otherId).maybeSingle();
     const meP = (myFull ?? {}) as Profile;
     const otP = other as Profile;
     const overlap = (a?: string[] | null, b?: string[] | null) => {

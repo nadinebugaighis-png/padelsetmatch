@@ -144,15 +144,19 @@ export const listSlotMessages = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => thread.parse(d))
   .handler(async ({ data, context }) => {
-    const viewer = await me(context.supabase, context.userId);
-    const { data: rows, error } = await context.supabase
-      .from("play_slot_messages")
-      .select("id, body, created_at, edited_at, sender_profile_id")
-      .eq("area_key", data.area)
-      .eq("play_date", data.date)
-      .eq("slot", data.slot)
-      .order("created_at", { ascending: true })
-      .limit(300);
+    // The viewer lookup and the bounded message history can start together.
+    const [viewer, rowsResult] = await Promise.all([
+      me(context.supabase, context.userId),
+      context.supabase
+        .from("play_slot_messages")
+        .select("id, body, created_at, edited_at, sender_profile_id")
+        .eq("area_key", data.area)
+        .eq("play_date", data.date)
+        .eq("slot", data.slot)
+        .order("created_at", { ascending: true })
+        .limit(300),
+    ]);
+    const { data: rows, error } = rowsResult;
     if (error) throw error;
     const list = (rows ?? []) as Array<{ id: string; body: string; created_at: string; edited_at: string | null; sender_profile_id: string }>;
     const byId = await people(context.supabase, Array.from(new Set(list.map((r) => r.sender_profile_id))));

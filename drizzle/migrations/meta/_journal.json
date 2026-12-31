@@ -568,6 +568,20 @@
       "when": 1798303948573,
       "tag": "0080_founding_number_from_sequence",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798740096862,
+      "tag": "0081_fast_match_summaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798740152343,
+      "tag": "0082_restrict_match_summaries_to_authenticated",
+      "breakpoints": true
     }
   ]
 }

@@ -2742,6 +2742,21 @@ export type Database = {
         Args: { _match_id: string; _reason: string }
         Returns: undefined
       }
+      get_my_match_summaries: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          created_at: string
+          initiator_profile_id: string
+          last_message_at: string
+          last_message_body: string
+          last_message_created_at: string
+          last_message_sender_profile_id: string
+          match_id: string
+          other_profile_id: string
+          unread: number
+        }[]
+      }
       get_pair_qa: { Args: { _other: string }; Returns: Json }
       get_player_count: { Args: Record<PropertyKey, never>; Returns: number }
       get_profiles_minimal: { Args: { _ids: string[] }; Returns: Json }

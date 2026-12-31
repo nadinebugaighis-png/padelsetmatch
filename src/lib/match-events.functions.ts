@@ -858,21 +858,26 @@ export const listEventMessages = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { data: msgs, error } = await supabase
-      .from("match_event_messages")
-      .select("id, sender_profile_id, guest_id, body, created_at, edited_at, sender:profiles!match_event_messages_sender_profile_id_fkey(first_name, photo_url), guest:guest_participants(display_name)")
-      .eq("match_event_id", data.id)
-      .order("created_at", { ascending: true })
-      .limit(200);
-    if (error) throw new Error(error.message);
-    // Who else is in this chat and when they last opened it, for the seen marks.
-    const [{ data: me }, { data: ev }, { data: reads }] = await Promise.all([
+    // Messages, membership and read times are independent. Load them together
+    // so the conversation does not wait for the message history first.
+    const [messagesResult, meResult, eventResult, readsResult] = await Promise.all([
+      supabase
+        .from("match_event_messages")
+        .select("id, sender_profile_id, guest_id, body, created_at, edited_at, sender:profiles!match_event_messages_sender_profile_id_fkey(first_name, photo_url), guest:guest_participants(display_name)")
+        .eq("match_event_id", data.id)
+        .order("created_at", { ascending: true })
+        .limit(200),
       supabase.from("profiles").select("id").eq("user_id", context.userId).maybeSingle(),
       supabase.from("match_events")
         .select("host_profile_id, auto_slot_id, host:profiles!match_events_host_profile_id_fkey(first_name), participants:match_event_participants(profile_id, profiles(first_name))")
         .eq("id", data.id).maybeSingle(),
       supabase.from("match_event_reads").select("profile_id, last_read_at").eq("match_event_id", data.id),
     ]);
+    const { data: msgs, error } = messagesResult;
+    if (error) throw new Error(error.message);
+    const me = meResult.data;
+    const ev = eventResult.data;
+    const reads = readsResult.data;
     const myId = me?.id ?? null;
     const readAt = new Map((reads ?? []).map((r) => [r.profile_id, r.last_read_at]));
     const members = new Map<string, string | null>();

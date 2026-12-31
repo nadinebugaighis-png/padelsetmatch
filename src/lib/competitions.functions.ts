@@ -98,19 +98,23 @@ export const listCompetitionMessages = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    // The sender is a many-to-one profile relation, so one bounded query can
+    // return the messages and their display names without a second lookup.
     const { data: rows, error } = await context.supabase
       .from("competition_messages")
-      .select("id, sender_profile_id, body, created_at, edited_at")
+      .select("id, sender_profile_id, body, created_at, edited_at, sender:profiles!competition_messages_sender_profile_id_fkey(id, first_name, photo_url)")
       .eq("competition_id", data.id)
       .order("created_at", { ascending: true })
       .limit(300);
     if (error) throw new Error(error.message);
-    const ids = [...new Set((rows ?? []).map((m) => m.sender_profile_id))];
-    const { data: people } = ids.length
-      ? await context.supabase.from("profiles").select("id, first_name, photo_url").in("id", ids)
-      : { data: [] };
-    const byId = new Map((people ?? []).map((p) => [p.id, p]));
-    const messages: CompetitionMessage[] = (rows ?? []).map((m) => ({ ...m, sender: byId.get(m.sender_profile_id) ?? null }));
+    const messages: CompetitionMessage[] = (rows ?? []).map((m: any) => ({
+      id: m.id,
+      sender_profile_id: m.sender_profile_id,
+      body: m.body,
+      created_at: m.created_at,
+      edited_at: m.edited_at,
+      sender: Array.isArray(m.sender) ? (m.sender[0] ?? null) : m.sender,
+    }));
     return { messages };
   });
 

@@ -19,15 +19,25 @@ REPO_ROOT=${CI_PRIMARY_REPOSITORY_PATH:-"$(cd "$(dirname "$0")/../../.." && pwd)
 echo "==> Repository root: $REPO_ROOT"
 cd "$REPO_ROOT"
 
-# --- 1. Make sure Node is available (Xcode Cloud images ship Homebrew, not Node)
-if ! command -v node >/dev/null 2>&1; then
-  echo "==> Installing Node via Homebrew"
-  export HOMEBREW_NO_AUTO_UPDATE=1
-  export HOMEBREW_NO_INSTALL_CLEANUP=1
-  brew install node@22
-  export PATH="$(brew --prefix node@22)/bin:$PATH"
+# --- 1. Make sure a WORKING Node is available
+# Exit code 134 is a crash (abort), not an ordinary failure. Builds kept dying
+# with it even once dependencies installed, i.e. at the first real use of Node:
+# the Homebrew build can be linked against libraries the build image lacks.
+# So never trust "node exists": run it, and if it is missing or crashes use the
+# official self-contained build from nodejs.org instead of Homebrew.
+node_ok() { command -v node >/dev/null 2>&1 && node -e "process.exit(0)" >/dev/null 2>&1; }
+if ! node_ok; then
+  NODE_VERSION=v22.12.0
+  case "$(uname -m)" in arm64|aarch64) NODE_ARCH=arm64 ;; *) NODE_ARCH=x64 ;; esac
+  case "$(uname -s)" in Darwin) NODE_OS=darwin ;; *) NODE_OS=linux ;; esac
+  NODE_DIR="$HOME/.node-ci"
+  echo "==> Installing Node $NODE_VERSION ($NODE_OS-$NODE_ARCH) from nodejs.org"
+  rm -rf "$NODE_DIR" && mkdir -p "$NODE_DIR"
+  if curl -fsSL "https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-$NODE_OS-$NODE_ARCH.tar.gz" | tar -xz -C "$NODE_DIR" --strip-components=1; then
+    export PATH="$NODE_DIR/bin:$PATH"
+  fi
 fi
-echo "==> node $(node -v) / npm $(npm -v)"
+if node_ok; then echo "==> node $(node -v)"; else echo "!! No working Node; Capacitor will run under bun" >&2; fi
 
 # --- 2. Install JS dependencies (this creates node_modules/@capacitor/*)
 # bun.lock is the lockfile the project keeps current, so install from it exactly.
@@ -63,6 +73,13 @@ done
 
 # --- 4. Generate the native bits Xcode needs (capacitor.config.json, public/, plugins)
 echo "==> Running capacitor sync"
-npx --yes cap sync ios
+CAP_CLI="node_modules/@capacitor/cli/bin/capacitor"
+if node_ok && node "$CAP_CLI" sync ios; then
+  :
+else
+  echo "!! capacitor sync under Node failed, retrying under bun" >&2
+  export PATH="$HOME/.bun/bin:$PATH"
+  bun --bun "$CAP_CLI" sync ios
+fi
 
 echo "==> ci_post_clone.sh finished successfully"

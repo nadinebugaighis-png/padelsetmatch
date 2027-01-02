@@ -30,8 +30,28 @@ fi
 echo "==> node $(node -v) / npm $(npm -v)"
 
 # --- 2. Install JS dependencies (this creates node_modules/@capacitor/*)
-echo "==> Installing npm dependencies"
-npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+# bun.lock is the lockfile the project keeps current, so install from it exactly.
+# package-lock.json is not maintained: `npm ci` rejected it and the fallback
+# re-resolved the whole website's dependency tree on every build, which is slow
+# and can abort the build. npm stays only as a last resort.
+install_with_bun() {
+  if ! command -v bun >/dev/null 2>&1; then
+    echo "==> Installing bun"
+    curl -fsSL https://bun.sh/install | bash || return 1
+    export PATH="$HOME/.bun/bin:$PATH"
+  fi
+  echo "==> bun $(bun --version)"
+  # Install scripts are for building the website; the native project does not need them.
+  bun install --frozen-lockfile --ignore-scripts
+}
+echo "==> Installing dependencies"
+if ! install_with_bun; then
+  echo "!! bun install failed, falling back to npm" >&2
+  rm -rf node_modules
+  export NODE_OPTIONS="--max-old-space-size=4096"
+  npm install --no-audit --no-fund --ignore-scripts
+  unset NODE_OPTIONS
+fi
 
 # --- 3. Sanity check the packages the local Swift package points at
 for pkg in app browser push-notifications share splash-screen status-bar; do

@@ -42,3 +42,4 @@
 - Game places come from matchCapacity (match-rules.ts), mirrored by public.match_event_capacity (4, or coach + class_students); a participant insert trigger enforces status, capacity and gender so direct inserts can't bypass them. Never hardcode 4.
 
 - Unsaved signup details for players without a profile are kept on the device (src/lib/onboarding-draft.ts, one week, cleared on save, photo only for the uploading account) and /app returns to the form when a draft exists, so reopening the app or switching sign-in method never restarts signup.
+- /app beforeLoad awaits only the saved session; the photo pass and the first screen's data (profile plus Home list for members, place list for new players, keyed exactly as the screens key them) start there un-awaited, because awaiting them stacked several round trips before members saw anything.

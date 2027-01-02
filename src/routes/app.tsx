@@ -1,6 +1,8 @@
-import { createFileRoute, isRedirect, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { getCommunityDirectory } from "@/lib/communities.functions";
+import { readCommunityView } from "@/lib/community-view";
 import { useServerFn } from "@tanstack/react-start";
 import { ensurePhotoPass } from "@/lib/photo-pass";
 import { getMyMatches, getMyProfile, getDiscoverFeed } from "@/lib/app.functions";
@@ -28,41 +30,46 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+const HAS_PROFILE_HINT = "psm.has-profile";
+
+/** The Home list a device last showed, so every caller asks for the same one. */
+function homeFeedRequest() {
+  let world = false;
+  try { world = localStorage.getItem("world-mode") === "true"; } catch { /* ignore */ }
+  const view = readCommunityView();
+  return { key: ["discover", world, view] as const, input: { world, ...(view ? { visit: view } : {}) } };
+}
+
+/** Starts the first screen's data while the app shell is still loading. */
+function warmEntry(qc: QueryClient) {
+  let member = false;
+  try { member = localStorage.getItem(HAS_PROFILE_HINT) === "1"; } catch { /* ignore */ }
+  void qc.prefetchQuery({ queryKey: ["my-profile"], queryFn: () => getMyProfile(), staleTime: 15_000 }).catch(() => {});
+  if (member) {
+    const feed = homeFeedRequest();
+    void qc.prefetchQuery({ queryKey: feed.key, queryFn: () => getDiscoverFeed({ data: feed.input }), staleTime: 60_000 }).catch(() => {});
+  } else {
+    // New players land on "Where do you play?", so have its list ready.
+    void qc.prefetchQuery({ queryKey: ["community-directory"], queryFn: () => getCommunityDirectory(), staleTime: 60_000 }).catch(() => {});
+  }
+}
+
 export const Route = createFileRoute("/app")({
   head: () => ({ meta: [{ title: "Padel community hub \u00b7 PadelSetMatch" }, { name: "description", content: "Find players, matches and community conversations." }, { property: "og:title", content: "Padel community hub \u00b7 PadelSetMatch" }, { property: "og:description", content: "Find players, matches and community conversations." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ context, location }) => {
     // Read the stored session first, it lives on the device and works offline.
     const { data: sessionData, error: sessionError } = await withTimeout(supabase.auth.getSession(), 8000);
     if (sessionError || !sessionData.session) {
       throw redirect({ to: "/auth", search: { redirect: undefined, join: undefined } });
     }
-    // Verify the session with the server, but only sign out on a definitive
-    // "session invalid" answer (401/403). A dropped connection must never
-    // destroy the stored login, or users get signed out on patchy signal.
-    try {
-      const { data, error } = await withTimeout(supabase.auth.getUser(), 5000);
-      if (error || !data.user) {
-        const status = error && typeof error === "object" && "status" in error
-          ? (error as { status?: number }).status
-          : undefined;
-        // Never force an extra token refresh here: if a refresh already
-        // happened on the server but its reply was lost, a second refresh
-        // reuses the old token and the server revokes the whole login.
-        // The auth client refreshes on its own; only explicit Sign out ends a session.
-        void status;
-        // Network hiccup: trust the stored session and let the app load.
-        await ensurePhotoPass(sessionData.session.user.id);
-        return { user: sessionData.session.user };
-      }
-      await ensurePhotoPass(data.user.id);
-      return { user: data.user };
-    } catch (err) {
-      if (isRedirect(err)) throw err;
-      // getUser() itself threw (offline, DNS failure, ...), same rule: stay signed in.
-      await ensurePhotoPass(sessionData.session.user.id);
-      return { user: sessionData.session.user };
-    }
+    // The saved session is enough to open the app: every server call checks
+    // it again, so a second round trip here only delayed the first screen.
+    // Nothing below is awaited, so Home starts loading while the screen draws.
+    const user = sessionData.session.user;
+    void ensurePhotoPass(user.id);
+    if (/^\/app(\/grid|\/choose-location)?\/?$/.test(location.pathname)) warmEntry(context.queryClient);
+    return { user };
   },
   pendingComponent: SessionLoading,
   pendingMs: 300,
@@ -247,9 +254,8 @@ function AuthShell() {
     const warm = (key: unknown[], fn: () => Promise<unknown>) =>
       void qc.prefetchQuery({ queryKey: key, queryFn: () => safe(fn), staleTime: 60_000 }).catch(() => {});
     if (to === "/app/grid") {
-      let world = true;
-      try { world = localStorage.getItem("world-mode") !== "false"; } catch { /* ignore */ }
-      warm(["discover", world], () => discoverFn({ data: { world } }));
+      const feed = homeFeedRequest();
+      warm([...feed.key], () => discoverFn({ data: feed.input }));
     } else if (to === "/app/events") {
       warm(["open-events", true], () => openEventsFn({ data: { city: null, needs: null, myLocations: true } }));
     } else if (to === "/app/connect") {
@@ -262,11 +268,21 @@ function AuthShell() {
   const onSignOut = async () => {
     await qc.cancelQueries();
     qc.clear();
+    try { localStorage.removeItem(HAS_PROFILE_HINT); } catch { /* ignore */ }
     await supabase.auth.signOut({ scope: "local" });
     navigate({ to: "/auth", search: { redirect: undefined, join: undefined }, replace: true });
   };
 
   const hasProfile = !!profileQ.data;
+  // Remember on this device whether a player profile exists, so the next open
+  // can start the right first screen straight away.
+  useEffect(() => {
+    if (!profileQ.isSuccess) return;
+    try {
+      if (profileQ.data) localStorage.setItem(HAS_PROFILE_HINT, "1");
+      else localStorage.removeItem(HAS_PROFILE_HINT);
+    } catch { /* ignore */ }
+  }, [profileQ.isSuccess, profileQ.data]);
   const onOnboarding = path.startsWith("/app/onboarding") || path.startsWith("/app/choose-location");
   const isAdmin = adminQ.data === true;
   // The + menu shows on the main tabs only, never over forms or chats. Play has its own Start match button, so it skips the menu.

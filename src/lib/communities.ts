@@ -181,6 +181,27 @@ export function newCommunityLocation(country: string, city: string, area: string
 }
 
 /**
+ * Narrow the list to places whose name, city or country contains the typed
+ * text (accents and capitals ignored). A city or country match keeps every
+ * place inside it; empty text returns the list unchanged.
+ */
+export function searchDirectory(dir: Directory, query: string): Directory {
+  const q = fold(query);
+  if (!q) return dir;
+  const hit = (s: string | undefined) => !!s && fold(s).includes(q);
+  const countries = dir.countries
+    .map((co) => {
+      if (hit(co.country)) return co;
+      const cities = co.cities
+        .map((ci) => hit(ci.city) ? ci : { ...ci, communities: ci.communities.filter((c) => hit(c.label) || hit(c.area)) })
+        .filter((ci) => ci.communities.length > 0);
+      return { ...co, cities };
+    })
+    .filter((co) => co.cities.length > 0);
+  return { ...dir, countries };
+}
+
+/**
  * Public browse list: includes communities from their first member and lists
  * every country with my home country first. Own and branded entries stay visible.
  */

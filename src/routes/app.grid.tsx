@@ -94,12 +94,11 @@ function Discover() {
   const reportPhotoFn = useServerFn(reportPhoto);
   // World mode is OFF by default; each user's choice is saved to their profile
   // (and cached locally) so it stays exactly as they left it.
-  const [world, setWorld] = useState<boolean>(false);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const cached = window.localStorage.getItem("world-mode");
-    if (cached === "true") setWorld(true);
-  }, []);
+  // Read straight away (this screen only draws in the browser) so the list is
+  // asked for once, not once for "off" and again for the saved choice.
+  const [world, setWorld] = useState<boolean>(() => {
+    try { return window.localStorage.getItem("world-mode") === "true"; } catch { return false; }
+  });
 
   const [levelFilter, setLevelFilter] = useState<string>("all");
   // Age range for Home; null = the range saved on my profile.

@@ -8,6 +8,9 @@ import { useSyncExternalStore } from "react";
 const KEY = "psm.community.view";
 const EVENT = "psm-community-view";
 
+/** The saved choice, readable outside React (for starting Home's data early). */
+export function readCommunityView(): string | null { return read(); }
+
 function read(): string | null {
   try { return window.localStorage.getItem(KEY) || null; } catch { return null; }
 }

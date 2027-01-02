@@ -6,7 +6,8 @@ import { getMyProfile } from "@/lib/app.functions";
 import { getCommunityDirectory } from "@/lib/communities.functions";
 import { CommunityDirectoryList } from "@/components/CommunityDirectory";
 import { useTr } from "@/lib/i18n";
-import type { Community } from "@/lib/communities";
+import { searchDirectory, type Community } from "@/lib/communities";
+import { Search } from "lucide-react";
 import { loadOnboardingDraft } from "@/lib/onboarding-draft";
 
 export const Route = createFileRoute("/app/choose-location")({
@@ -33,6 +34,9 @@ function ChooseLocation() {
   const dirQ = useQuery({ queryKey: ["community-directory"], queryFn: () => getDirectory(), staleTime: 60_000, retry: 2 });
   const [selected, setSelected] = useState<Community[]>([]);
   const selectedKeys = new Set(selected.map((c) => c.key));
+  const [query, setQuery] = useState("");
+  const shownDirectory = dirQ.data ? searchDirectory(dirQ.data, query) : null;
+  const searchLabel = tr("Search your club or area", "Busca tu club o zona", "Cherche ton club ou ton quartier");
 
   // Players who already have a profile with a location never see this page.
   useEffect(() => {
@@ -64,15 +68,35 @@ function ChooseLocation() {
         </p>
 
         <div className="mt-8">
-          {dirQ.data ? (
+          {shownDirectory ? (
+            <>
+            <label className="mb-6 flex h-12 items-center gap-3 rounded-full border border-[var(--ink)]/20 bg-[var(--card)] px-5 focus-within:border-[var(--ink)]/55">
+              <Search className="size-4 shrink-0 text-[var(--ink)]/70" strokeWidth={1.6} aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label={searchLabel}
+                placeholder={searchLabel}
+                autoComplete="off"
+                enterKeyHint="search"
+                className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ink)] placeholder:text-[var(--ink)]/60 outline-hidden"
+              />
+            </label>
+            {query.trim() !== "" && shownDirectory.countries.length === 0 && (
+              <p className="mb-2 text-center text-[14px] leading-relaxed text-[var(--ink)]/82">
+                {tr("Not on the list yet. Add it below and you are in.", "Aún no está en la lista. Añádelo abajo y listo.", "Pas encore dans la liste. Ajoute-le ci-dessous et c’est fait.")}
+              </p>
+            )}
             <CommunityDirectoryList
-              directory={dirQ.data}
+              directory={shownDirectory}
               onOpen={toggle}
               selectedKeys={selectedKeys}
               showConcierge={false}
               onStart={() => navigate({ to: "/app/onboarding", search: { loc: [], custom: true } })}
               startLabel={tr("Add a club, university or city", "Añade un club, universidad o ciudad", "Ajoute un club, une université ou une ville")}
             />
+            </>
           ) : dirQ.isError ? (
             <div className="text-center">
               <button type="button" onClick={() => dirQ.refetch()} className="h-10 rounded-full border border-[var(--ink)]/30 px-5 text-[10.5px] uppercase tracking-[0.2em]">
@@ -94,7 +118,9 @@ function ChooseLocation() {
           onClick={() => navigate({ to: "/app/onboarding", search: { loc: selected.map((c) => c.location) } })}
           className="mx-auto flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-[13px] tracking-[0.08em] text-[var(--paper)] transition active:scale-[0.99] disabled:opacity-40"
         >
-          {tr("Continue", "Continuar", "Continuer")}
+          {selected.length === 0
+            ? tr("Choose a place to continue", "Elige un lugar para continuar", "Choisis un lieu pour continuer")
+            : tr("Continue", "Continuar", "Continuer")}
           {selected.length > 0 && <span className="rounded-full bg-[var(--paper)]/15 px-2 py-0.5 text-[11px]">{selected.length}</span>}
         </button>
       </div>

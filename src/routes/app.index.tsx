@@ -23,7 +23,9 @@ export const Route = createFileRoute("/app/")({
 function AppIndexRedirect() {
   const navigate = useNavigate();
   const getProfile = useServerFn(getMyProfile);
-  const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => getProfile(), retry: 2, retryDelay: 400 });
+  const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => getProfile(), retry: 2, retryDelay: 400,
+    // Entry already started this read; reuse it rather than waiting for a second one.
+    staleTime: 15_000 });
 
   useEffect(() => {
     if (!profileQ.isSuccess || profileQ.isFetching) return;

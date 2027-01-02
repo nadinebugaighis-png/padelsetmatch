@@ -11,3 +11,4 @@
 
 - Keep /how-it-works as a permanent redirect to /about; public navigation links directly to the English or Spanish About page, so old bookmarks work without advertising retired content.
 - Withdraw photo access before cleanup and delete replaced/removed owned objects; the resize endpoint serves only the exact photo URL saved on a current eligible profile, never withdrawn ones, and streams the resized bytes under its own stable URL with a private device cache, because per-request signed redirects made every visit re-download every photo.
+- /app beforeLoad awaits only the saved session; the photo pass and the first screen's data (profile plus Home list for members, place list for new players, keyed exactly as the screens key them) start there un-awaited, because awaiting them stacked several round trips before members saw anything.

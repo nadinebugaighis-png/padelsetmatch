@@ -31,6 +31,8 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 const HAS_PROFILE_HINT = "psm.has-profile";
+// A profile started at entry is reused by the shell instead of being asked for twice.
+const PROFILE_FRESH_MS = 15_000;
 
 /** The Home list a device last showed, so every caller asks for the same one. */
 function homeFeedRequest() {
@@ -41,10 +43,15 @@ function homeFeedRequest() {
 }
 
 /** Starts the first screen's data while the app shell is still loading. */
-function warmEntry(qc: QueryClient) {
+function warmEntry(qc: QueryClient, path: string) {
+  // Every screen in the app needs the player's profile, whichever one opens first
+  // (Home, a shared match link, a notification). Later tab changes reuse it.
+  if (qc.getQueryData(["my-profile"]) === undefined) {
+    void qc.prefetchQuery({ queryKey: ["my-profile"], queryFn: () => getMyProfile(), staleTime: PROFILE_FRESH_MS }).catch(() => {});
+  }
+  if (!/^\/app(\/grid|\/choose-location)?\/?$/.test(path)) return;
   let member = false;
   try { member = localStorage.getItem(HAS_PROFILE_HINT) === "1"; } catch { /* ignore */ }
-  void qc.prefetchQuery({ queryKey: ["my-profile"], queryFn: () => getMyProfile(), staleTime: 15_000 }).catch(() => {});
   if (member) {
     const feed = homeFeedRequest();
     void qc.prefetchQuery({ queryKey: feed.key, queryFn: () => getDiscoverFeed({ data: feed.input }), staleTime: 60_000 }).catch(() => {});
@@ -68,7 +75,7 @@ export const Route = createFileRoute("/app")({
     // Nothing below is awaited, so Home starts loading while the screen draws.
     const user = sessionData.session.user;
     void ensurePhotoPass(user.id);
-    if (/^\/app(\/grid|\/choose-location)?\/?$/.test(location.pathname)) warmEntry(context.queryClient);
+    warmEntry(context.queryClient, location.pathname);
     return { user };
   },
   pendingComponent: SessionLoading,
@@ -176,7 +183,7 @@ function AuthShell() {
       return null;
     }
   };
-  const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => getProfile(), retry: 2 });
+  const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => getProfile(), retry: 2, staleTime: PROFILE_FRESH_MS });
   const matchesQ = useQuery({ queryKey: ["my-matches"], queryFn: () => safe(() => getMatches()), enabled: !!profileQ.data, retry: false });
   const adminQ = useQuery({
     queryKey: ["is-admin"],
